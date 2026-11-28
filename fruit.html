@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0B0612">
+    <meta name="theme-color" content="#020813">
     <title>FawakihAI - Yalla iPhone</title>
     
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -27,6 +27,14 @@
             --text-muted: #8A7A9E;
             --border-color: #2D1B4E;
             --glass-bg: rgba(19, 9, 34, 0.92);
+
+            /* ألوان الثيم الأزرق الداكن والسماوي المضيء للشاشات المطلوبة */
+            --blue-deep: #020813;
+            --blue-navy: #04132B;
+            --blue-royal: #0A3875;
+            --blue-light: #00B4FF;
+            --blue-cyan: #38E4FF;
+            --blue-text-muted: #8FB3D9;
         }
 
         * {
@@ -46,11 +54,11 @@
         }
 
         body {
-            background: #0B0612;
+            background: var(--blue-deep);
             background-image: 
-                radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.08) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.10) 0%, transparent 50%),
-                linear-gradient(135deg, #09040d 0%, #1a0b2e 50%, #0d0616 100%);
+                radial-gradient(ellipse 90% 50% at 15% 15%, rgba(0, 180, 255, 0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 80% 50% at 85% 80%, rgba(10, 56, 117, 0.35) 0%, transparent 65%),
+                linear-gradient(160deg, #01050C 0%, #041530 48%, #020917 100%);
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
@@ -65,12 +73,48 @@
             transition: padding-bottom 0.3s ease;
         }
 
+        /* منحنيات الأمواج الزرقاء الانسيابية في الخلفية كما في الصورة */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -12%;
+            left: -20%;
+            width: 140%;
+            height: 55vh;
+            background: radial-gradient(ellipse at 30% 40%, rgba(0, 180, 255, 0.26) 0%, rgba(10, 56, 117, 0.14) 45%, transparent 72%);
+            border-bottom: 1.5px solid rgba(56, 228, 255, 0.25);
+            border-radius: 0 0 55% 45% / 0 0 38% 28%;
+            box-shadow: 0 12px 45px rgba(0, 180, 255, 0.14), inset 0 -10px 30px rgba(56, 228, 255, 0.08);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -8%;
+            right: -15%;
+            width: 130%;
+            height: 45vh;
+            background: radial-gradient(ellipse at 70% 60%, rgba(0, 168, 255, 0.18) 0%, rgba(4, 19, 43, 0.4) 50%, transparent 75%);
+            border-top: 1.5px solid rgba(56, 228, 255, 0.22);
+            border-radius: 50% 50% 0 0 / 35% 30% 0 0;
+            box-shadow: 0 -10px 40px rgba(0, 180, 255, 0.12);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body > * {
+            position: relative;
+            z-index: 1;
+        }
+
         body.has-bottom-nav {
-            padding-bottom: 105px;
+            padding-bottom: 115px;
         }
 
         /* ==========================================
-           زر الترس العلوي الأيمن
+           زر الترس العلوي الأيمن (أزرق سماوي وداكن)
            ========================================== */
         #menu-gear-btn {
             position: fixed;
@@ -79,12 +123,12 @@
             width: 52px;
             height: 52px;
             border-radius: 50%;
-            background: linear-gradient(135deg, rgba(157, 78, 221, 0.35), rgba(0, 229, 255, 0.2));
-            border: 2px solid var(--neon-blue);
+            background: linear-gradient(135deg, rgba(10, 56, 117, 0.55), rgba(2, 8, 19, 0.85));
+            border: 2px solid var(--blue-cyan);
             box-shadow: 
-                0 0 18px rgba(0, 229, 255, 0.5),
-                0 4px 15px rgba(0, 0, 0, 0.6),
-                inset 0 0 12px rgba(157, 78, 221, 0.25);
+                0 0 18px rgba(0, 180, 255, 0.5),
+                0 4px 15px rgba(0, 0, 0, 0.8),
+                inset 0 0 12px rgba(56, 228, 255, 0.25);
             cursor: pointer;
             z-index: 1100;
             display: none;
@@ -99,16 +143,16 @@
         #menu-gear-btn:active {
             transform: scale(0.88);
             box-shadow: 
-                0 0 30px rgba(0, 229, 255, 0.8),
-                0 4px 15px rgba(0, 0, 0, 0.6);
+                0 0 30px rgba(56, 228, 255, 0.85),
+                0 4px 15px rgba(0, 0, 0, 0.8);
         }
 
         #menu-gear-btn svg {
             width: 28px;
             height: 28px;
-            fill: var(--gold);
+            fill: var(--blue-cyan);
             animation: gearSpinSlow 10s linear infinite;
-            filter: drop-shadow(0 0 8px rgba(248, 192, 0, 0.7));
+            filter: drop-shadow(0 0 8px rgba(56, 228, 255, 0.8));
         }
 
         @keyframes gearSpinSlow {
@@ -117,27 +161,31 @@
         }
 
         /* ==========================================
-           الشريط السفلي
+           الشريط السفلي الدائري المنقسم كما في الصورة
            ========================================== */
         #bottom-nav {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(11, 6, 18, 0.96);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-top: 1px solid rgba(0, 229, 255, 0.3);
+            bottom: calc(14px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 460px;
+            background: linear-gradient(180deg, rgba(6, 22, 48, 0.94) 0%, rgba(2, 9, 20, 0.98) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 50px;
+            border: 1.5px solid rgba(56, 228, 255, 0.45);
             box-shadow: 
-                0 -6px 30px rgba(157, 78, 221, 0.35),
-                0 -2px 10px rgba(0, 229, 255, 0.15);
+                0 10px 30px rgba(0, 0, 0, 0.9),
+                0 0 22px rgba(0, 180, 255, 0.28),
+                inset 0 1px 0 rgba(140, 235, 255, 0.35),
+                inset 0 -1px 0 rgba(0, 140, 255, 0.2);
             display: none;
-            justify-content: space-around;
+            justify-content: space-between;
             align-items: center;
-            padding: 8px 4px 10px 4px;
-            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            padding: 6px 10px;
             z-index: 1050;
-            gap: 2px;
+            gap: 0;
         }
 
         .nav-btn {
@@ -147,57 +195,69 @@
             align-items: center;
             justify-content: center;
             gap: 5px;
-            padding: 8px 2px;
+            padding: 8px 4px;
             background: transparent;
             border: none;
-            color: var(--text-muted);
-            font-size: 10px;
+            color: #D8E6F5;
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
             text-decoration: none;
             transition: color 0.2s ease, transform 0.2s ease;
             position: relative;
-            min-height: 58px;
-            border-radius: 12px;
-            overflow: hidden;
+            min-height: 60px;
+            overflow: visible;
+        }
+
+        /* الفواصل العمودية المضيئة بين الأقسام */
+        .nav-btn:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 22%;
+            height: 56%;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(56, 228, 255, 0.38), transparent);
         }
 
         .nav-btn svg {
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             fill: currentColor;
             transition: fill 0.2s ease, filter 0.2s ease, transform 0.3s ease;
         }
 
         .nav-btn:active {
-            transform: scale(0.9);
+            transform: scale(0.92);
         }
 
         .nav-btn.active {
-            color: var(--gold);
+            color: var(--blue-cyan);
+            text-shadow: 0 0 10px rgba(56, 228, 255, 0.65);
         }
 
         .nav-btn.active svg {
-            fill: var(--gold);
-            filter: drop-shadow(0 0 8px rgba(248, 192, 0, 0.7));
+            fill: var(--blue-cyan);
+            filter: drop-shadow(0 0 10px rgba(56, 228, 255, 0.95));
             transform: scale(1.1);
         }
 
+        /* الإضاءة السماوية العلوية للزر النشط */
         .nav-btn.active::before {
             content: '';
             position: absolute;
-            top: 0;
+            top: -7px;
             left: 50%;
             transform: translateX(-50%);
-            width: 55%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--gold), transparent);
-            box-shadow: 0 0 10px var(--gold);
-            border-radius: 2px;
+            width: 58%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #8CEBFF, var(--blue-cyan), #8CEBFF, transparent);
+            box-shadow: 0 0 14px var(--blue-cyan), 0 0 24px var(--blue-light);
+            border-radius: 4px;
         }
 
         /* ==========================================
-           شاشة القائمة الرئيسية
+           شاشة القائمة الرئيسية (اختيار اللعبة)
            ========================================== */
         #menu-screen {
             display: none;
@@ -232,7 +292,7 @@
             transform: translate(-50%, -50%);
             width: 95%;
             height: 130px;
-            background: radial-gradient(ellipse at center, rgba(157, 78, 221, 0.28) 0%, rgba(0, 229, 255, 0.12) 40%, transparent 75%);
+            background: radial-gradient(ellipse at center, rgba(0, 180, 255, 0.28) 0%, rgba(10, 56, 117, 0.18) 45%, transparent 75%);
             z-index: 0;
             pointer-events: none;
             filter: blur(8px);
@@ -267,8 +327,8 @@
             z-index: 2;
             animation: crownBounce 3s ease-in-out infinite;
             filter: 
-                drop-shadow(0 0 10px rgba(248, 192, 0, 0.85)) 
-                drop-shadow(0 0 22px rgba(255, 215, 0, 0.5));
+                drop-shadow(0 0 10px rgba(56, 228, 255, 0.9)) 
+                drop-shadow(0 0 22px rgba(0, 180, 255, 0.6));
         }
 
         @keyframes crownBounce {
@@ -277,24 +337,24 @@
         }
 
         .brand-F-text {
-            background: linear-gradient(135deg, #00E5FF 0%, #F8C000 45%, #FF00E5 100%);
+            background: linear-gradient(135deg, #FFFFFF 0%, #38E4FF 50%, #0077FF 100%);
             background-size: 200% auto;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: brandGradient 5s ease infinite;
-            filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.6)) drop-shadow(0 0 35px rgba(248, 192, 0, 0.35));
+            filter: drop-shadow(0 0 18px rgba(56, 228, 255, 0.7)) drop-shadow(0 0 35px rgba(0, 180, 255, 0.4));
             display: inline-block;
         }
 
         .brand-rest {
-            background: linear-gradient(135deg, #00E5FF 0%, #9D4EDD 55%, #FF00E5 100%);
+            background: linear-gradient(135deg, #38E4FF 0%, #0095FF 55%, #004E98 100%);
             background-size: 200% auto;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: brandGradient 6s ease infinite;
-            filter: drop-shadow(0 0 18px rgba(157, 78, 221, 0.6)) drop-shadow(0 0 35px rgba(0, 229, 255, 0.35));
+            filter: drop-shadow(0 0 18px rgba(0, 149, 255, 0.6)) drop-shadow(0 0 35px rgba(56, 228, 255, 0.35));
             display: inline-block;
         }
 
@@ -310,13 +370,13 @@
             font-size: 13px;
             font-weight: 800;
             letter-spacing: 1.5px;
-            color: var(--gold);
+            color: var(--blue-cyan);
             padding: 5px 22px;
             border-radius: 20px;
-            background: linear-gradient(90deg, transparent, rgba(248, 192, 0, 0.12), transparent);
-            border: 1px solid rgba(248, 192, 0, 0.25);
-            box-shadow: 0 0 20px rgba(248, 192, 0, 0.15), inset 0 0 15px rgba(248, 192, 0, 0.08);
-            text-shadow: 0 0 10px rgba(248, 192, 0, 0.5);
+            background: linear-gradient(90deg, transparent, rgba(0, 180, 255, 0.15), transparent);
+            border: 1px solid rgba(56, 228, 255, 0.35);
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.2), inset 0 0 15px rgba(56, 228, 255, 0.1);
+            text-shadow: 0 0 10px rgba(56, 228, 255, 0.6);
         }
 
         .brand-subline {
@@ -324,14 +384,14 @@
             z-index: 1;
             margin-top: 8px;
             font-size: 11px;
-            color: var(--neon-blue);
-            opacity: 0.85;
+            color: var(--blue-text-muted);
+            opacity: 0.9;
             font-weight: 600;
             letter-spacing: 0.5px;
         }
 
         /* ==========================================
-           شبكة بطاقات الألعاب (المربعة)
+           شبكة بطاقات الألعاب (المربعة - ثيم أزرق وأسود)
            ========================================== */
         .menu-grid {
             display: flex;
@@ -347,17 +407,17 @@
             width: calc(50% - 7px);
             aspect-ratio: 1 / 1;
             border-radius: 20px;
-            padding: 3px;
-            background: rgba(0, 0, 0, 0.5);
+            padding: 2.5px;
+            background: rgba(2, 9, 20, 0.8);
             cursor: pointer;
             overflow: hidden;
             box-shadow: 
-                0 8px 22px rgba(0, 0, 0, 0.75), 
-                0 0 14px rgba(157, 78, 221, 0.28);
+                0 10px 25px rgba(0, 0, 0, 0.85), 
+                0 0 18px rgba(0, 180, 255, 0.3);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        /* النيون الدوار */
+        /* النيون الدوار الأزرق الفاتح والغامق */
         .menu-card::before {
             content: '';
             position: absolute;
@@ -366,9 +426,9 @@
             background: conic-gradient(
                 transparent 0%,
                 transparent 20%,
-                var(--neon-pink) 40%,
-                var(--primary) 50%,
-                var(--neon-pink) 60%,
+                var(--blue-cyan) 40%,
+                var(--blue-royal) 50%,
+                var(--blue-light) 60%,
                 transparent 80%,
                 transparent 100%
             );
@@ -387,9 +447,9 @@
             background: linear-gradient(
                 115deg,
                 transparent 30%,
-                rgba(255, 255, 255, 0.55) 48%,
-                rgba(255, 255, 255, 0.85) 50%,
-                rgba(255, 255, 255, 0.55) 52%,
+                rgba(56, 228, 255, 0.45) 48%,
+                rgba(255, 255, 255, 0.8) 50%,
+                rgba(56, 228, 255, 0.45) 52%,
                 transparent 70%
             );
             transform: skewX(-20deg);
@@ -413,8 +473,8 @@
         .menu-card:active {
             transform: scale(0.94);
             box-shadow: 
-                0 4px 14px rgba(0, 0, 0, 0.85), 
-                0 0 22px rgba(0, 229, 255, 0.6);
+                0 4px 14px rgba(0, 0, 0, 0.9), 
+                0 0 25px rgba(56, 228, 255, 0.7);
         }
 
         .menu-card-inner {
@@ -423,7 +483,7 @@
             height: 100%;
             border-radius: 17px;
             overflow: hidden;
-            background: var(--bg-card);
+            background: var(--blue-navy);
             z-index: 1;
         }
 
@@ -446,9 +506,9 @@
             inset: 0;
             background: linear-gradient(
                 to top,
-                rgba(0, 0, 0, 0.95) 0%,
-                rgba(0, 0, 0, 0.55) 30%,
-                rgba(0, 0, 0, 0.15) 60%,
+                rgba(1, 5, 12, 0.96) 0%,
+                rgba(4, 19, 43, 0.6) 35%,
+                rgba(0, 0, 0, 0.15) 65%,
                 transparent 100%
             );
             display: flex;
@@ -463,7 +523,7 @@
             font-weight: 900;
             text-shadow: 
                 0 2px 4px rgba(0, 0, 0, 0.95),
-                0 0 12px rgba(0, 229, 255, 0.55);
+                0 0 12px rgba(56, 228, 255, 0.65);
             display: flex;
             align-items: center;
             gap: 6px;
@@ -475,20 +535,20 @@
             position: absolute;
             top: 8px;
             right: 8px;
-            background: var(--neon-blue);
-            color: #000;
+            background: linear-gradient(135deg, var(--blue-cyan), var(--blue-light));
+            color: #010814;
             padding: 3px 9px;
             border-radius: 20px;
             font-size: 9px;
             font-weight: 900;
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+            box-shadow: 0 0 12px rgba(56, 228, 255, 0.8);
             z-index: 3;
             animation: badgePulse 2.2s ease-in-out infinite;
         }
 
         @keyframes badgePulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(0, 229, 255, 0.6); }
-            50% { transform: scale(1.1); box-shadow: 0 0 20px rgba(0, 229, 255, 0.95); }
+            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(56, 228, 255, 0.65); }
+            50% { transform: scale(1.1); box-shadow: 0 0 20px rgba(56, 228, 255, 0.95); }
         }
 
         /* أيقونات SVG صغيرة للبطاقات المربعة */
@@ -497,7 +557,7 @@
             height: 30px;
             flex-shrink: 0;
             animation: bobDolphin 2.5s ease-in-out infinite;
-            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.85));
+            filter: drop-shadow(0 0 8px rgba(56, 228, 255, 0.85));
         }
 
         @keyframes bobDolphin {
@@ -510,7 +570,7 @@
             height: 30px;
             flex-shrink: 0;
             animation: shakeCherry 1.6s ease-in-out infinite;
-            filter: drop-shadow(0 0 8px rgba(255, 0, 229, 0.85));
+            filter: drop-shadow(0 0 8px rgba(0, 180, 255, 0.85));
         }
 
         @keyframes shakeCherry {
@@ -526,8 +586,8 @@
             flex-shrink: 0;
             animation: bouncePineapple 2s ease-in-out infinite;
             filter: 
-                drop-shadow(0 0 10px rgba(248, 192, 0, 0.9)) 
-                drop-shadow(0 0 18px rgba(255, 152, 0, 0.6));
+                drop-shadow(0 0 10px rgba(56, 228, 255, 0.85)) 
+                drop-shadow(0 0 18px rgba(0, 149, 255, 0.6));
             transform-origin: center bottom;
         }
 
@@ -539,8 +599,8 @@
         }
 
         .back-to-menu-btn {
-            background: rgba(157, 78, 221, 0.2);
-            border: 2px solid var(--primary);
+            background: rgba(10, 56, 117, 0.35);
+            border: 2px solid var(--blue-light);
             color: #FFF;
             padding: 12px 20px;
             border-radius: 20px;
@@ -559,49 +619,70 @@
         }
 
         .back-to-menu-btn:active {
-            background: var(--primary);
+            background: var(--blue-light);
             transform: scale(0.95);
         }
 
         /* ==========================================
-           الشاشات الأخرى
+           شاشة تسجيل الدخول وشاشة الانتظار (ثيم أزرق غامق وفاتح وأسود)
            ========================================== */
         #login-screen, #waiting-screen {
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(145deg, rgba(19, 9, 34, 0.98), rgba(11, 6, 18, 0.96));
+            background: linear-gradient(155deg, rgba(6, 22, 48, 0.96) 0%, rgba(2, 8, 19, 0.98) 60%, rgba(4, 17, 38, 0.97) 100%);
             padding: 35px 25px 30px 25px;
-            border-radius: 24px;
-            border: 2px solid var(--primary);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 25px rgba(157, 78, 221, 0.3);
+            border-radius: 26px;
+            border: 1.5px solid rgba(56, 228, 255, 0.45);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.9), 
+                0 0 30px rgba(0, 180, 255, 0.25),
+                inset 0 1px 0 rgba(140, 235, 255, 0.3);
             width: 100%;
             max-width: 420px;
             margin-top: 6vh;
             text-align: center;
             position: relative;
+            overflow: hidden;
+        }
+
+        /* منحنى ضوئي خفيف داخل بطاقة الدخول */
+        #login-screen::before, #waiting-screen::before {
+            content: '';
+            position: absolute;
+            top: -35%;
+            left: -20%;
+            width: 140%;
+            height: 65%;
+            background: radial-gradient(ellipse at center, rgba(0, 180, 255, 0.16) 0%, transparent 70%);
+            border-bottom: 1px solid rgba(56, 228, 255, 0.18);
+            border-radius: 50%;
+            pointer-events: none;
         }
 
         .shield-header-art {
             width: 85px;
             height: 85px;
             margin-bottom: 15px;
-            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.5));
+            filter: drop-shadow(0 0 12px rgba(56, 228, 255, 0.65));
         }
 
         .login-title {
             font-size: 30px;
             font-weight: 900;
             letter-spacing: 1.5px;
-            color: var(--gold);
-            text-shadow: 0 0 12px rgba(248, 192, 0, 0.5);
+            background: linear-gradient(135deg, #FFFFFF 0%, #38E4FF 55%, #0088FF 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(56, 228, 255, 0.45));
             margin-bottom: 8px;
         }
 
         .login-subtitle {
             font-size: 13px;
-            color: var(--text-muted);
+            color: var(--blue-text-muted);
             margin-bottom: 22px;
             line-height: 1.6;
             padding: 0 10px;
@@ -619,26 +700,27 @@
             width: 100%;
             padding: 16px 20px;
             border-radius: 16px;
-            border: 2px solid var(--primary);
-            background: rgba(0, 0, 0, 0.6);
-            color: white;
+            border: 1.5px solid rgba(0, 180, 255, 0.45);
+            background: rgba(1, 6, 15, 0.85);
+            color: #FFFFFF;
             text-align: center;
             outline: none;
             font-size: 17px;
             letter-spacing: 4px;
             font-weight: 700;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
             transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         .login-input::placeholder {
-            color: #6A5A7E;
+            color: #5C7B9E;
             letter-spacing: 1px;
             font-weight: 400;
         }
 
         .login-input:focus {
-            border-color: var(--neon-blue);
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+            border-color: var(--blue-cyan);
+            box-shadow: 0 0 18px rgba(56, 228, 255, 0.45), inset 0 2px 8px rgba(0, 0, 0, 0.8);
         }
 
         .login-buttons-row {
@@ -660,15 +742,15 @@
             cursor: pointer;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             outline: none;
-            border: 2px solid transparent;
+            border: 1.5px solid transparent;
             min-height: 52px;
         }
 
         .vip-btn-send {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(0, 229, 255, 0.05));
-            color: var(--neon-blue);
-            border-color: rgba(0, 229, 255, 0.5);
-            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.2);
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.22), rgba(4, 19, 43, 0.85));
+            color: var(--blue-cyan);
+            border-color: rgba(56, 228, 255, 0.55);
+            box-shadow: 0 4px 15px rgba(0, 180, 255, 0.22);
         }
 
         .vip-btn-send:active:not(:disabled) { transform: scale(0.96); }
@@ -676,15 +758,15 @@
         .vip-btn-send:disabled {
             opacity: 0.6;
             cursor: not-allowed;
-            color: var(--gold);
-            border-color: rgba(248, 192, 0, 0.5);
+            color: #8CEBFF;
+            border-color: rgba(56, 228, 255, 0.4);
         }
 
         .vip-btn-confirm {
-            background: linear-gradient(135deg, #9D4EDD, #5A189A);
+            background: linear-gradient(135deg, #0095FF 0%, #06397A 100%);
             color: #FFF;
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 4px 15px rgba(157, 78, 221, 0.5);
+            border-color: rgba(140, 235, 255, 0.35);
+            box-shadow: 0 4px 18px rgba(0, 149, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
 
         .vip-btn-confirm:active { transform: scale(0.96); }
@@ -725,7 +807,7 @@
             font-size: 12px;
             text-decoration: none;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
-            border: 2px solid transparent;
+            border: 1.5px solid transparent;
             min-height: 78px;
             position: relative;
             overflow: hidden;
@@ -749,37 +831,40 @@
         }
 
         .whatsapp-btn {
-            background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);
+            background: linear-gradient(135deg, #0088E8 0%, #04295E 100%);
             color: #FFFFFF;
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 15px rgba(21, 101, 192, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(56, 228, 255, 0.35);
+            box-shadow: 0 4px 16px rgba(0, 136, 232, 0.45), inset 0 1px 0 rgba(140, 235, 255, 0.25);
         }
 
         .whatsapp-btn svg {
             fill: #FFFFFF;
-            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+            filter: drop-shadow(0 0 6px rgba(56, 228, 255, 0.6));
         }
 
         .whatsapp-btn:active {
-            box-shadow: 0 2px 8px rgba(21, 101, 192, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 2px 8px rgba(0, 136, 232, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.35);
         }
 
         .support-btn {
-            background: linear-gradient(135deg, #9D4EDD 0%, #5A189A 100%);
+            background: linear-gradient(135deg, #0A3875 0%, #020D21 100%);
             color: #FFFFFF;
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 15px rgba(157, 78, 221, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border-color: rgba(56, 228, 255, 0.35);
+            box-shadow: 0 4px 16px rgba(10, 56, 117, 0.55), inset 0 1px 0 rgba(140, 235, 255, 0.2);
         }
 
         .support-btn svg {
-            fill: #FFFFFF;
-            filter: drop-shadow(0 0 6px rgba(248, 192, 0, 0.4));
+            fill: var(--blue-cyan);
+            filter: drop-shadow(0 0 6px rgba(56, 228, 255, 0.65));
         }
 
         .support-btn:active {
-            box-shadow: 0 2px 8px rgba(157, 78, 221, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 2px 8px rgba(10, 56, 117, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.35);
         }
 
+        /* ==========================================
+           شاشة اللعبة (لم يتم تغيير أي لون أو عنصر فيها)
+           ========================================== */
         #game-screen {
             display: none;
             flex-direction: column;
@@ -1191,12 +1276,12 @@
         }
 
         .loader-spinner {
-            border: 4px solid rgba(255, 255, 255, 0.1);
+            border: 4px solid rgba(56, 228, 255, 0.15);
             width: 45px;
             height: 45px;
             border-radius: 50%;
-            border-left-color: var(--neon-blue);
-            border-top-color: var(--neon-pink);
+            border-left-color: var(--blue-cyan);
+            border-top-color: var(--blue-light);
             animation: spin 1s linear infinite;
             margin-bottom: 15px;
         }
@@ -1207,8 +1292,8 @@
         }
 
         ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #060309; }
-        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 2px; }
+        ::-webkit-scrollbar-track { background: #020813; }
+        ::-webkit-scrollbar-thumb { background: var(--blue-light); border-radius: 2px; }
 
         .learning-badge {
             display: inline-flex;
@@ -1398,19 +1483,19 @@
         }
 
         /* ==========================================
-           نافذة معلومات الحساب
+           نافذة معلومات الحساب (أزرق وأسود)
            ========================================== */
         .account-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.88);
+            background: rgba(1, 5, 12, 0.9);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 10000;
             padding: 20px;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
 
         .account-overlay.show {
@@ -1419,8 +1504,8 @@
         }
 
         .account-modal {
-            background: linear-gradient(145deg, #1a0b2e, #0d0616);
-            border: 2px solid var(--neon-blue);
+            background: linear-gradient(145deg, #061630, #020813);
+            border: 2px solid var(--blue-cyan);
             border-radius: 24px;
             padding: 0;
             max-width: 440px;
@@ -1428,7 +1513,7 @@
             max-height: 90vh;
             overflow-y: auto;
             position: relative;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 229, 255, 0.35);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(0, 180, 255, 0.35);
             animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
@@ -1438,7 +1523,7 @@
             inset: -2px;
             border-radius: 24px;
             padding: 2px;
-            background: linear-gradient(135deg, var(--neon-blue), var(--gold), var(--primary), var(--neon-blue));
+            background: linear-gradient(135deg, var(--blue-cyan), var(--blue-light), var(--blue-royal), var(--blue-cyan));
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
@@ -1450,17 +1535,17 @@
             align-items: center;
             gap: 12px;
             padding: 20px 22px;
-            border-bottom: 1px solid var(--border-color);
-            background: rgba(0, 229, 255, 0.05);
+            border-bottom: 1px solid rgba(56, 228, 255, 0.2);
+            background: rgba(0, 180, 255, 0.08);
             border-radius: 22px 22px 0 0;
         }
 
         .account-gear-icon {
             width: 40px;
             height: 40px;
-            fill: var(--gold);
+            fill: var(--blue-cyan);
             animation: gearSpin 12s linear infinite;
-            filter: drop-shadow(0 0 8px rgba(248, 192, 0, 0.55));
+            filter: drop-shadow(0 0 8px rgba(56, 228, 255, 0.65));
             flex-shrink: 0;
         }
 
@@ -1471,10 +1556,10 @@
 
         .account-header h2 {
             font-size: 18px;
-            color: var(--gold);
+            color: var(--blue-cyan);
             font-weight: 900;
             margin: 0;
-            text-shadow: 0 0 10px rgba(248, 192, 0, 0.35);
+            text-shadow: 0 0 10px rgba(56, 228, 255, 0.45);
         }
 
         .account-close-btn {
@@ -1509,8 +1594,8 @@
         }
 
         .account-field {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-color);
+            background: rgba(1, 6, 15, 0.65);
+            border: 1px solid rgba(56, 228, 255, 0.22);
             border-radius: 14px;
             padding: 12px 14px;
             display: flex;
@@ -1520,9 +1605,9 @@
         }
 
         .account-field.highlight {
-            border-color: var(--gold);
-            background: rgba(248, 192, 0, 0.08);
-            box-shadow: 0 0 12px rgba(248, 192, 0, 0.15);
+            border-color: var(--blue-cyan);
+            background: rgba(0, 180, 255, 0.1);
+            box-shadow: 0 0 12px rgba(0, 180, 255, 0.2);
         }
 
         .account-field.danger {
@@ -1536,7 +1621,7 @@
             align-items: center;
             gap: 8px;
             font-size: 11px;
-            color: var(--text-muted);
+            color: var(--blue-text-muted);
             font-weight: 700;
             letter-spacing: 0.5px;
         }
@@ -1544,11 +1629,11 @@
         .account-field-label svg {
             width: 16px;
             height: 16px;
-            fill: var(--neon-blue);
+            fill: var(--blue-light);
             flex-shrink: 0;
         }
 
-        .account-field.highlight .account-field-label svg { fill: var(--gold); }
+        .account-field.highlight .account-field-label svg { fill: var(--blue-cyan); }
         .account-field.danger .account-field-label svg { fill: var(--danger); }
 
         .account-field-value {
@@ -1562,7 +1647,7 @@
             text-align: right;
         }
 
-        .account-field.highlight .account-field-value { color: var(--gold); }
+        .account-field.highlight .account-field-value { color: var(--blue-cyan); }
         .account-field.danger .account-field-value { color: var(--danger); }
 
         .copy-row {
@@ -1578,9 +1663,9 @@
         }
 
         .copy-btn {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(0, 229, 255, 0.05));
-            border: 1px solid var(--neon-blue);
-            color: var(--neon-blue);
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.25), rgba(4, 19, 43, 0.8));
+            border: 1px solid var(--blue-cyan);
+            color: var(--blue-cyan);
             width: 36px;
             height: 36px;
             border-radius: 10px;
@@ -1601,7 +1686,7 @@
 
         .copy-btn:active {
             transform: scale(0.88);
-            background: var(--neon-blue);
+            background: var(--blue-cyan);
             color: #000;
         }
 
@@ -1617,11 +1702,11 @@
             align-items: center;
             gap: 6px;
             padding: 6px 14px;
-            background: rgba(0, 230, 118, 0.1);
-            border: 1px solid rgba(0, 230, 118, 0.4);
+            background: rgba(0, 180, 255, 0.12);
+            border: 1px solid rgba(56, 228, 255, 0.45);
             border-radius: 20px;
             font-size: 11px;
-            color: var(--success);
+            color: var(--blue-cyan);
             font-weight: 800;
             align-self: center;
             margin-bottom: 8px;
@@ -1630,7 +1715,7 @@
         .account-footer-badge svg {
             width: 14px;
             height: 14px;
-            fill: var(--success);
+            fill: var(--blue-cyan);
         }
 
         .account-support-buttons {
@@ -1650,7 +1735,7 @@
             font-weight: 900;
             font-size: 12px;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
-            border: 2px solid transparent;
+            border: 1.5px solid rgba(56, 228, 255, 0.35);
             cursor: pointer;
         }
 
@@ -1662,15 +1747,15 @@
         }
 
         .support-action-btn.support-tech {
-            background: linear-gradient(135deg, #9D4EDD, #5A189A);
+            background: linear-gradient(135deg, #0A3875, #020D21);
             color: #FFF;
-            box-shadow: 0 4px 15px rgba(157, 78, 221, 0.5);
+            box-shadow: 0 4px 15px rgba(10, 56, 117, 0.55);
         }
 
         .support-action-btn.support-wa {
-            background: linear-gradient(135deg, #1565C0, #0D47A1);
+            background: linear-gradient(135deg, #0088E8, #04295E);
             color: #FFF;
-            box-shadow: 0 4px 15px rgba(21, 101, 192, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 136, 232, 0.5);
         }
 
         .support-action-btn:active {
@@ -1705,15 +1790,15 @@
         }
 
         /* ==========================================
-           🔄 زر نقل الاشتراك
+           🔄 زر نقل الاشتراك (أزرق فاتح وغامق)
            ========================================== */
         .transfer-sub-btn {
             position: relative;
             width: 100%;
             padding: 14px 18px;
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15) 0%, rgba(157, 78, 221, 0.18) 100%);
-            color: var(--neon-blue);
-            border: 2px solid var(--neon-blue);
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.18) 0%, rgba(10, 56, 117, 0.35) 100%);
+            color: var(--blue-cyan);
+            border: 1.5px solid var(--blue-cyan);
             border-radius: 16px;
             font-weight: 900;
             font-size: 14px;
@@ -1723,7 +1808,7 @@
             justify-content: center;
             gap: 10px;
             transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
-            box-shadow: 0 4px 16px rgba(0, 229, 255, 0.25), inset 0 0 12px rgba(0, 229, 255, 0.05);
+            box-shadow: 0 4px 16px rgba(0, 180, 255, 0.25), inset 0 0 12px rgba(56, 228, 255, 0.08);
             overflow: hidden;
             -webkit-tap-highlight-color: transparent;
             font-family: inherit;
@@ -1736,7 +1821,7 @@
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.35), transparent);
+            background: linear-gradient(90deg, transparent, rgba(56, 228, 255, 0.38), transparent);
             animation: transferShine 2.8s ease-in-out infinite;
             pointer-events: none;
         }
@@ -1748,15 +1833,15 @@
 
         .transfer-sub-btn:active {
             transform: scale(0.97);
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.3) 0%, rgba(157, 78, 221, 0.3) 100%);
-            box-shadow: 0 4px 22px rgba(0, 229, 255, 0.55), inset 0 0 18px rgba(0, 229, 255, 0.2);
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.32) 0%, rgba(10, 56, 117, 0.5) 100%);
+            box-shadow: 0 4px 22px rgba(56, 228, 255, 0.55), inset 0 0 18px rgba(56, 228, 255, 0.2);
         }
 
         .transfer-sub-btn svg {
             width: 24px;
             height: 24px;
             fill: currentColor;
-            filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.8));
+            filter: drop-shadow(0 0 8px rgba(56, 228, 255, 0.85));
             flex-shrink: 0;
             animation: transferIconBob 2.5s ease-in-out infinite;
         }
@@ -1777,25 +1862,25 @@
         .transfer-sub-btn .transfer-main-label {
             font-size: 14px;
             font-weight: 900;
-            color: var(--neon-blue);
+            color: var(--blue-cyan);
             letter-spacing: 0.3px;
         }
 
         .transfer-sub-btn .transfer-sub-label {
             font-size: 10px;
             font-weight: 700;
-            color: rgba(0, 229, 255, 0.7);
+            color: var(--blue-text-muted);
             margin-top: 2px;
             letter-spacing: 0.2px;
         }
 
         /* ==========================================
-           شاشة منبثقة إجبارية لقناة الواتساب
+           شاشة منبثقة إجبارية لقناة الواتساب (أزرق وأسود)
            ========================================== */
         .channel-popup-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.92);
+            background: rgba(1, 5, 12, 0.92);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1811,15 +1896,15 @@
         }
 
         .channel-popup-modal {
-            background: linear-gradient(145deg, #1a0b2e, #0d0616);
-            border: 2px solid var(--neon-blue);
+            background: linear-gradient(145deg, #061630, #020813);
+            border: 2px solid var(--blue-cyan);
             border-radius: 24px;
             padding: 25px 20px;
             max-width: 400px;
             width: 100%;
             text-align: center;
             position: relative;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 229, 255, 0.4);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.95), 0 0 40px rgba(0, 180, 255, 0.4);
             animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
@@ -1829,7 +1914,7 @@
             inset: -2px;
             border-radius: 24px;
             padding: 2px;
-            background: linear-gradient(135deg, var(--neon-blue), var(--gold), var(--primary));
+            background: linear-gradient(135deg, var(--blue-cyan), var(--blue-light), var(--blue-royal));
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
@@ -1842,8 +1927,8 @@
             border-radius: 16px;
             overflow: hidden;
             margin-bottom: 18px;
-            border: 2px solid var(--neon-blue);
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.35);
+            border: 2px solid var(--blue-cyan);
+            box-shadow: 0 0 20px rgba(56, 228, 255, 0.35);
         }
 
         .channel-popup-img {
@@ -1856,14 +1941,14 @@
         .channel-popup-title {
             font-size: 20px;
             font-weight: 900;
-            color: var(--gold);
+            color: var(--blue-cyan);
             margin-bottom: 10px;
-            text-shadow: 0 0 10px rgba(248, 192, 0, 0.4);
+            text-shadow: 0 0 10px rgba(56, 228, 255, 0.5);
         }
 
         .channel-popup-desc {
             font-size: 13px;
-            color: var(--text-muted);
+            color: var(--blue-text-muted);
             line-height: 1.6;
             margin-bottom: 20px;
         }
@@ -1871,9 +1956,9 @@
         .channel-popup-btn {
             width: 100%;
             padding: 16px;
-            background: linear-gradient(135deg, #1565C0, #0D47A1);
+            background: linear-gradient(135deg, #0088E8, #04295E);
             color: #FFF;
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            border: 1.5px solid rgba(56, 228, 255, 0.4);
             border-radius: 16px;
             font-weight: 900;
             font-size: 16px;
@@ -1882,7 +1967,7 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 6px 20px rgba(21, 101, 192, 0.6);
+            box-shadow: 0 6px 20px rgba(0, 136, 232, 0.6);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
             text-decoration: none;
         }
@@ -1905,7 +1990,7 @@
     <!-- زر الترس العلوي الأيمن -->
     <button id="menu-gear-btn" onclick="toggleAccountPanel()" title="معلومات الحساب والإعدادات" aria-label="فتح لوحة الحساب">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c-.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
         </svg>
     </button>
 
@@ -1918,26 +2003,26 @@
         <div class="brand-header">
             <h1 class="brand-title">
                 <span class="brand-F">
-                    <!-- 👑 التاج فوق حرف F -->
+                    <!-- 👑 التاج فوق حرف F (أزرق سماوي وفضي مضيء) -->
                     <svg class="crown-float" viewBox="0 0 100 72" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="crownMainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#FFE066"/>
-                                <stop offset="50%" stop-color="#F8C000"/>
-                                <stop offset="100%" stop-color="#FF8F00"/>
+                                <stop offset="0%" stop-color="#A8F0FF"/>
+                                <stop offset="50%" stop-color="#38E4FF"/>
+                                <stop offset="100%" stop-color="#0077FF"/>
                             </linearGradient>
                             <linearGradient id="crownEdgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#FFF3B0"/>
-                                <stop offset="50%" stop-color="#F8C000"/>
-                                <stop offset="100%" stop-color="#B8860B"/>
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="50%" stop-color="#38E4FF"/>
+                                <stop offset="100%" stop-color="#0A3875"/>
                             </linearGradient>
                             <radialGradient id="jewelGrad" cx="30%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#B3F5FF"/>
-                                <stop offset="100%" stop-color="#00B8D4"/>
+                                <stop offset="0%" stop-color="#FFFFFF"/>
+                                <stop offset="100%" stop-color="#38E4FF"/>
                             </radialGradient>
                             <radialGradient id="jewelPink" cx="30%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#FFB3F0"/>
-                                <stop offset="100%" stop-color="#E91E9C"/>
+                                <stop offset="0%" stop-color="#8CEBFF"/>
+                                <stop offset="100%" stop-color="#0066CC"/>
                             </radialGradient>
                         </defs>
                         <!-- جسم التاج -->
@@ -1980,15 +2065,15 @@
                             <svg class="animated-svg-dolphin" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="dolphinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#00E5FF" />
+                                        <stop offset="0%" stop-color="#38E4FF" />
                                         <stop offset="100%" stop-color="#0077B6" />
                                     </linearGradient>
                                 </defs>
                                 <path d="M 25 50 C 30 30, 60 20, 80 40 C 90 50, 85 70, 60 75 C 40 80, 20 65, 25 50 Z" fill="url(#dolphinGrad)"/>
-                                <path d="M 50 28 C 55 15, 65 15, 70 25 C 65 28, 60 30, 50 28 Z" fill="#00E5FF"/>
+                                <path d="M 50 28 C 55 15, 65 15, 70 25 C 65 28, 60 30, 50 28 Z" fill="#38E4FF"/>
                                 <path d="M 45 60 C 50 70, 60 75, 65 70 C 60 60, 50 55, 45 60 Z" fill="#0077B6"/>
-                                <path d="M 25 50 C 15 40, 5 30, 10 25 C 15 35, 20 40, 25 50 Z" fill="#00E5FF"/>
-                                <path d="M 25 50 C 15 60, 5 70, 10 75 C 15 65, 20 60, 25 50 Z" fill="#00E5FF"/>
+                                <path d="M 25 50 C 15 40, 5 30, 10 25 C 15 35, 20 40, 25 50 Z" fill="#38E4FF"/>
+                                <path d="M 25 50 C 15 60, 5 70, 10 75 C 15 65, 20 60, 25 50 Z" fill="#38E4FF"/>
                                 <circle cx="72" cy="45" r="3" fill="#FFF"/>
                                 <circle cx="73" cy="45" r="1.5" fill="#000"/>
                                 <path d="M 82 52 Q 78 58 70 58" fill="none" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>
@@ -2008,21 +2093,21 @@
                             <svg class="animated-svg-cherry" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <radialGradient id="cherryGrad1" cx="30%" cy="30%" r="70%">
-                                        <stop offset="0%" stop-color="#FF6B81"/>
-                                        <stop offset="100%" stop-color="#8E0000"/>
+                                        <stop offset="0%" stop-color="#8CEBFF"/>
+                                        <stop offset="100%" stop-color="#0055B3"/>
                                     </radialGradient>
                                     <radialGradient id="cherryGrad2" cx="30%" cy="30%" r="70%">
-                                        <stop offset="0%" stop-color="#FF4757"/>
-                                        <stop offset="100%" stop-color="#B71C1C"/>
+                                        <stop offset="0%" stop-color="#38E4FF"/>
+                                        <stop offset="100%" stop-color="#0A3875"/>
                                     </radialGradient>
                                 </defs>
-                                <path d="M 40 50 Q 50 20 70 15" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round"/>
-                                <path d="M 65 60 Q 55 30 70 15" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round"/>
-                                <path d="M 70 15 Q 85 10 80 25 Q 65 25 70 15 Z" fill="#4CAF50"/>
+                                <path d="M 40 50 Q 50 20 70 15" stroke="#38E4FF" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <path d="M 65 60 Q 55 30 70 15" stroke="#38E4FF" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                <path d="M 70 15 Q 85 10 80 25 Q 65 25 70 15 Z" fill="#00B4FF"/>
                                 <circle cx="40" cy="65" r="18" fill="url(#cherryGrad1)"/>
                                 <circle cx="65" cy="75" r="18" fill="url(#cherryGrad2)"/>
-                                <circle cx="35" cy="60" r="5" fill="#FFF" opacity="0.4"/>
-                                <circle cx="60" cy="70" r="5" fill="#FFF" opacity="0.4"/>
+                                <circle cx="35" cy="60" r="5" fill="#FFF" opacity="0.5"/>
+                                <circle cx="60" cy="70" r="5" fill="#FFF" opacity="0.5"/>
                             </svg>
                             <span>يلا لايف</span>
                         </div>
@@ -2054,21 +2139,21 @@
         <svg class="shield-header-art" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style="stop-color:#00E5FF;stop-opacity:0.3" />
-                    <stop offset="100%" style="stop-color:#9D4EDD;stop-opacity:0.3" />
+                    <stop offset="0%" style="stop-color:#38E4FF;stop-opacity:0.35" />
+                    <stop offset="100%" style="stop-color:#0A3875;stop-opacity:0.45" />
                 </linearGradient>
                 <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style="stop-color:#F8C000" />
-                    <stop offset="100%" style="stop-color:#FFD54F" />
+                    <stop offset="0%" style="stop-color:#FFFFFF" />
+                    <stop offset="100%" style="stop-color:#38E4FF" />
                 </linearGradient>
             </defs>
-            <path d="M 50 5 L 90 20 L 90 50 C 90 75 50 95 50 95 C 50 95 10 75 10 50 L 10 20 Z" fill="url(#shieldGrad)" stroke="#00E5FF" stroke-width="3"/>
-            <path d="M 50 12 L 82 24 L 82 48 C 82 68 50 86 50 86 C 50 86 18 68 18 48 L 18 24 Z" fill="none" stroke="#9D4EDD" stroke-width="2" stroke-dasharray="4 2"/>
+            <path d="M 50 5 L 90 20 L 90 50 C 90 75 50 95 50 95 C 50 95 10 75 10 50 L 10 20 Z" fill="url(#shieldGrad)" stroke="#38E4FF" stroke-width="3"/>
+            <path d="M 50 12 L 82 24 L 82 48 C 82 68 50 86 50 86 C 50 86 18 68 18 48 L 18 24 Z" fill="none" stroke="#0088FF" stroke-width="2" stroke-dasharray="4 2"/>
             <path d="M 33 50 L 45 62 L 67 33" fill="none" stroke="url(#checkGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
 
         <h2 class="login-title">FawakihAI</h2>
-        <p class="login-subtitle">🔐 اضغط على <b style="color:#00E5FF">طلب رمز التحقق</b> لاستلام كود الاشتراك الخاص بك من الأدمن</p>
+        <p class="login-subtitle">🔐 اضغط على <b style="color:#38E4FF">طلب رمز التحقق</b> لاستلام كود الاشتراك الخاص بك من الأدمن</p>
         
         <div class="login-btn-container">
 
@@ -2125,8 +2210,8 @@
     <!-- ========================================== -->
     <div id="waiting-screen">
         <div class="loader-spinner" id="waiting-spinner"></div>
-        <h3 id="waiting-msg" style="color: var(--gold); margin-top: 10px; font-size: 18px;">تنتظر الموافقة على الاشتراك...</h3>
-        <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;" id="waiting-submsg">سيتم إدخالك تلقائياً فور قبول طلبك</p>
+        <h3 id="waiting-msg" style="color: var(--blue-cyan); margin-top: 10px; font-size: 18px;">تنتظر الموافقة على الاشتراك...</h3>
+        <p style="font-size: 12px; color: var(--blue-text-muted); margin-top: 10px;" id="waiting-submsg">سيتم إدخالك تلقائياً فور قبول طلبك</p>
     </div>
 
     <!-- ========================================== -->
@@ -2251,7 +2336,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- الشريط السفلي (بدون زر اختيار لعبة) -->
+    <!-- الشريط السفلي الدائري المنقسم كما في الصورة -->
     <!-- ========================================== -->
     <nav id="bottom-nav">
         <button class="nav-btn active" onclick="showMenu()" title="الرئيسية">
@@ -2887,7 +2972,7 @@
             
             const messageText = `🔑 *رمز تحقق جديد*\n\n📱 *معرف الجهاز:* \`${deviceId}\`\n🔢 *كود التحقق:* \`${currentSentCode}\`\n⏱ *الصلاحية:* دقيقة واحدة`;
 
-            msgBox.style.color = "var(--gold)";
+            msgBox.style.color = "#38E4FF";
             msgBox.innerText = "جاري إرسال رمز التحقق...";
 
             sendBtn.disabled = true;
@@ -2975,7 +3060,7 @@
             
             const msgBox = document.getElementById('login-msg');
             if (customMsg) {
-                msgBox.style.color = "var(--gold)";
+                msgBox.style.color = "#38E4FF";
                 msgBox.innerText = customMsg;
             } else {
                 msgBox.innerText = "";
@@ -2994,7 +3079,7 @@
             
             document.getElementById('waiting-spinner').style.display = 'block';
             document.getElementById('waiting-msg').innerText = "تنتظر الموافقة على الاشتراك...";
-            document.getElementById('waiting-msg').style.color = "var(--gold)";
+            document.getElementById('waiting-msg').style.color = "#38E4FF";
             document.getElementById('waiting-submsg').innerText = "سيتم إدخالك تلقائياً فور قبول طلبك وتحديد مدة الاشتراك من الأدمن";
         }
 
