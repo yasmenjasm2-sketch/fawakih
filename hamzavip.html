@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0B0612">
+    <meta name="theme-color" content="#020813">
     <title>نقل الاشتراك - FawakihAI</title>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -11,21 +11,21 @@
 
     <style>
         :root {
-            --bg-main: #0B0612;
-            --bg-panel: #130922;
-            --bg-card: #180C2B;
-            --primary: #9D4EDD;
-            --primary-dark: #5A189A;
-            --gold: #F8C000;
-            --neon-blue: #00E5FF;
-            --neon-pink: #FF00E5;
+            --bg-main: #020813;
+            --bg-panel: #061630;
+            --bg-card: #04132B;
+            --primary: #00B4FF;
+            --primary-dark: #0A3875;
+            --gold: #38E4FF;
+            --neon-blue: #38E4FF;
+            --neon-pink: #00B4FF;
             --success: #00E676;
             --danger: #FF4757;
             --warning: #FFA726;
             --text-main: #FFFFFF;
-            --text-muted: #8A7A9E;
-            --border-color: #2D1B4E;
-            --glass-bg: rgba(19, 9, 34, 0.92);
+            --text-muted: #8FB3D9;
+            --border-color: rgba(56, 228, 255, 0.35);
+            --glass-bg: rgba(6, 22, 48, 0.92);
         }
 
         * {
@@ -37,11 +37,11 @@
         }
 
         body {
-            background: #0B0612;
+            background: #020813;
             background-image:
-                radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.08) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.10) 0%, transparent 50%),
-                linear-gradient(135deg, #09040d 0%, #1a0b2e 50%, #0d0616 100%);
+                radial-gradient(ellipse 90% 50% at 15% 15%, rgba(0, 180, 255, 0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 80% 50% at 85% 80%, rgba(10, 56, 117, 0.35) 0%, transparent 65%),
+                linear-gradient(160deg, #01050C 0%, #041530 48%, #020917 100%);
             background-attachment: fixed;
             color: var(--text-main);
             min-height: 100vh;
@@ -50,6 +50,37 @@
             align-items: center;
             padding: 15px;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -12%;
+            left: -20%;
+            width: 140%;
+            height: 55vh;
+            background: radial-gradient(ellipse at 30% 40%, rgba(0, 180, 255, 0.26) 0%, rgba(10, 56, 117, 0.14) 45%, transparent 72%);
+            border-bottom: 1.5px solid rgba(56, 228, 255, 0.25);
+            border-radius: 0 0 55% 45% / 0 0 38% 28%;
+            box-shadow: 0 12px 45px rgba(0, 180, 255, 0.14), inset 0 -10px 30px rgba(56, 228, 255, 0.08);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -8%;
+            right: -15%;
+            width: 130%;
+            height: 45vh;
+            background: radial-gradient(ellipse at 70% 60%, rgba(0, 168, 255, 0.18) 0%, rgba(4, 19, 43, 0.4) 50%, transparent 75%);
+            border-top: 1.5px solid rgba(56, 228, 255, 0.22);
+            border-radius: 50% 50% 0 0 / 35% 30% 0 0;
+            box-shadow: 0 -10px 40px rgba(0, 180, 255, 0.12);
+            pointer-events: none;
+            z-index: 0;
         }
 
         .container {
@@ -58,6 +89,8 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
+            position: relative;
+            z-index: 1;
         }
 
         /* ===========================
@@ -70,7 +103,6 @@
             overflow: visible;
         }
 
-        /* الهالة الضوئية الخلفية */
         .brand-header::before {
             content: '';
             position: absolute;
@@ -79,8 +111,8 @@
             transform: translate(-50%, -50%);
             width: 110%;
             height: 180px;
-            background: 
-                radial-gradient(ellipse at center, rgba(157, 78, 221, 0.35) 0%, rgba(0, 229, 255, 0.18) 35%, rgba(255, 0, 229, 0.12) 60%, transparent 80%);
+            background:
+                radial-gradient(ellipse at center, rgba(0, 180, 255, 0.32) 0%, rgba(56, 228, 255, 0.18) 38%, rgba(10, 56, 117, 0.16) 62%, transparent 82%);
             filter: blur(20px);
             pointer-events: none;
             z-index: 0;
@@ -92,7 +124,6 @@
             50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
         }
 
-        /* حاوية الشعار الرئيسية */
         .brand-logo-wrap {
             position: relative;
             z-index: 1;
@@ -102,15 +133,14 @@
             gap: 8px;
         }
 
-        /* التاج المتحرك فوق الشعار */
         .brand-crown {
             position: relative;
             width: 55px;
             height: auto;
             margin-bottom: -8px;
-            filter: 
-                drop-shadow(0 0 12px rgba(248, 192, 0, 0.9))
-                drop-shadow(0 0 28px rgba(255, 215, 0, 0.55));
+            filter:
+                drop-shadow(0 0 12px rgba(56, 228, 255, 0.9))
+                drop-shadow(0 0 28px rgba(0, 180, 255, 0.55));
             animation: crownFloat 3s ease-in-out infinite;
             z-index: 2;
         }
@@ -122,7 +152,6 @@
             75% { transform: translateY(-4px) rotate(0deg) scale(1.05); }
         }
 
-        /* العنوان الرئيسي FawakihAI */
         .brand-title {
             position: relative;
             display: inline-block;
@@ -135,78 +164,31 @@
             padding: 0 6px;
         }
 
-        /* تدرج FawakihAI المتحرك */
-        .brand-title .brand-F {
-            display: inline-block;
-            background: linear-gradient(135deg, #00E5FF 0%, #F8C000 45%, #FF00E5 100%);
-            background-size: 300% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: brandGradient 4s ease infinite, brandFGlow 3s ease-in-out infinite;
-        }
-
+        .brand-title .brand-F,
         .brand-title .brand-rest {
             display: inline-block;
-            background: linear-gradient(135deg, #00E5FF 0%, #9D4EDD 55%, #FF00E5 100%);
-            background-size: 300% auto;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: brandGradient 5s ease infinite;
-        }
-
-        @keyframes brandGradient {
-            0%, 100% { background-position: 0% center; }
-            50% { background-position: 100% center; }
-        }
-
-        @keyframes brandFGlow {
-            0%, 100% {
-                filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.7))
-                        drop-shadow(0 0 35px rgba(248, 192, 0, 0.4));
-            }
-            50% {
-                filter: drop-shadow(0 0 25px rgba(0, 229, 255, 1))
-                        drop-shadow(0 0 50px rgba(248, 192, 0, 0.7));
-            }
-        }
-
-        /* خط ضوئي يمر عبر الشعار */
-        .brand-title::after {
-            content: 'FawakihAI';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            font-size: inherit;
-            font-weight: inherit;
-            letter-spacing: inherit;
-            direction: inherit;
-            line-height: inherit;
             background: linear-gradient(
-                115deg,
-                transparent 30%,
-                rgba(255, 255, 255, 0.95) 48%,
-                rgba(255, 255, 255, 0.95) 52%,
-                transparent 70%
+                90deg,
+                #0088FF 0%,
+                #38E4FF 28%,
+                #FFFFFF 48%,
+                #FFFFFF 52%,
+                #38E4FF 72%,
+                #0088FF 100%
             );
             background-size: 250% auto;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: brandShine 3.5s ease-in-out infinite;
-            pointer-events: none;
-            opacity: 0.85;
-            mix-blend-mode: screen;
+            animation: whiteSweepRightToLeft 3.2s linear infinite;
+            filter: drop-shadow(0 0 16px rgba(56, 228, 255, 0.65)) drop-shadow(0 0 28px rgba(0, 180, 255, 0.35));
         }
 
-        @keyframes brandShine {
-            0% { background-position: 200% center; }
-            60%, 100% { background-position: -100% center; }
+        @keyframes whiteSweepRightToLeft {
+            0% { background-position: 0% center; }
+            100% { background-position: 250% center; }
         }
 
-        /* شارة "نظام نقل الاشتراك" */
         .brand-tagline {
             position: relative;
             z-index: 1;
@@ -214,18 +196,18 @@
             font-size: 13px;
             font-weight: 900;
             letter-spacing: 1.5px;
-            color: var(--gold);
+            color: var(--neon-blue);
             padding: 8px 22px;
             border-radius: 22px;
-            background: linear-gradient(90deg, 
-                rgba(248, 192, 0, 0.05), 
-                rgba(248, 192, 0, 0.15), 
-                rgba(248, 192, 0, 0.05));
-            border: 1px solid rgba(248, 192, 0, 0.35);
-            box-shadow: 
-                0 0 22px rgba(248, 192, 0, 0.25),
-                inset 0 0 15px rgba(248, 192, 0, 0.08);
-            text-shadow: 0 0 12px rgba(248, 192, 0, 0.7);
+            background: linear-gradient(90deg,
+                rgba(0, 180, 255, 0.08),
+                rgba(56, 228, 255, 0.2),
+                rgba(0, 180, 255, 0.08));
+            border: 1px solid rgba(56, 228, 255, 0.45);
+            box-shadow:
+                0 0 22px rgba(0, 180, 255, 0.28),
+                inset 0 0 15px rgba(56, 228, 255, 0.12);
+            text-shadow: 0 0 12px rgba(56, 228, 255, 0.7);
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -240,7 +222,7 @@
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(248, 192, 0, 0.4), transparent);
+            background: linear-gradient(90deg, transparent, rgba(56, 228, 255, 0.4), transparent);
             animation: taglineShine 3s ease-in-out infinite;
         }
 
@@ -258,7 +240,7 @@
             width: 16px;
             height: 16px;
             fill: currentColor;
-            filter: drop-shadow(0 0 5px rgba(248, 192, 0, 0.8));
+            filter: drop-shadow(0 0 5px rgba(56, 228, 255, 0.85));
             animation: taglineIconSpin 4s linear infinite;
         }
 
@@ -267,7 +249,6 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* خط سفلي مزخرف */
         .brand-decoration {
             position: relative;
             z-index: 1;
@@ -283,8 +264,8 @@
         .brand-decoration .line {
             flex: 1;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.5), transparent);
-            box-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
+            background: linear-gradient(90deg, transparent, rgba(56, 228, 255, 0.6), transparent);
+            box-shadow: 0 0 6px rgba(56, 228, 255, 0.45);
         }
 
         .brand-decoration .dot {
@@ -292,7 +273,7 @@
             height: 6px;
             border-radius: 50%;
             background: var(--neon-blue);
-            box-shadow: 0 0 10px var(--neon-blue), 0 0 20px rgba(0, 229, 255, 0.5);
+            box-shadow: 0 0 10px var(--neon-blue), 0 0 20px rgba(56, 228, 255, 0.6);
             animation: dotPulse 2s ease-in-out infinite;
         }
 
@@ -314,6 +295,7 @@
             border-radius: 14px;
             margin-bottom: 5px;
             position: relative;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
         }
 
         .step-dot {
@@ -342,10 +324,10 @@
         }
 
         .step-dot.active .num {
-            background: linear-gradient(135deg, var(--neon-blue), var(--primary));
+            background: linear-gradient(135deg, var(--neon-blue), #0077FF);
             border-color: var(--neon-blue);
-            color: #000;
-            box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+            color: #010814;
+            box-shadow: 0 0 15px rgba(56, 228, 255, 0.65);
         }
 
         .step-dot.done .num {
@@ -371,7 +353,7 @@
             left: 15%;
             right: 15%;
             height: 2px;
-            background: var(--border-color);
+            background: rgba(56, 228, 255, 0.2);
             z-index: 1;
         }
 
@@ -379,11 +361,11 @@
            البطاقات
         =========================== */
         .card {
-            background: linear-gradient(145deg, var(--bg-panel), var(--bg-card));
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
+            background: linear-gradient(155deg, rgba(6, 22, 48, 0.96) 0%, rgba(2, 8, 19, 0.98) 65%, rgba(4, 17, 38, 0.97) 100%);
+            border: 1.5px solid rgba(56, 228, 255, 0.32);
+            border-radius: 20px;
             padding: 18px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(140, 235, 255, 0.18);
             position: relative;
             overflow: hidden;
             animation: cardFadeIn 0.4s ease;
@@ -396,7 +378,7 @@
 
         .card.highlight {
             border: 2px solid var(--neon-blue);
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.25), 0 6px 20px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 24px rgba(0, 180, 255, 0.3), 0 12px 32px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(140, 235, 255, 0.28);
         }
 
         .card-title {
@@ -405,17 +387,18 @@
             gap: 8px;
             font-size: 14px;
             font-weight: 900;
-            color: var(--gold);
+            color: var(--neon-blue);
             margin-bottom: 12px;
             padding-bottom: 8px;
-            border-bottom: 1px solid rgba(248, 192, 0, 0.2);
+            border-bottom: 1px solid rgba(56, 228, 255, 0.22);
+            text-shadow: 0 0 10px rgba(56, 228, 255, 0.35);
         }
 
         .card-title .icon {
             width: 22px;
             height: 22px;
-            fill: var(--gold);
-            filter: drop-shadow(0 0 6px rgba(248, 192, 0, 0.5));
+            fill: var(--neon-blue);
+            filter: drop-shadow(0 0 6px rgba(56, 228, 255, 0.6));
         }
 
         /* ===========================
@@ -424,21 +407,22 @@
         .input-field {
             width: 100%;
             padding: 15px 16px;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(1, 6, 15, 0.85);
             color: #FFF;
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
+            border: 1.5px solid rgba(0, 180, 255, 0.45);
+            border-radius: 14px;
             text-align: center;
             font-size: 15px;
             font-weight: 700;
             font-family: 'Courier New', monospace;
             letter-spacing: 1px;
             outline: none;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
             transition: border-color 0.25s, box-shadow 0.25s;
         }
 
         .input-field::placeholder {
-            color: #6A5A7E;
+            color: #5C7B9E;
             font-family: 'Segoe UI', sans-serif;
             letter-spacing: 0.5px;
             font-weight: 500;
@@ -447,13 +431,35 @@
 
         .input-field:focus {
             border-color: var(--neon-blue);
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+            box-shadow: 0 0 16px rgba(56, 228, 255, 0.45), inset 0 2px 8px rgba(0, 0, 0, 0.8);
         }
 
         .input-field:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             border-color: var(--success);
+        }
+
+        .otp-input-box {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(56, 228, 255, 0.28);
+        }
+
+        .otp-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--neon-blue);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .otp-field {
+            font-size: 20px;
+            letter-spacing: 8px;
+            font-weight: 900;
+            color: #FFFFFF;
         }
 
         /* ===========================
@@ -470,18 +476,19 @@
         }
 
         .copy-btn {
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(0, 229, 255, 0.05));
-            border: 1px solid var(--neon-blue);
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.25), rgba(4, 19, 43, 0.85));
+            border: 1.5px solid var(--neon-blue);
             color: var(--neon-blue);
-            width: 46px;
-            height: 46px;
-            border-radius: 10px;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.2s;
             flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 180, 255, 0.2);
         }
 
         .copy-btn svg {
@@ -492,7 +499,7 @@
 
         .copy-btn:active {
             background: var(--neon-blue);
-            color: #000;
+            color: #010814;
             transform: scale(0.92);
         }
 
@@ -500,9 +507,9 @@
            معلومات الاشتراك (بعد التحقق)
         =========================== */
         .sub-info {
-            background: rgba(0, 229, 255, 0.06);
-            border: 1px solid rgba(0, 229, 255, 0.3);
-            border-radius: 12px;
+            background: rgba(0, 180, 255, 0.08);
+            border: 1px solid rgba(56, 228, 255, 0.35);
+            border-radius: 14px;
             padding: 14px;
             margin-top: 12px;
             font-size: 13px;
@@ -524,7 +531,7 @@
         }
 
         .sub-info .row:not(:last-child) {
-            border-bottom: 1px dashed rgba(0, 229, 255, 0.15);
+            border-bottom: 1px dashed rgba(56, 228, 255, 0.16);
         }
 
         .sub-info .label {
@@ -543,7 +550,7 @@
             direction: ltr;
         }
 
-        .sub-info .value.gold { color: var(--gold); }
+        .sub-info .value.gold { color: var(--neon-blue); }
         .sub-info .value.success { color: var(--success); }
         .sub-info .value.danger { color: var(--danger); }
         .sub-info .value.blue { color: var(--neon-blue); }
@@ -555,7 +562,7 @@
             width: 100%;
             padding: 15px;
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             font-weight: 900;
             font-size: 15px;
             cursor: pointer;
@@ -577,20 +584,23 @@
         }
 
         .btn-verify {
-            background: linear-gradient(135deg, var(--neon-blue), #0077B6);
-            color: #000;
-            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.4);
+            background: linear-gradient(135deg, #0095FF 0%, #06397A 100%);
+            color: #FFFFFF;
+            border: 1.5px solid rgba(140, 235, 255, 0.35);
+            box-shadow: 0 4px 18px rgba(0, 149, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
 
         .btn-transfer {
-            background: linear-gradient(135deg, var(--success), #00B0FF);
-            color: #000;
-            box-shadow: 0 4px 15px rgba(0, 230, 118, 0.5);
+            background: linear-gradient(135deg, #38E4FF 0%, #0077FF 100%);
+            color: #010814;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 4px 20px rgba(0, 180, 255, 0.5);
         }
 
         .btn-transfer:disabled {
-            background: #2D1B4E;
+            background: rgba(10, 56, 117, 0.35);
             color: var(--text-muted);
+            border-color: rgba(56, 228, 255, 0.18);
             box-shadow: none;
         }
 
@@ -618,9 +628,9 @@
         .message.show { display: block; }
 
         .message.error {
-            background: rgba(255, 71, 87, 0.12);
+            background: rgba(255, 71, 87, 0.14);
             border: 1px solid var(--danger);
-            color: var(--danger);
+            color: #FF7A86;
         }
 
         .message.success {
@@ -630,13 +640,13 @@
         }
 
         .message.info {
-            background: rgba(0, 229, 255, 0.1);
+            background: rgba(0, 180, 255, 0.12);
             border: 1px solid var(--neon-blue);
             color: var(--neon-blue);
         }
 
         .message.warning {
-            background: rgba(255, 167, 38, 0.12);
+            background: rgba(255, 167, 38, 0.14);
             border: 1px solid var(--warning);
             color: var(--warning);
         }
@@ -688,10 +698,10 @@
             display: block;
             margin: 12px 0;
             padding: 12px;
-            background: rgba(0, 230, 118, 0.08);
-            border: 1px dashed var(--success);
+            background: rgba(0, 180, 255, 0.08);
+            border: 1px dashed var(--neon-blue);
             border-radius: 10px;
-            color: var(--gold);
+            color: var(--neon-blue);
             font-family: 'Courier New', monospace;
             font-weight: 900;
             font-size: 14px;
@@ -703,9 +713,9 @@
            معلومات إضافية
         =========================== */
         .info-note {
-            background: rgba(157, 78, 221, 0.08);
-            border: 1px solid rgba(157, 78, 221, 0.3);
-            border-radius: 12px;
+            background: linear-gradient(155deg, rgba(6, 22, 48, 0.85), rgba(2, 8, 19, 0.92));
+            border: 1px solid rgba(56, 228, 255, 0.28);
+            border-radius: 14px;
             padding: 14px;
             font-size: 12px;
             color: var(--text-muted);
@@ -726,9 +736,6 @@
             margin: 4px 0;
         }
 
-        /* ===========================
-           Spinner
-        =========================== */
         .spinner {
             display: inline-block;
             width: 16px;
@@ -760,22 +767,22 @@
                 <svg class="brand-crown" viewBox="0 0 100 72" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="crownMainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stop-color="#FFE066"/>
-                            <stop offset="50%" stop-color="#F8C000"/>
-                            <stop offset="100%" stop-color="#FF8F00"/>
+                            <stop offset="0%" stop-color="#A8F0FF"/>
+                            <stop offset="50%" stop-color="#38E4FF"/>
+                            <stop offset="100%" stop-color="#0077FF"/>
                         </linearGradient>
                         <linearGradient id="crownEdgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#FFF3B0"/>
-                            <stop offset="50%" stop-color="#F8C000"/>
-                            <stop offset="100%" stop-color="#B8860B"/>
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="50%" stop-color="#38E4FF"/>
+                            <stop offset="100%" stop-color="#0A3875"/>
                         </linearGradient>
                         <radialGradient id="jewelGrad" cx="30%" cy="30%" r="70%">
-                            <stop offset="0%" stop-color="#B3F5FF"/>
-                            <stop offset="100%" stop-color="#00B8D4"/>
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#38E4FF"/>
                         </radialGradient>
                         <radialGradient id="jewelPink" cx="30%" cy="30%" r="70%">
-                            <stop offset="0%" stop-color="#FFB3F0"/>
-                            <stop offset="100%" stop-color="#E91E9C"/>
+                            <stop offset="0%" stop-color="#8CEBFF"/>
+                            <stop offset="100%" stop-color="#0066CC"/>
                         </radialGradient>
                     </defs>
                     <path d="M 8 55 L 3 22 L 26 38 L 50 6 L 74 38 L 97 22 L 92 55 Z"
@@ -845,7 +852,7 @@
                 <span>الخطوة 1: معرف جهازك الجديد</span>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.7;">
-                هذا هو المعرف الذي سيستقبل الاشتراك. احتفظ به — افتح اللعبة على هذا الجهاز لاحقاً للدخول.
+                هذا هو المعرف الذي سيستقبل الاشتراك. يتم النقل من الجهاز الجديد عبر إدخال رمز التحقق الظاهر على الجهاز القديم المفعل فيه الاشتراك.
             </p>
             <div class="device-id-box">
                 <input type="text" id="new-device-id" class="input-field" readonly>
@@ -858,26 +865,34 @@
         </div>
 
         <!-- ===========================
-             الخطوة 2: معرف الجهاز القديم
+             الخطوة 2: معرف الجهاز القديم ورمز التحقق
         =========================== -->
         <div class="card" id="card-old-device">
             <div class="card-title">
                 <svg class="icon" viewBox="0 0 24 24">
                     <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
                 </svg>
-                <span>الخطوة 2: معرف جهازك القديم (المشترك)</span>
+                <span>الخطوة 2: معرف حسابك القديم في FawakihAI</span>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.7;">
-                أدخل معرف الجهاز الذي يحتوي على اشتراك نشط. يمكنك الحصول عليه من صفحة الحساب في اللعبة على الجهاز القديم.
+                أدخل معرف حسابك المشترك في منصة FawakihAI على الجهاز القديم لإصدار رمز تحقق من 6 أرقام مدته دقيقتان يظهر على الجهاز القديم المفعل فيه الاشتراك.
             </p>
             <input type="text" id="old-device-id" class="input-field" placeholder="DEV-XXXX-1234">
             <button class="btn btn-verify" id="btn-verify" onclick="verifyOldDevice()">
                 <svg viewBox="0 0 24 24">
                     <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                 </svg>
-                <span>تحقق من الاشتراك</span>
+                <span>تحقق وإصدار رمز التحقق</span>
             </button>
             <div class="sub-info" id="sub-info"></div>
+
+            <div class="otp-input-box hidden" id="otp-input-box">
+                <label class="otp-label" for="transfer-otp-input">
+                    🔐 أدخل رمز التحقق (6 أرقام) الظاهر على الجهاز القديم (<span id="otp-countdown">02:00</span>)
+                </label>
+                <input type="text" id="transfer-otp-input" class="input-field otp-field" maxlength="6" inputmode="numeric" placeholder="000000">
+            </div>
+
             <div class="message" id="verify-message"></div>
         </div>
 
@@ -889,16 +904,16 @@
                 <svg class="icon" viewBox="0 0 24 24">
                     <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
                 </svg>
-                <span>الخطوة 3: تنفيذ النقل</span>
+                <span>الخطوة 3: تأكيد ودخول الجهاز الجديد</span>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.7;">
-                سيتم نقل اشتراكك بالكامل إلى الجهاز الجديد. الجهاز القديم سيتوقف عن العمل.
+                بعد إدخال رمز التحقق الصحيح خلال دقيقتين، سيتم نقل الاشتراك إلى جهازك الجديد وإيقاف الجهاز القديم.
             </p>
             <button class="btn btn-transfer" id="btn-transfer" onclick="executeTransfer()">
                 <svg viewBox="0 0 24 24">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                 </svg>
-                <span>🚀 نقل الاشتراك الآن</span>
+                <span>🚀 تأكيد ونقل الاشتراك الآن</span>
             </button>
             <div class="message" id="transfer-message"></div>
         </div>
@@ -914,10 +929,10 @@
             </svg>
             <div class="success-title">✅ تم النقل بنجاح!</div>
             <div class="success-message">
-                تم نقل اشتراكك بالكامل إلى جهازك الجديد.
+                تم نقل اشتراكك بالكامل وتفعيل دخول جهازك الجديد بأمان.
                 <span class="success-device" id="success-device-id">DEV-XXXX-1234</span>
-                <strong style="color:var(--gold)">⏱ المتبقي:</strong>
-                <span id="success-remaining" style="color:var(--neon-blue); font-weight:900;"></span>
+                <strong style="color:var(--neon-blue)">⏱ المتبقي:</strong>
+                <span id="success-remaining" style="color:var(--success); font-weight:900;"></span>
                 <br><br>
                 💡 <strong>افتح اللعبة الآن على هذا الجهاز</strong> — ستُدخل تلقائياً خلال ثوانٍ.
             </div>
@@ -933,21 +948,18 @@
              ملاحظة معلوماتية
         =========================== -->
         <div class="info-note" id="info-note">
-            <strong>ℹ️ كيف يعمل النقل؟</strong>
+            <strong>ℹ️ كيف يعمل النقل الآمن؟</strong>
             <ul>
-                <li>النقل <b>مجاني وآمن</b> ولا يحتاج تدخل الأدمن.</li>
-                <li>يتم الحفاظ على <b>الأيام المتبقية بالثانية</b> بدون نقصان.</li>
-                <li>الجهاز القديم يتوقف عن العمل تلقائياً بعد النقل.</li>
-                <li>الجهاز الجديد يدخل تلقائياً — بدون إعادة تسجيل.</li>
+                <li>يتم النقل عبر <b>جهازك الجديد</b> وليس عبر الجهاز القديم.</li>
+                <li>يصدر رمز تحقق من <b>6 أرقام</b> مدته <b>دقيقتان</b> ويظهر على الجهاز القديم المفعل فيه الاشتراك.</li>
+                <li>لا يمكن نقل الاشتراك إلى نفس الجهاز الحالي.</li>
+                <li>يتم الحفاظ على <b>الأيام المتبقية</b> بالكامل في حسابك الجديد.</li>
             </ul>
         </div>
 
     </div>
 
     <script>
-        // ============================================
-        // إعدادات Firebase (نفس ملف المستخدم)
-        // ============================================
         const firebaseConfig = {
             apiKey: "AIzaSyDr0kbQDE90hhEMohV6X1b4ndu4L7uZz24",
             databaseURL: "https://mehamzaalanat-default-rtdb.europe-west1.firebasedatabase.app",
@@ -958,17 +970,15 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        // ============================================
-        // متغيرات
-        // ============================================
+        const OTP_DURATION_MS = 2 * 60 * 1000; // دقيقتان
+
         let newDeviceId = null;
         let verifiedOldId = null;
         let verifiedOldData = null;
+        let activeOtpCode = null;
+        let activeOtpExpiresAt = 0;
+        let otpCountdownTimer = null;
 
-        // ============================================
-        // 1) توليد / استرجاع معرف الجهاز الجديد
-        //    (نفس منطق اللعبة في localStorage)
-        // ============================================
         function getOrCreateNewDeviceId() {
             let id = localStorage.getItem('nexus_device_id');
             if (!id) {
@@ -979,25 +989,29 @@
             return id;
         }
 
-        // ============================================
-        // 2) عرض معرف الجهاز الجديد عند التحميل
-        // ============================================
+        function generateSixDigitOtp() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             newDeviceId = getOrCreateNewDeviceId();
             document.getElementById('new-device-id').value = newDeviceId;
 
-            // Enter key handlers
             document.getElementById('old-device-id').addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     verifyOldDevice();
                 }
             });
+
+            document.getElementById('transfer-otp-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    executeTransfer();
+                }
+            });
         });
 
-        // ============================================
-        // 3) نسخ معرف الجهاز الجديد
-        // ============================================
         function copyNewDeviceId() {
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(newDeviceId)
@@ -1022,9 +1036,6 @@
             document.body.removeChild(ta);
         }
 
-        // ============================================
-        // 4) عرض الرسائل
-        // ============================================
         function showMessage(elementId, type, msg) {
             const el = document.getElementById(elementId);
             el.className = 'message show ' + type;
@@ -1037,9 +1048,6 @@
             el.innerHTML = '';
         }
 
-        // ============================================
-        // 5) تنسيق التاريخ والمتبقي
-        // ============================================
         function formatDate(ts) {
             if (!ts) return 'غير محدد';
             try {
@@ -1053,23 +1061,6 @@
             } catch { return 'غير محدد'; }
         }
 
-        function formatRemaining(ms) {
-            if (ms <= 0) return 'منتهي';
-            const days = Math.floor(ms / 86400000);
-            const hours = Math.floor((ms % 86400000) / 3600000);
-            const mins = Math.floor((ms % 3600000) / 60000);
-            const secs = Math.floor((ms % 60000) / 1000);
-            let parts = [];
-            if (days > 0) parts.push(`${days} يوم`);
-            if (hours > 0) parts.push(`${hours} ساعة`);
-            if (mins > 0) parts.push(`${mins} دقيقة`);
-            if (parts.length === 0) parts.push(`${secs} ثانية`);
-            return parts.join(' و ');
-        }
-
-        // ============================================
-        // 6) تعيين حالة الخطوات
-        // ============================================
         function setStep(step) {
             for (let i = 1; i <= 3; i++) {
                 const dot = document.getElementById('step' + i + '-dot');
@@ -1079,9 +1070,42 @@
             }
         }
 
-        // ============================================
-        // 7) التحقق من الجهاز القديم
-        // ============================================
+        function startOtpCountdown(expiresAt) {
+            if (otpCountdownTimer) clearInterval(otpCountdownTimer);
+            const countdownEl = document.getElementById('otp-countdown');
+
+            function tick() {
+                const rem = Math.max(0, expiresAt - Date.now());
+                const totalSec = Math.ceil(rem / 1000);
+                const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                const ss = String(totalSec % 60).padStart(2, '0');
+                if (countdownEl) countdownEl.textContent = `${mm}:${ss}`;
+
+                if (rem <= 0) {
+                    clearInterval(otpCountdownTimer);
+                    activeOtpCode = null;
+                    activeOtpExpiresAt = 0;
+                    showMessage('verify-message', 'warning', '⌛ انتهت صلاحية رمز التحقق (دقيقتان). اضغط "تحقق وإصدار رمز التحقق" لإصدار رمز جديد.');
+                }
+            }
+
+            tick();
+            otpCountdownTimer = setInterval(tick, 500);
+        }
+
+        async function clearOtpQuietly(oldId) {
+            if (otpCountdownTimer) {
+                clearInterval(otpCountdownTimer);
+                otpCountdownTimer = null;
+            }
+            activeOtpCode = null;
+            activeOtpExpiresAt = 0;
+            if (!oldId) return;
+            try {
+                await db.ref('requests/' + oldId + '/transferOtp').remove();
+            } catch (e) {}
+        }
+
         async function verifyOldDevice() {
             const oldId = document.getElementById('old-device-id').value.trim();
             const btn = document.getElementById('btn-verify');
@@ -1090,18 +1114,18 @@
             hideMessage('verify-message');
             subInfo.classList.remove('show');
             document.getElementById('card-transfer').classList.add('hidden');
+            document.getElementById('otp-input-box').classList.add('hidden');
 
             if (!oldId) {
-                showMessage('verify-message', 'error', '⚠️ الرجاء إدخال معرف الجهاز القديم');
+                showMessage('verify-message', 'error', '⚠️ الرجاء إدخال معرف حسابك القديم في FawakihAI');
                 return;
             }
 
             if (oldId === newDeviceId) {
-                showMessage('verify-message', 'error', '⚠️ هذا هو نفس جهازك الحالي! لا يمكن النقل لنفس الجهاز.');
+                showMessage('verify-message', 'error', 'لايمكن نقل لاشتراك لنفس لجهاز عزيزي يرجي توجه الا جهاز جديد');
                 return;
             }
 
-            // Loading state
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner"></span> جاري التحقق...';
 
@@ -1111,7 +1135,7 @@
 
                 if (!data) {
                     showMessage('verify-message', 'error',
-                        '❌ لا يوجد جهاز بهذا المعرف في قاعدة البيانات.<br>تأكد من كتابة المعرف بشكل صحيح.');
+                        '❌ لا يوجد حساب بهذا المعرف في قاعدة البيانات.<br>تأكد من كتابة المعرف بشكل صحيح.');
                     return;
                 }
 
@@ -1123,7 +1147,7 @@
                     };
                     const label = statusLabels[data.status] || data.status;
                     showMessage('verify-message', 'error',
-                        `❌ هذا الجهاز غير مشترك حالياً.<br><b>الحالة:</b> ${label}`);
+                        `❌ هذا الحساب غير مشترك حالياً.<br><b>الحالة:</b> ${label}`);
                     return;
                 }
 
@@ -1132,22 +1156,32 @@
 
                 if (!data.expiryTimestamp || remaining <= 0) {
                     showMessage('verify-message', 'error',
-                        '⌛ اشتراك هذا الجهاز منتهي الصلاحية. لا يمكن نقل اشتراك منتهي.');
+                        '⌛ اشتراك هذا الحساب منتهي الصلاحية. لا يمكن نقل اشتراك منتهي.');
                     return;
                 }
 
-                // ✅ التحقق نجح
+                const otpCode = generateSixDigitOtp();
+                const expiresAt = now + OTP_DURATION_MS;
+
+                await db.ref('requests/' + oldId + '/transferOtp').set({
+                    code: otpCode,
+                    targetDeviceId: newDeviceId,
+                    createdAt: now,
+                    expiresAt: expiresAt
+                });
+
                 verifiedOldId = oldId;
                 verifiedOldData = data;
+                activeOtpCode = otpCode;
+                activeOtpExpiresAt = expiresAt;
 
-                // عرض معلومات الاشتراك
                 const days = Math.floor(remaining / 86400000);
                 const hours = Math.floor((remaining % 86400000) / 3600000);
                 const mins = Math.floor((remaining % 3600000) / 60000);
 
                 subInfo.innerHTML = `
                     <div class="row">
-                        <span class="label">📱 الجهاز القديم</span>
+                        <span class="label">📱 الحساب القديم</span>
                         <span class="value">${oldId}</span>
                     </div>
                     <div class="row">
@@ -1169,12 +1203,16 @@
                 `;
                 subInfo.classList.add('show');
 
-                // الخطوة 3: عرض زر النقل
+                const otpInput = document.getElementById('transfer-otp-input');
+                otpInput.value = '';
+                document.getElementById('otp-input-box').classList.remove('hidden');
+                startOtpCountdown(expiresAt);
+
                 document.getElementById('card-transfer').classList.remove('hidden');
                 setStep(3);
 
                 showMessage('verify-message', 'success',
-                    '✅ تم التحقق بنجاح! اشتراكك نشط. اضغط "نقل الاشتراك" بالأسفل للمتابعة.');
+                    '✅ تم إرسال رمز التحقق (6 أرقام) إلى الجهاز القديم المفعل فيه الاشتراك. صلاحيته دقيقتان.');
             } catch (err) {
                 showMessage('verify-message', 'error',
                     '❌ خطأ في الاتصال: ' + err.message);
@@ -1184,37 +1222,37 @@
                     <svg viewBox="0 0 24 24">
                         <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                     </svg>
-                    <span>تحقق من الاشتراك</span>
+                    <span>تحقق وإصدار رمز التحقق</span>
                 `;
             }
         }
 
-        // ============================================
-        // 8) تنفيذ النقل
-        // ============================================
         async function executeTransfer() {
             if (!verifiedOldId || !verifiedOldData) {
                 showMessage('transfer-message', 'error',
-                    '⚠️ يجب التحقق من الجهاز القديم أولاً');
+                    '⚠️ يجب التحقق من الحساب القديم أولاً');
                 return;
             }
 
-            if (!confirm(
-                '⚠️ تأكيد النقل\n\n' +
-                '📤 من: ' + verifiedOldId + '\n' +
-                '📥 إلى: ' + newDeviceId + '\n\n' +
-                'سيتم إيقاف الجهاز القديم نهائياً.\nهل تريد المتابعة؟'
-            )) {
+            if (verifiedOldId === newDeviceId) {
+                showMessage('transfer-message', 'error',
+                    'لايمكن نقل لاشتراك لنفس لجهاز عزيزي يرجي توجه الا جهاز جديد');
+                return;
+            }
+
+            const enteredOtp = document.getElementById('transfer-otp-input').value.trim();
+            if (!/^\d{6}$/.test(enteredOtp)) {
+                showMessage('transfer-message', 'error',
+                    '⚠️ الرجاء إدخال رمز التحقق المكون من 6 أرقام');
                 return;
             }
 
             const btn = document.getElementById('btn-transfer');
             btn.disabled = true;
-            btn.innerHTML = '<span class="spinner"></span> جاري النقل...';
+            btn.innerHTML = '<span class="spinner"></span> جاري التحقق والنقل...';
             hideMessage('transfer-message');
 
             try {
-                // تحقق مكرر من صلاحية المصدر (لتفادي التغيرات)
                 const freshSnap = await db.ref('requests/' + verifiedOldId).once('value');
                 const freshData = freshSnap.val();
                 const now = Date.now();
@@ -1223,11 +1261,36 @@
                     showMessage('transfer-message', 'error',
                         '❌ الاشتراك لم يعد صالحاً. يرجى إعادة التحقق.');
                     btn.disabled = false;
-                    btn.innerHTML = '🚀 نقل الاشتراك الآن';
+                    btn.innerHTML = '🚀 تأكيد ونقل الاشتراك الآن';
                     return;
                 }
 
-                // فحص الجهاز الجديد
+                const otpRecord = freshData.transferOtp;
+                if (!otpRecord || !otpRecord.code || !otpRecord.expiresAt || now > otpRecord.expiresAt) {
+                    await clearOtpQuietly(verifiedOldId);
+                    showMessage('transfer-message', 'error',
+                        '⌛ انتهت مدة صلاحية رمز التحقق (دقيقتان). أعد إصدار رمز جديد من الخطوة 2.');
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 تأكيد ونقل الاشتراك الآن';
+                    return;
+                }
+
+                if (otpRecord.targetDeviceId && otpRecord.targetDeviceId !== newDeviceId) {
+                    showMessage('transfer-message', 'error',
+                        '❌ رمز التحقق غير مرتبط بهذا الجهاز.');
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 تأكيد ونقل الاشتراك الآن';
+                    return;
+                }
+
+                if (enteredOtp !== String(otpRecord.code)) {
+                    showMessage('transfer-message', 'error',
+                        '❌ رمز التحقق غير صحيح. راجع الرمز الظاهر على الجهاز القديم.');
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 تأكيد ونقل الاشتراك الآن';
+                    return;
+                }
+
                 const targetSnap = await db.ref('requests/' + newDeviceId).once('value');
                 const targetData = targetSnap.val();
                 if (targetData && targetData.status === 'approved' && targetData.expiryTimestamp > now) {
@@ -1236,14 +1299,13 @@
                         'سيتم استبداله. متابعة؟'
                     )) {
                         btn.disabled = false;
-                        btn.innerHTML = '🚀 نقل الاشتراك الآن';
+                        btn.innerHTML = '🚀 تأكيد ونقل الاشتراك الآن';
                         return;
                     }
                 }
 
                 const remaining = freshData.expiryTimestamp - now;
 
-                // (أ) إنشاء اشتراك على الجهاز الجديد — بنفس تاريخ الانتهاء
                 await db.ref('requests/' + newDeviceId).set({
                     deviceId: newDeviceId,
                     code: 'TRF-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
@@ -1259,14 +1321,14 @@
                     transferredAt: now
                 });
 
-                // (ب) تعليم الجهاز القديم كمنقول
                 await db.ref('requests/' + verifiedOldId).update({
                     status: 'expired',
                     transferredTo: newDeviceId,
                     transferredAt: now
                 });
 
-                // (ج) سجل النقل
+                await clearOtpQuietly(verifiedOldId);
+
                 await db.ref('transfers_log').push({
                     from: verifiedOldId,
                     to: newDeviceId,
@@ -1276,29 +1338,23 @@
                     timestamp: now
                 });
 
-                // 🎉 نجاح — إظهار شاشة النجاح
                 showSuccessScreen(remaining);
 
             } catch (err) {
                 showMessage('transfer-message', 'error',
                     '❌ فشل النقل: ' + err.message);
                 btn.disabled = false;
-                btn.innerHTML = '🚀 نقل الاشتراك الآن';
+                btn.innerHTML = '🚀 تأكيد ونقل الاشتراك الآن';
             }
         }
 
-        // ============================================
-        // 9) شاشة النجاح
-        // ============================================
         function showSuccessScreen(remaining) {
-            // إخفاء كل البطاقات
             document.getElementById('card-new-device').style.display = 'none';
             document.getElementById('card-old-device').style.display = 'none';
             document.getElementById('card-transfer').style.display = 'none';
             document.getElementById('info-note').style.display = 'none';
             document.getElementById('success-screen').classList.add('show');
 
-            // تعيين الخطوات كلها مكتملة
             for (let i = 1; i <= 3; i++) {
                 const dot = document.getElementById('step' + i + '-dot');
                 dot.classList.remove('active');
