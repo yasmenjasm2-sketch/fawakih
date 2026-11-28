@@ -1813,7 +1813,7 @@
             border-radius: 30px;
             font-weight: 900;
             font-size: 13px;
-            z-index: 10001;
+            z-index: 2147483647;
             opacity: 0;
             transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
             pointer-events: none;
@@ -2001,6 +2001,179 @@
             width: 24px;
             height: 24px;
             fill: #FFF;
+        }
+
+        /* ==========================================
+           🔐 شاشة منبثقة سفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى انتهاء الوقت)
+           ========================================== */
+        .otp-sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 5, 12, 0.88);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 2147483640;
+            padding: 0;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .otp-sheet-overlay.show {
+            display: flex;
+            animation: overlayFade 0.28s ease;
+        }
+
+        .otp-sheet-modal {
+            width: 100%;
+            max-width: 480px;
+            background: linear-gradient(165deg, #071A38 0%, #020813 65%, #041229 100%);
+            border-top: 2px solid var(--blue-cyan);
+            border-left: 1.5px solid rgba(56, 228, 255, 0.35);
+            border-right: 1.5px solid rgba(56, 228, 255, 0.35);
+            border-radius: 28px 28px 0 0;
+            padding: 14px 22px calc(24px + env(safe-area-inset-bottom)) 22px;
+            box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.95), 0 0 36px rgba(0, 180, 255, 0.35);
+            transform: translateY(100%);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .otp-sheet-overlay.show .otp-sheet-modal {
+            transform: translateY(0);
+        }
+
+        .otp-sheet-handle {
+            width: 44px;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(56, 228, 255, 0.45);
+            margin: 0 auto 14px auto;
+        }
+
+        .otp-sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .otp-sheet-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--blue-cyan);
+            text-shadow: 0 0 10px rgba(56, 228, 255, 0.45);
+        }
+
+        .otp-sheet-timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(0, 180, 255, 0.14);
+            border: 1px solid rgba(56, 228, 255, 0.5);
+            color: #FFFFFF;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: 900;
+            box-shadow: 0 0 14px rgba(56, 228, 255, 0.25);
+        }
+
+        .otp-sheet-warning {
+            background: rgba(255, 71, 87, 0.12);
+            border: 1px solid rgba(255, 71, 87, 0.48);
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #FFB4BC;
+            line-height: 1.65;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .otp-code-card {
+            background: rgba(1, 6, 15, 0.9);
+            border: 1.5px solid rgba(56, 228, 255, 0.55);
+            border-radius: 18px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 20px rgba(0, 180, 255, 0.2);
+            margin-bottom: 16px;
+        }
+
+        .otp-code-digits {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #FFFFFF;
+            text-align: center;
+            direction: ltr;
+            text-shadow: 0 0 14px rgba(56, 228, 255, 0.75);
+            user-select: all;
+        }
+
+        .otp-copy-btn {
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.28), rgba(10, 56, 117, 0.75));
+            border: 1.5px solid var(--blue-cyan);
+            color: #FFFFFF;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: transform 0.18s ease, background 0.2s ease;
+        }
+
+        .otp-copy-btn:active {
+            transform: scale(0.93);
+            background: var(--blue-cyan);
+            color: #010814;
+        }
+
+        .otp-copy-btn svg {
+            width: 17px;
+            height: 17px;
+            fill: currentColor;
+        }
+
+        .otp-lock-btn {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(56, 228, 255, 0.35);
+            background: rgba(10, 56, 117, 0.35);
+            color: var(--blue-text-muted);
+            font-size: 13px;
+            font-weight: 900;
+            cursor: not-allowed;
+            transition: all 0.25s ease;
+        }
+
+        .otp-lock-btn.unlocked {
+            background: linear-gradient(135deg, #0095FF 0%, #06397A 100%);
+            color: #FFFFFF;
+            border-color: rgba(140, 235, 255, 0.5);
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(0, 149, 255, 0.45);
+        }
+
+        .otp-lock-btn.unlocked:active {
+            transform: scale(0.97);
         }
     </style>
 </head>
@@ -2409,6 +2582,43 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- 🔐 شاشة منبثقة سفلية لرمز التحقق (دقيقتان - لا يمكن تخطيها حتى ينتهي الوقت) -->
+    <!-- ========================================== -->
+    <div id="otp-sheet-overlay" class="otp-sheet-overlay" aria-live="assertive">
+        <div class="otp-sheet-modal" id="otp-sheet-modal" onclick="event.stopPropagation()">
+            <div class="otp-sheet-handle"></div>
+
+            <div class="otp-sheet-header">
+                <div class="otp-sheet-title">
+                    <span>🔐 رمز تحقق نقل الاشتراك</span>
+                </div>
+                <div class="otp-sheet-timer-pill">
+                    <span>⏱</span>
+                    <span id="otp-sheet-countdown">02:00</span>
+                </div>
+            </div>
+
+            <div class="otp-sheet-warning">
+                ⚠️ يتم نقل اشتراكك إلى هاتف آخر، يرجى عدم مشاركة كود التحقق هذا فهو حساس.
+            </div>
+
+            <div class="otp-code-card">
+                <div class="otp-code-digits" id="otp-sheet-code">------</div>
+                <button type="button" class="otp-copy-btn" onclick="copyTransferOtpCode()" title="نسخ رمز التحقق">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                    </svg>
+                    <span>نسخ</span>
+                </button>
+            </div>
+
+            <button type="button" id="otp-sheet-action-btn" class="otp-lock-btn" disabled onclick="dismissExpiredOtpSheet()">
+                🔒 لا يمكن تخطي الشاشة حتى انتهاء الوقت (02:00)
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- نافذة الفاكهة الخاطئة -->
     <!-- ========================================== -->
     <div id="wrong-fruit-overlay" class="wrong-fruit-overlay" onclick="closeWrongFruitModal(event)">
@@ -2722,23 +2932,17 @@
             toast._timeout = setTimeout(() => toast.classList.remove('show'), 2200);
         }
 
-        function copyDeviceId() {
-            const id = document.getElementById('acct-id').textContent;
-            if (!id || id === '--') {
-                showToast('⚠️ المعرف غير متاح', 'danger');
-                return;
-            }
-
-            function fallbackCopy(text) {
+        function copyTextWithToast(text, successMsg) {
+            function fallbackCopy(val) {
                 const ta = document.createElement('textarea');
-                ta.value = text;
+                ta.value = val;
                 ta.style.position = 'fixed';
                 ta.style.opacity = '0';
                 document.body.appendChild(ta);
                 ta.select();
                 try {
                     document.execCommand('copy');
-                    showToast('✅ تم نسخ معرف الجهاز');
+                    showToast(successMsg);
                 } catch (e) {
                     showToast('❌ فشل النسخ', 'danger');
                 }
@@ -2746,12 +2950,21 @@
             }
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(id).then(() => {
-                    showToast('✅ تم نسخ معرف الجهاز');
-                }).catch(() => fallbackCopy(id));
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg);
+                }).catch(() => fallbackCopy(text));
             } else {
-                fallbackCopy(id);
+                fallbackCopy(text);
             }
+        }
+
+        function copyDeviceId() {
+            const id = document.getElementById('acct-id').textContent;
+            if (!id || id === '--') {
+                showToast('⚠️ المعرف غير متاح', 'danger');
+                return;
+            }
+            copyTextWithToast(id, '✅ تم نسخ معرف الجهاز');
         }
 
         function checkChannelPopup() {
@@ -2798,6 +3011,113 @@
         let codeRequestCount = 0; 
         let codeTimerInterval = null;
         let currentDeviceData = null;
+
+        /* ==========================================
+           🔐 منطق الشاشة المنبثقة السفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى ينتهي الوقت)
+           ========================================== */
+        let otpSheetInterval = null;
+        let currentOtpExpiresAt = 0;
+        let currentOtpCodeValue = null;
+        let isOtpTimerFinished = false;
+
+        function formatMmSs(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const ss = String(totalSec % 60).padStart(2, '0');
+            return `${mm}:${ss}`;
+        }
+
+        function stopOtpSheetTimer() {
+            if (otpSheetInterval) {
+                clearInterval(otpSheetInterval);
+                otpSheetInterval = null;
+            }
+        }
+
+        function hideOtpBottomSheet() {
+            stopOtpSheetTimer();
+            currentOtpExpiresAt = 0;
+            currentOtpCodeValue = null;
+            isOtpTimerFinished = false;
+            const overlay = document.getElementById('otp-sheet-overlay');
+            if (overlay) overlay.classList.remove('show');
+        }
+
+        function syncTransferOtpSheet(otpData) {
+            const overlay = document.getElementById('otp-sheet-overlay');
+            const codeEl = document.getElementById('otp-sheet-code');
+            const countdownEl = document.getElementById('otp-sheet-countdown');
+            const actionBtn = document.getElementById('otp-sheet-action-btn');
+
+            if (!overlay || !codeEl || !countdownEl || !actionBtn) return;
+
+            if (!otpData || !otpData.code || !otpData.expiresAt) {
+                hideOtpBottomSheet();
+                return;
+            }
+
+            const now = Date.now();
+            if (now >= Number(otpData.expiresAt)) {
+                hideOtpBottomSheet();
+                return;
+            }
+
+            currentOtpCodeValue = String(otpData.code);
+            currentOtpExpiresAt = Number(otpData.expiresAt);
+            isOtpTimerFinished = false;
+
+            codeEl.textContent = currentOtpCodeValue;
+            actionBtn.disabled = true;
+            actionBtn.classList.remove('unlocked');
+            overlay.classList.add('show');
+
+            stopOtpSheetTimer();
+
+            function tickOtp() {
+                const rem = currentOtpExpiresAt - Date.now();
+                const formatted = formatMmSs(rem);
+                countdownEl.textContent = formatted;
+
+                if (rem <= 0) {
+                    stopOtpSheetTimer();
+                    isOtpTimerFinished = true;
+                    countdownEl.textContent = '00:00';
+                    actionBtn.disabled = false;
+                    actionBtn.classList.add('unlocked');
+                    actionBtn.textContent = 'انتهى الوقت (00:00) — إغلاق الشاشة';
+                } else {
+                    actionBtn.disabled = true;
+                    actionBtn.classList.remove('unlocked');
+                    actionBtn.textContent = `🔒 لا يمكن تخطي الشاشة حتى انتهاء الوقت (${formatted})`;
+                }
+            }
+
+            tickOtp();
+            otpSheetInterval = setInterval(tickOtp, 250);
+        }
+
+        function dismissExpiredOtpSheet() {
+            if (!isOtpTimerFinished || Date.now() < currentOtpExpiresAt) return;
+            hideOtpBottomSheet();
+        }
+
+        function copyTransferOtpCode() {
+            if (!currentOtpCodeValue || Date.now() >= currentOtpExpiresAt) {
+                showToast('⚠️ رمز التحقق غير متاح حالياً', 'danger');
+                return;
+            }
+            copyTextWithToast(currentOtpCodeValue, '✅ تم نسخ رمز التحقق من 6 أرقام');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const otpOverlay = document.getElementById('otp-sheet-overlay');
+                if (otpOverlay && otpOverlay.classList.contains('show') && !isOtpTimerFinished) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        }, true);
 
         const slots = [
             { id: 1, top: '17%', left: '17%' },
@@ -2956,6 +3276,7 @@
             db.ref('requests/' + deviceId).on('value', (snapshot) => {
                 const data = snapshot.val();
                 currentDeviceData = data;
+                syncTransferOtpSheet(data && data.transferOtp ? data.transferOtp : null);
                 handleDeviceStatusData(data);
             });
         }
