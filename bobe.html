@@ -79,12 +79,68 @@
             50% { transform: translateY(-2px); }
         }
 
+        @keyframes spinRing {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* شاشة التحقق الدائرية عند أول دخول */
+        #auth-gate-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(6, 26, 58, 0.98) 0%, rgba(1, 5, 12, 0.99) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        #auth-gate-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-spinner {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 4px solid rgba(56, 228, 255, 0.16);
+            border-top-color: var(--cyan);
+            border-right-color: var(--blue-light);
+            animation: spinRing 0.9s linear infinite;
+            box-shadow: 0 0 24px rgba(56, 228, 255, 0.35);
+            margin-bottom: 18px;
+        }
+
+        .gate-title {
+            font-size: 17px;
+            font-weight: 900;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+            text-shadow: 0 0 12px rgba(56, 228, 255, 0.5);
+        }
+
+        .gate-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
         .container {
             width: 100%;
             max-width: 460px;
-            display: flex;
+            display: none;
             flex-direction: column;
             gap: 14px;
+        }
+
+        .container.ready {
+            display: flex;
         }
 
         .top-bar {
@@ -133,10 +189,6 @@
 
         .card:nth-child(2) {
             animation-delay: 0.08s, 0.4s;
-        }
-
-        .card:nth-child(3) {
-            animation-delay: 0.16s, 0.8s;
         }
 
         .hero-title {
@@ -344,7 +396,7 @@
             opacity: 0;
             transition: all 0.3s ease;
             pointer-events: none;
-            z-index: 9999;
+            z-index: 10001;
             white-space: nowrap;
         }
 
@@ -355,16 +407,23 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- شاشة التحقق الدائرية عند أول دخول -->
+    <div id="auth-gate-overlay" aria-live="polite">
+        <div class="gate-spinner"></div>
+        <div class="gate-title" id="gate-title">جاري التحقق من حالة الاشتراك...</div>
+        <div class="gate-sub" id="gate-sub">فحص معرف الجهاز عبر قاعدة البيانات</div>
+    </div>
+
+    <div class="container" id="main-referral-container">
         <div class="top-bar">
-            <a href="https://yasmenjasm2-sketch.github.io/fawakih/fruit.html" class="back-btn" id="return-site-link">← العودة إلى fruit.html</a>
+            <a href="https://yasmenjasm2-sketch.github.io/fawakih/fruit.html" class="back-btn" id="return-site-link">← تسجيل الدخول</a>
             <span class="badge-pill">🛡️ رابط دعوة مؤمّن</span>
         </div>
 
         <div class="card">
             <h1 class="hero-title">دعوة الأصدقاء والإهداء</h1>
             <p class="hero-sub">
-                شارك رابط الدعوة المؤمّن؛ عند دخول صديق والتحقق من جهازه يُحتسب تلقائياً ويعود إلى التطبيق.
+                شارك رابط الدعوة المؤمّن؛ عند دخول صديق والتحقق من جهازه يُحتسب تلقائياً ويُوجّه فوراً إلى شاشة تسجيل الدخول.
             </p>
             <div class="rewards-strip">
                 <div class="reward-box">
@@ -422,7 +481,7 @@
         const db = firebase.database();
 
         const REFERRAL_PAGE_URL = "https://yasmenjasm2-sketch.github.io/fawakih/bobe.html";
-        const MAIN_APP_URL = "https://yasmenjasm2-sketch.github.io/fawakih/fruit.html";
+        const LOGIN_APP_URL = "https://yasmenjasm2-sketch.github.io/fawakih/fruit.html";
 
         const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
         const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
@@ -444,8 +503,8 @@
             return url.toString();
         }
 
-        function buildReturnAppUrl(extraParams = {}) {
-            const url = new URL(MAIN_APP_URL);
+        function buildLoginAppUrl(extraParams = {}) {
+            const url = new URL(LOGIN_APP_URL);
             Object.entries(extraParams).forEach(([k, v]) => {
                 if (v !== undefined && v !== null) {
                     url.searchParams.set(k, String(v));
@@ -494,6 +553,47 @@
         const myDeviceId = getDeviceId();
         let activeInviteUrl = '';
         let isProcessingRewards = false;
+
+        function setGateMessage(title, sub) {
+            const t = document.getElementById('gate-title');
+            const s = document.getElementById('gate-sub');
+            if (t) t.textContent = title;
+            if (s) s.textContent = sub;
+        }
+
+        function unlockReferralScreen() {
+            const overlay = document.getElementById('auth-gate-overlay');
+            const main = document.getElementById('main-referral-container');
+            if (main) main.classList.add('ready');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        // فحص الاشتراك عند أول دخول: المشترك المفعل يُمنع من دخول هذه الصفحة ويُعاد فوراً إلى fruit.html
+        async function checkSubscriptionAccessOnEntry() {
+            setGateMessage('جاري التحقق من حالة الاشتراك...', `معرف الجهاز: ${myDeviceId}`);
+            try {
+                const snap = await db.ref('requests/' + myDeviceId).once('value');
+                const data = snap.val();
+                const now = Date.now();
+                const isActiveSub = Boolean(
+                    data &&
+                    data.status === 'approved' &&
+                    (!data.expiryTimestamp || Number(data.expiryTimestamp) > now)
+                );
+
+                if (isActiveSub) {
+                    setGateMessage('اشتراكك مفعل بالفعل', 'هذه الصفحة مخصصة لغير المشتركين — جاري تحويلك إلى fruit.html...');
+                    window.location.replace(buildLoginAppUrl({ screen: 'login', reason: 'subscribed' }));
+                    return false;
+                }
+
+                unlockReferralScreen();
+                return true;
+            } catch (e) {
+                unlockReferralScreen();
+                return true;
+            }
+        }
 
         async function generateSecuredInviteLink(forceNew = false) {
             const linkBox = document.getElementById('generated-invite-link');
@@ -569,6 +669,10 @@
 
             if (!incomingToken) return;
 
+            setGateMessage('جاري التحقق الأمني من الدعوة...', 'التحقق من الجهاز وتوجيهك إلى شاشة تسجيل الدخول');
+            const overlay = document.getElementById('auth-gate-overlay');
+            if (overlay) overlay.classList.remove('hidden');
+
             if (params.has('refToken')) {
                 params.delete('refToken');
                 const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
@@ -576,15 +680,19 @@
             }
 
             try {
+                // 1. منع استخدام أي رابط دعوة أكثر من مرة لنفس الجهاز
                 const existingClaimSnap = await db.ref('referralClaims/' + myDeviceId).once('value');
                 if (existingClaimSnap.exists()) {
+                    unlockReferralScreen();
                     statusMsg.style.color = 'var(--gold)';
                     statusMsg.textContent = '⚠️ هذا الجهاز مستخدم مسبقاً في نظام الدعوات؛ لا يُسمح بالتكرار لنفس الجهاز.';
                     return;
                 }
 
+                // 2. التحقق من وجود الدعوة وصلاحيتها وتوقيعها في قاعدة البيانات
                 const invSnap = await db.ref('invites/' + incomingToken).once('value');
                 if (!invSnap.exists()) {
+                    unlockReferralScreen();
                     statusMsg.style.color = 'var(--danger)';
                     statusMsg.textContent = '❌ رابط الدعوة غير صالح.';
                     return;
@@ -600,17 +708,21 @@
                     inv.signature !== expectedSig ||
                     now > Number(inv.expiresAt || 0)
                 ) {
+                    unlockReferralScreen();
                     statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ رابط الدعوة منتهي الصلاحية أو غير موثوق.';
+                    statusMsg.textContent = '❌ رابط الدعوة منتهي الصلاحية أو فشل التحقق الأمني.';
                     return;
                 }
 
+                // 3. منع الإحالة الذاتية لنفس الجهاز
                 if (inv.referrerDeviceId === myDeviceId) {
+                    unlockReferralScreen();
                     statusMsg.style.color = 'var(--danger)';
                     statusMsg.textContent = '❌ لا يمكن دعوة نفس الجهاز.';
                     return;
                 }
 
+                // 4. قفل الجهاز عبر transaction لمنع أي محاولة مزدوجة أو تلاعب
                 const txResult = await db.ref('referralClaims/' + myDeviceId).transaction((current) => {
                     if (current !== null) return;
                     return {
@@ -623,11 +735,13 @@
                 });
 
                 if (!txResult.committed) {
+                    unlockReferralScreen();
                     statusMsg.style.color = 'var(--gold)';
                     statusMsg.textContent = '⚠️ تم تسجيل هذا الجهاز مسبقاً.';
                     return;
                 }
 
+                // 5. تسجيل الدعوة المتحققة للداعي في قاعدة البيانات
                 await db.ref('referrals/' + inv.referrerDeviceId + '/' + myDeviceId).set({
                     invitedDeviceId: myDeviceId,
                     token: incomingToken,
@@ -635,13 +749,11 @@
                     verifiedAt: now
                 });
 
-                statusMsg.style.color = 'var(--success)';
-                statusMsg.textContent = '✅ تم التحقق من الدعوة بنجاح! جاري التحويل إلى fruit.html...';
-
-                setTimeout(() => {
-                    window.location.href = buildReturnAppUrl({ inviteVerified: '1' });
-                }, 850);
+                // 6. توجيه المدعو فوراً إلى شاشة تسجيل الدخول في fruit.html
+                setGateMessage('تم التحقق من الدعوة بنجاح', 'جاري نقلك إلى شاشة تسجيل الدخول...');
+                window.location.replace(buildLoginAppUrl({ screen: 'login', inviteVerified: '1' }));
             } catch (err) {
+                unlockReferralScreen();
                 statusMsg.style.color = 'var(--danger)';
                 statusMsg.textContent = '❌ حدث خطأ أثناء التحقق من الدعوة.';
             }
@@ -708,7 +820,18 @@
         function listenToMyVerifiedInvites() {
             db.ref('referrals/' + myDeviceId).on('value', (snap) => {
                 const raw = snap.val() || {};
-                const verifiedEntries = Object.entries(raw).filter(([, item]) => item && item.verified === true);
+                const uniqueMap = new Map();
+
+                Object.entries(raw).forEach(([key, item]) => {
+                    if (item && item.verified === true) {
+                        const invitedDev = String(item.invitedDeviceId || key || '').trim();
+                        if (invitedDev && invitedDev !== myDeviceId && !uniqueMap.has(invitedDev)) {
+                            uniqueMap.set(invitedDev, item);
+                        }
+                    }
+                });
+
+                const verifiedEntries = Array.from(uniqueMap.entries());
                 const count = verifiedEntries.length;
 
                 document.getElementById('invite-count-headline').textContent = `تمت دعوة ${count}`;
@@ -718,7 +841,7 @@
                 if (count === 0) {
                     progressEl.textContent = 'دعوة 2 = +6 ساعات • دعوة 3 = +24 ساعة';
                 } else if (count === 1) {
-                    progressEl.textContent = 'دعوة إضافية واحدة تمنحك +6 ساعات';
+                    progressEl.textContent = 'تم تسجيل دعوة واحدة • دعوة ثانية تمنحك +6 ساعات';
                 } else if (count === 2) {
                     progressEl.textContent = 'تمت إضافة +6 ساعات • دعوة ثالثة تمنحك +24 ساعة';
                 } else {
@@ -743,7 +866,11 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('my-dev-id').textContent = myDeviceId;
-            document.getElementById('return-site-link').href = buildReturnAppUrl();
+            document.getElementById('return-site-link').href = buildLoginAppUrl({ screen: 'login' });
+
+            const canStay = await checkSubscriptionAccessOnEntry();
+            if (!canStay) return;
+
             await generateSecuredInviteLink(false);
             await processIncomingInviteToken();
             listenToMyVerifiedInvites();
