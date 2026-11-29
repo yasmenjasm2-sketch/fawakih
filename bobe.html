@@ -416,14 +416,14 @@
 
     <div class="container" id="main-referral-container">
         <div class="top-bar">
-            <a href="https://yasmenjasm2-sketch.github.io/fawakih/fruit.html" class="back-btn" id="return-site-link">← تسجيل الدخول</a>
+            <a href="https://yasmenjasm2-sketch.github.io/fawakih/fruit.html" class="back-btn" id="return-site-link">← العودة إلى fruit.html</a>
             <span class="badge-pill">🛡️ رابط دعوة مؤمّن</span>
         </div>
 
         <div class="card">
             <h1 class="hero-title">دعوة الأصدقاء والإهداء</h1>
             <p class="hero-sub">
-                شارك رابط الدعوة المؤمّن؛ عند دخول صديق والتحقق من جهازه يُحتسب تلقائياً ويُوجّه فوراً إلى شاشة تسجيل الدخول.
+                شارك رابط الدعوة المؤمّن؛ عند دخول صديق والتحقق من جهازه يُحتسب تلقائياً ويُوجّه إلى fruit.html.
             </p>
             <div class="rewards-strip">
                 <div class="reward-box">
@@ -481,7 +481,7 @@
         const db = firebase.database();
 
         const REFERRAL_PAGE_URL = "https://yasmenjasm2-sketch.github.io/fawakih/bobe.html";
-        const LOGIN_APP_URL = "https://yasmenjasm2-sketch.github.io/fawakih/fruit.html";
+        const FRUIT_APP_URL = "https://yasmenjasm2-sketch.github.io/fawakih/fruit.html";
 
         const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
         const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
@@ -503,8 +503,8 @@
             return url.toString();
         }
 
-        function buildLoginAppUrl(extraParams = {}) {
-            const url = new URL(LOGIN_APP_URL);
+        function buildFruitAppUrl(extraParams = {}) {
+            const url = new URL(FRUIT_APP_URL);
             Object.entries(extraParams).forEach(([k, v]) => {
                 if (v !== undefined && v !== null) {
                     url.searchParams.set(k, String(v));
@@ -568,8 +568,8 @@
             if (overlay) overlay.classList.add('hidden');
         }
 
-        // فحص الاشتراك عند أول دخول: المشترك المفعل يُمنع من دخول هذه الصفحة ويُعاد فوراً إلى fruit.html
-        async function checkSubscriptionAccessOnEntry() {
+        // فحص الاشتراك عند أول دخول: المشترك المفعل يدخل لشاشة الإحالة، وغير المشترك يُوجّه إلى fruit.html
+        async function checkSubscriptionAccessOnEntry(hasIncomingInvite) {
             setGateMessage('جاري التحقق من حالة الاشتراك...', `معرف الجهاز: ${myDeviceId}`);
             try {
                 const snap = await db.ref('requests/' + myDeviceId).once('value');
@@ -582,16 +582,24 @@
                 );
 
                 if (isActiveSub) {
-                    setGateMessage('اشتراكك مفعل بالفعل', 'هذه الصفحة مخصصة لغير المشتركين — جاري تحويلك إلى fruit.html...');
-                    window.location.replace(buildLoginAppUrl({ screen: 'login', reason: 'subscribed' }));
+                    unlockReferralScreen();
+                    return true;
+                }
+
+                if (hasIncomingInvite) {
                     return false;
                 }
 
-                unlockReferralScreen();
-                return true;
+                setGateMessage('الاشتراك غير مفعل', 'جاري توجيهك إلى fruit.html...');
+                window.location.replace(buildFruitAppUrl({ reason: 'unsubscribed' }));
+                return false;
             } catch (e) {
-                unlockReferralScreen();
-                return true;
+                if (hasIncomingInvite) {
+                    return false;
+                }
+                setGateMessage('تعذر التحقق من الاشتراك', 'جاري توجيهك إلى fruit.html...');
+                window.location.replace(buildFruitAppUrl({ reason: 'check_failed' }));
+                return false;
             }
         }
 
@@ -661,40 +669,25 @@
             }
         }
 
-        async function processIncomingInviteToken() {
-            const params = new URLSearchParams(window.location.search);
-            const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-            const incomingToken = (params.get('refToken') || hashParams.get('refToken') || '').trim();
-            const statusMsg = document.getElementById('invite-status-msg');
-
+        async function processIncomingInviteToken(incomingToken) {
             if (!incomingToken) return;
 
-            setGateMessage('جاري التحقق الأمني من الدعوة...', 'التحقق من الجهاز وتوجيهك إلى شاشة تسجيل الدخول');
+            setGateMessage('جاري التحقق الأمني من الدعوة...', 'التحقق من الجهاز وتوجيهك إلى fruit.html');
             const overlay = document.getElementById('auth-gate-overlay');
             if (overlay) overlay.classList.remove('hidden');
-
-            if (params.has('refToken')) {
-                params.delete('refToken');
-                const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
-                window.history.replaceState({}, document.title, cleanUrl);
-            }
 
             try {
                 // 1. منع استخدام أي رابط دعوة أكثر من مرة لنفس الجهاز
                 const existingClaimSnap = await db.ref('referralClaims/' + myDeviceId).once('value');
                 if (existingClaimSnap.exists()) {
-                    unlockReferralScreen();
-                    statusMsg.style.color = 'var(--gold)';
-                    statusMsg.textContent = '⚠️ هذا الجهاز مستخدم مسبقاً في نظام الدعوات؛ لا يُسمح بالتكرار لنفس الجهاز.';
+                    window.location.replace(buildFruitAppUrl({ inviteStatus: 'already_claimed' }));
                     return;
                 }
 
                 // 2. التحقق من وجود الدعوة وصلاحيتها وتوقيعها في قاعدة البيانات
                 const invSnap = await db.ref('invites/' + incomingToken).once('value');
                 if (!invSnap.exists()) {
-                    unlockReferralScreen();
-                    statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ رابط الدعوة غير صالح.';
+                    window.location.replace(buildFruitAppUrl({ inviteStatus: 'invalid' }));
                     return;
                 }
 
@@ -708,17 +701,13 @@
                     inv.signature !== expectedSig ||
                     now > Number(inv.expiresAt || 0)
                 ) {
-                    unlockReferralScreen();
-                    statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ رابط الدعوة منتهي الصلاحية أو فشل التحقق الأمني.';
+                    window.location.replace(buildFruitAppUrl({ inviteStatus: 'expired_or_invalid' }));
                     return;
                 }
 
                 // 3. منع الإحالة الذاتية لنفس الجهاز
                 if (inv.referrerDeviceId === myDeviceId) {
-                    unlockReferralScreen();
-                    statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ لا يمكن دعوة نفس الجهاز.';
+                    window.location.replace(buildFruitAppUrl({ inviteStatus: 'self_invite_blocked' }));
                     return;
                 }
 
@@ -735,9 +724,7 @@
                 });
 
                 if (!txResult.committed) {
-                    unlockReferralScreen();
-                    statusMsg.style.color = 'var(--gold)';
-                    statusMsg.textContent = '⚠️ تم تسجيل هذا الجهاز مسبقاً.';
+                    window.location.replace(buildFruitAppUrl({ inviteStatus: 'already_claimed' }));
                     return;
                 }
 
@@ -749,13 +736,11 @@
                     verifiedAt: now
                 });
 
-                // 6. توجيه المدعو فوراً إلى شاشة تسجيل الدخول في fruit.html
-                setGateMessage('تم التحقق من الدعوة بنجاح', 'جاري نقلك إلى شاشة تسجيل الدخول...');
-                window.location.replace(buildLoginAppUrl({ screen: 'login', inviteVerified: '1' }));
+                // 6. توجيه المدعو إلى fruit.html
+                setGateMessage('تم التحقق من الدعوة بنجاح', 'جاري نقلك إلى fruit.html...');
+                window.location.replace(buildFruitAppUrl({ inviteVerified: '1' }));
             } catch (err) {
-                unlockReferralScreen();
-                statusMsg.style.color = 'var(--danger)';
-                statusMsg.textContent = '❌ حدث خطأ أثناء التحقق من الدعوة.';
+                window.location.replace(buildFruitAppUrl({ inviteStatus: 'error' }));
             }
         }
 
@@ -866,13 +851,26 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('my-dev-id').textContent = myDeviceId;
-            document.getElementById('return-site-link').href = buildLoginAppUrl({ screen: 'login' });
+            document.getElementById('return-site-link').href = buildFruitAppUrl();
 
-            const canStay = await checkSubscriptionAccessOnEntry();
-            if (!canStay) return;
+            const params = new URLSearchParams(window.location.search);
+            const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+            const incomingToken = (params.get('refToken') || hashParams.get('refToken') || '').trim();
+
+            if (incomingToken) {
+                if (params.has('refToken')) {
+                    params.delete('refToken');
+                    const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+                    window.history.replaceState({}, document.title, cleanUrl);
+                }
+                await processIncomingInviteToken(incomingToken);
+                return;
+            }
+
+            const isAllowedSubscriber = await checkSubscriptionAccessOnEntry(false);
+            if (!isAllowedSubscriber) return;
 
             await generateSecuredInviteLink(false);
-            await processIncomingInviteToken();
             listenToMyVerifiedInvites();
         });
     </script>
