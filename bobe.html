@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#020813">
-    <title>FawakihAI - نظام دعوة الأصدقاء الآمن</title>
+    <title>FawakihAI - دعوة الأصدقاء</title>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -31,11 +31,18 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
         body {
             background: var(--bg-deep);
             background-image:
-                radial-gradient(ellipse 90% 50% at 15% 15%, rgba(0, 180, 255, 0.22) 0%, transparent 60%),
-                radial-gradient(ellipse 80% 50% at 85% 80%, rgba(10, 56, 117, 0.35) 0%, transparent 65%),
+                radial-gradient(ellipse 90% 50% at 15% 15%, rgba(0, 180, 255, 0.24) 0%, transparent 60%),
+                radial-gradient(ellipse 80% 50% at 85% 80%, rgba(10, 56, 117, 0.36) 0%, transparent 65%),
                 linear-gradient(160deg, #01050C 0%, #041530 48%, #020917 100%);
             background-attachment: fixed;
             color: var(--text-main);
@@ -43,12 +50,38 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 18px 14px 44px 14px;
+            padding: 18px 14px 32px 14px;
+            overflow-x: hidden;
+        }
+
+        @keyframes cardReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes softPulse {
+            0%, 100% {
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 18px rgba(0, 180, 255, 0.16);
+            }
+            50% {
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9), 0 0 28px rgba(56, 228, 255, 0.28);
+            }
+        }
+
+        @keyframes badgeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-2px); }
         }
 
         .container {
             width: 100%;
-            max-width: 465px;
+            max-width: 460px;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -59,11 +92,12 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            animation: cardReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .back-btn {
-            background: linear-gradient(135deg, rgba(0, 180, 255, 0.18), rgba(4, 19, 43, 0.9));
-            border: 1.5px solid rgba(56, 228, 255, 0.45);
+            background: linear-gradient(135deg, rgba(0, 180, 255, 0.2), rgba(4, 19, 43, 0.92));
+            border: 1.5px solid rgba(56, 228, 255, 0.48);
             color: #FFFFFF;
             padding: 9px 14px;
             border-radius: 14px;
@@ -71,7 +105,7 @@
             font-weight: 800;
             cursor: pointer;
             text-decoration: none;
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .back-btn:active {
@@ -82,18 +116,27 @@
             font-size: 11px;
             font-weight: 800;
             color: var(--cyan);
-            background: rgba(0, 180, 255, 0.12);
-            border: 1px solid rgba(56, 228, 255, 0.35);
+            background: rgba(0, 180, 255, 0.14);
+            border: 1px solid rgba(56, 228, 255, 0.4);
             padding: 6px 12px;
             border-radius: 20px;
+            animation: badgeFloat 2.8s ease-in-out infinite;
         }
 
         .card {
-            background: linear-gradient(155deg, rgba(6, 22, 48, 0.95) 0%, rgba(2, 8, 19, 0.98) 100%);
-            border: 1.5px solid rgba(56, 228, 255, 0.38);
+            background: linear-gradient(155deg, rgba(6, 22, 48, 0.96) 0%, rgba(2, 8, 19, 0.98) 100%);
+            border: 1.5px solid rgba(56, 228, 255, 0.42);
             border-radius: 22px;
             padding: 18px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 22px rgba(0, 180, 255, 0.16);
+            animation: cardReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both, softPulse 4s ease-in-out infinite;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.08s, 0.4s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 0.16s, 0.8s;
         }
 
         .hero-title {
@@ -120,11 +163,17 @@
         }
 
         .reward-box {
-            background: rgba(1, 6, 15, 0.78);
-            border: 1px solid rgba(56, 228, 255, 0.32);
+            background: rgba(1, 6, 15, 0.8);
+            border: 1px solid rgba(56, 228, 255, 0.35);
             border-radius: 15px;
             padding: 11px 10px;
             text-align: center;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .reward-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--cyan);
         }
 
         .reward-count {
@@ -152,8 +201,8 @@
         }
 
         .invite-summary-banner {
-            background: rgba(0, 230, 118, 0.1);
-            border: 1px solid rgba(0, 230, 118, 0.42);
+            background: rgba(0, 230, 118, 0.11);
+            border: 1px solid rgba(0, 230, 118, 0.45);
             border-radius: 15px;
             padding: 12px 14px;
             display: flex;
@@ -164,7 +213,7 @@
         }
 
         .invite-summary-text {
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 900;
             color: #FFFFFF;
         }
@@ -173,11 +222,12 @@
             font-size: 11px;
             color: var(--text-muted);
             font-weight: 700;
+            margin-top: 2px;
         }
 
         .link-box {
             background: rgba(1, 6, 15, 0.92);
-            border: 1.5px solid rgba(56, 228, 255, 0.48);
+            border: 1.5px solid rgba(56, 228, 255, 0.5);
             border-radius: 14px;
             padding: 11px 12px;
             font-family: 'Courier New', monospace;
@@ -188,7 +238,7 @@
             text-align: left;
             word-break: break-all;
             margin-bottom: 10px;
-            min-height: 44px;
+            min-height: 46px;
             display: flex;
             align-items: center;
         }
@@ -196,12 +246,10 @@
         .btn-row {
             display: flex;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
         .btn-cyan {
             flex: 1;
-            min-width: 110px;
             background: linear-gradient(135deg, #0095FF 0%, #06397A 100%);
             border: 1.5px solid rgba(140, 235, 255, 0.45);
             color: #FFFFFF;
@@ -210,17 +258,12 @@
             font-size: 12.5px;
             font-weight: 900;
             cursor: pointer;
-            transition: transform 0.2s ease, opacity 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
             text-align: center;
         }
 
         .btn-cyan:active:not(:disabled) {
             transform: scale(0.96);
-        }
-
-        .btn-cyan:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
         }
 
         .btn-outline {
@@ -247,24 +290,6 @@
             min-height: 18px;
         }
 
-        .security-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            font-size: 12px;
-            color: var(--text-muted);
-            line-height: 1.55;
-        }
-
-        .security-item {
-            background: rgba(1, 6, 15, 0.65);
-            border: 1px solid rgba(56, 228, 255, 0.2);
-            border-radius: 12px;
-            padding: 9px 12px;
-            color: #D8ECFF;
-            font-weight: 700;
-        }
-
         .invited-list {
             display: flex;
             flex-direction: column;
@@ -275,8 +300,8 @@
         }
 
         .invited-row {
-            background: rgba(1, 6, 15, 0.72);
-            border: 1px solid rgba(56, 228, 255, 0.22);
+            background: rgba(1, 6, 15, 0.75);
+            border: 1px solid rgba(56, 228, 255, 0.24);
             border-radius: 12px;
             padding: 9px 12px;
             display: flex;
@@ -284,6 +309,7 @@
             justify-content: space-between;
             gap: 8px;
             font-size: 11.5px;
+            animation: cardReveal 0.35s ease both;
         }
 
         .invited-device {
@@ -331,15 +357,14 @@
 <body>
     <div class="container">
         <div class="top-bar">
-            <a href="index.html" class="back-btn" id="return-site-link">← العودة للموقع</a>
+            <a href="https://yasmenjasm2-sketch.github.io/fawakih/fruit.html" class="back-btn" id="return-site-link">← العودة إلى fruit.html</a>
             <span class="badge-pill">🛡️ رابط دعوة مؤمّن</span>
         </div>
 
-        <!-- بطاقة تعريف النظام والمكافآت -->
         <div class="card">
-            <h1 class="hero-title">نظام دعوة الأصدقاء والإهداء</h1>
+            <h1 class="hero-title">دعوة الأصدقاء والإهداء</h1>
             <p class="hero-sub">
-                ولّد رابط دعوة مؤمّناً من قاعدة البيانات. عندما يدخل صديق عبر الرابط ويتم التحقق من جهازه، يُسجّل فوراً ويعود تلقائياً إلى موقعك.
+                شارك رابط الدعوة المؤمّن؛ عند دخول صديق والتحقق من جهازه يُحتسب تلقائياً ويعود إلى التطبيق.
             </p>
             <div class="rewards-strip">
                 <div class="reward-box">
@@ -353,17 +378,16 @@
             </div>
         </div>
 
-        <!-- بطاقة عداد الدعوات وتوليد الرابط المؤمّن -->
         <div class="card">
             <div class="section-title">
-                <span>🔗 مولّد رابط الدعوة الآمن</span>
+                <span>🔗 رابط الدعوة الخاص بك</span>
                 <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;" id="my-dev-id">--</span>
             </div>
 
             <div class="invite-summary-banner">
                 <div>
                     <div class="invite-summary-text" id="invite-count-headline">تمت دعوة 0</div>
-                    <div class="invite-summary-sub" id="invite-reward-progress">استدعِ شخصين للحصول على 6 ساعات، أو 3 أشخاص ليوم كامل</div>
+                    <div class="invite-summary-sub" id="invite-reward-progress">دعوة 2 = +6 ساعات • دعوة 3 = +24 ساعة</div>
                 </div>
                 <span class="verified-tag" id="invite-total-badge">0 / 3</span>
             </div>
@@ -377,23 +401,7 @@
 
             <div id="invite-status-msg" class="status-msg" style="color: var(--text-muted);"></div>
 
-            <div class="invited-list" id="invited-list">
-                <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 12px 0;">
-                    لا توجد دعوات متحققة حتى الآن.
-                </div>
-            </div>
-        </div>
-
-        <!-- بطاقة التحقق الأمني -->
-        <div class="card">
-            <div class="section-title">
-                <span>🔐 طبقات الأمان ومنع التلاعب</span>
-            </div>
-            <div class="security-list">
-                <div class="security-item">• توقيع تشفيري (HMAC-SHA256) مدمج داخل كل رابط دعوة مولّد من قاعدة البيانات لمنع تزوير الرموز أو تغيير هوية الداعي.</div>
-                <div class="security-item">• قيد الجهاز الواحد (`referralClaims/<deviceId>`): يُسمح لكل جهاز بالاستفادة من دعوة واحدة فقط مرة واحدة دون تكرار أو إحالة ذاتية.</div>
-                <div class="security-item">• إضافة المدة مباشرة إلى `expiryTimestamp` في قاعدة البيانات لكل شريحة (6 ساعات عند 2، و24 ساعة عند 3) دون تكرار.</div>
-            </div>
+            <div class="invited-list" id="invited-list"></div>
         </div>
     </div>
 
@@ -413,10 +421,13 @@
         }
         const db = firebase.database();
 
+        const REFERRAL_PAGE_URL = "https://yasmenjasm2-sketch.github.io/fawakih/bobe.html";
+        const MAIN_APP_URL = "https://yasmenjasm2-sketch.github.io/fawakih/fruit.html";
+
         const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
         const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
         const LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-        const HMAC_SECRET_KEY = "FWK_REF_SEC_2026_#99xK_MeHamza";
+        const HMAC_SECRET_KEY = "FWK_BOBE_REF_SEC_2026_#88kP_MeHamza";
 
         function getDeviceId() {
             let id = localStorage.getItem('nexus_device_id');
@@ -427,8 +438,14 @@
             return id;
         }
 
-        function getSiteReturnUrl(extraParams = {}) {
-            const url = new URL('./index.html', window.location.href);
+        function buildInviteUrl(token) {
+            const url = new URL(REFERRAL_PAGE_URL);
+            url.searchParams.set('refToken', token);
+            return url.toString();
+        }
+
+        function buildReturnAppUrl(extraParams = {}) {
+            const url = new URL(MAIN_APP_URL);
             Object.entries(extraParams).forEach(([k, v]) => {
                 if (v !== undefined && v !== null) {
                     url.searchParams.set(k, String(v));
@@ -446,7 +463,7 @@
             toast.style.color = isError ? '#FFF' : '#000';
             toast.classList.add('show');
             clearTimeout(toast._t);
-            toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
+            toast._t = setTimeout(() => toast.classList.remove('show'), 2300);
         }
 
         async function computeHmacHex(payloadString) {
@@ -483,12 +500,17 @@
             const statusMsg = document.getElementById('invite-status-msg');
 
             if (!forceNew) {
-                const savedToken = localStorage.getItem('fwk_my_invite_token');
+                const savedToken = localStorage.getItem('fwk_bobe_invite_token');
                 if (savedToken) {
                     const snap = await db.ref('invites/' + savedToken).once('value');
                     const invData = snap.val();
-                    if (invData && invData.referrerDeviceId === myDeviceId && invData.status === 'active' && Date.now() < Number(invData.expiresAt || 0)) {
-                        activeInviteUrl = getSiteReturnUrl({ refToken: savedToken });
+                    if (
+                        invData &&
+                        invData.referrerDeviceId === myDeviceId &&
+                        invData.status === 'active' &&
+                        Date.now() < Number(invData.expiresAt || 0)
+                    ) {
+                        activeInviteUrl = buildInviteUrl(savedToken);
                         linkBox.textContent = activeInviteUrl;
                         return activeInviteUrl;
                     }
@@ -511,12 +533,12 @@
             };
 
             await db.ref('invites/' + token).set(inviteRecord);
-            localStorage.setItem('fwk_my_invite_token', token);
+            localStorage.setItem('fwk_bobe_invite_token', token);
 
-            activeInviteUrl = getSiteReturnUrl({ refToken: token });
+            activeInviteUrl = buildInviteUrl(token);
             linkBox.textContent = activeInviteUrl;
             statusMsg.style.color = 'var(--cyan)';
-            statusMsg.textContent = '✅ تم توليد رابط دعوة مشفّر ومرتبط بقاعدة البيانات يعود لموقعك تلقائياً.';
+            statusMsg.textContent = '✅ رابط دعوة مؤمّن جاهز من قاعدة البيانات.';
             if (forceNew) {
                 showToast('✅ تم توليد رابط دعوة آمن جديد');
             }
@@ -547,7 +569,6 @@
 
             if (!incomingToken) return;
 
-            // تنظيف الرابط من بارامتر الدعوة بعد التقاطه حتى لا يُعاد تشغيله عشوائياً
             if (params.has('refToken')) {
                 params.delete('refToken');
                 const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
@@ -555,19 +576,17 @@
             }
 
             try {
-                // 1. تحقق صارم: هل سبق لهذا الجهاز استخدام أي دعوة؟
-                const claimSnap = await db.ref('referralClaims/' + myDeviceId).once('value');
-                if (claimSnap.exists()) {
+                const existingClaimSnap = await db.ref('referralClaims/' + myDeviceId).once('value');
+                if (existingClaimSnap.exists()) {
                     statusMsg.style.color = 'var(--gold)';
-                    statusMsg.textContent = '⚠️ هذا الجهاز مسجل مسبقاً في نظام الدعوات؛ لا يمكن استخدام رابط دعوة مرة أخرى لنفس الجهاز.';
+                    statusMsg.textContent = '⚠️ هذا الجهاز مستخدم مسبقاً في نظام الدعوات؛ لا يُسمح بالتكرار لنفس الجهاز.';
                     return;
                 }
 
-                // 2. جلب بيانات الدعوة من قاعدة البيانات والتحقق من سلامتها وتوقيعها وصلاحيتها
                 const invSnap = await db.ref('invites/' + incomingToken).once('value');
                 if (!invSnap.exists()) {
                     statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ رابط الدعوة غير صالح أو غير موجود في قاعدة البيانات.';
+                    statusMsg.textContent = '❌ رابط الدعوة غير صالح.';
                     return;
                 }
 
@@ -582,19 +601,17 @@
                     now > Number(inv.expiresAt || 0)
                 ) {
                     statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ رابط الدعوة منتهي الصلاحية أو فشل التحقق الأمني.';
+                    statusMsg.textContent = '❌ رابط الدعوة منتهي الصلاحية أو غير موثوق.';
                     return;
                 }
 
-                // 3. منع الإحالة الذاتية لنفس الجهاز
                 if (inv.referrerDeviceId === myDeviceId) {
                     statusMsg.style.color = 'var(--danger)';
-                    statusMsg.textContent = '❌ لا يمكنك قبول دعوة صادرة من جهازك نفسه.';
+                    statusMsg.textContent = '❌ لا يمكن دعوة نفس الجهاز.';
                     return;
                 }
 
-                // 4. قفل قيد الجهاز ومنع السباق عبر transaction
-                const claimResult = await db.ref('referralClaims/' + myDeviceId).transaction((current) => {
+                const txResult = await db.ref('referralClaims/' + myDeviceId).transaction((current) => {
                     if (current !== null) return;
                     return {
                         invitedDeviceId: myDeviceId,
@@ -605,13 +622,12 @@
                     };
                 });
 
-                if (!claimResult.committed) {
+                if (!txResult.committed) {
                     statusMsg.style.color = 'var(--gold)';
-                    statusMsg.textContent = '⚠️ تم التحقق مسبقاً من هذا الجهاز ولا يُسمح بالتكرار.';
+                    statusMsg.textContent = '⚠️ تم تسجيل هذا الجهاز مسبقاً.';
                     return;
                 }
 
-                // 5. تسجيل الدعوة المتحققة تحت حساب الداعي
                 await db.ref('referrals/' + inv.referrerDeviceId + '/' + myDeviceId).set({
                     invitedDeviceId: myDeviceId,
                     token: incomingToken,
@@ -619,16 +635,15 @@
                     verifiedAt: now
                 });
 
-                localStorage.setItem('fwk_invite_verified_done', '1');
                 statusMsg.style.color = 'var(--success)';
-                statusMsg.textContent = '✅ تم التحقق من دخولك عبر الدعوة بنجاح! جاري إعادتك إلى الموقع...';
+                statusMsg.textContent = '✅ تم التحقق من الدعوة بنجاح! جاري التحويل إلى fruit.html...';
 
                 setTimeout(() => {
-                    window.location.href = getSiteReturnUrl({ inviteStatus: 'verified' });
-                }, 900);
+                    window.location.href = buildReturnAppUrl({ inviteVerified: '1' });
+                }, 850);
             } catch (err) {
                 statusMsg.style.color = 'var(--danger)';
-                statusMsg.textContent = '❌ تعذر إتمام التحقق الأمني للدعوة حالياً.';
+                statusMsg.textContent = '❌ حدث خطأ أثناء التحقق من الدعوة.';
             }
         }
 
@@ -642,38 +657,37 @@
             const statusMsg = document.getElementById('invite-status-msg');
 
             try {
-                const milestonesRef = db.ref('referralMilestones/' + myDeviceId);
-                const mSnap = await milestonesRef.once('value');
+                const mRef = db.ref('referralMilestones/' + myDeviceId);
+                const mSnap = await mRef.once('value');
                 const mVal = mSnap.val() || {};
 
-                let bonusToAddMs = 0;
-                const rewardsGrantedLabels = [];
+                let bonusMs = 0;
+                const labels = [];
                 const updates = {};
 
                 if (needTwo && !mVal.twoInvitedAwarded) {
-                    bonusToAddMs += SIX_HOURS_MS;
+                    bonusMs += SIX_HOURS_MS;
                     updates['referralMilestones/' + myDeviceId + '/twoInvitedAwarded'] = true;
                     updates['referralMilestones/' + myDeviceId + '/twoInvitedAwardedAt'] = Date.now();
-                    rewardsGrantedLabels.push('6 ساعات (مقابل دعوة شخصين)');
+                    labels.push('+6 ساعات');
                 }
 
                 if (needThree && !mVal.threeInvitedAwarded) {
-                    bonusToAddMs += TWENTY_FOUR_HOURS_MS;
+                    bonusMs += TWENTY_FOUR_HOURS_MS;
                     updates['referralMilestones/' + myDeviceId + '/threeInvitedAwarded'] = true;
                     updates['referralMilestones/' + myDeviceId + '/threeInvitedAwardedAt'] = Date.now();
-                    rewardsGrantedLabels.push('24 ساعة / يوم كامل (مقابل دعوة 3 أشخاص)');
+                    labels.push('+24 ساعة (يوم كامل)');
                 }
 
-                if (bonusToAddMs > 0) {
+                if (bonusMs > 0) {
                     const reqSnap = await db.ref('requests/' + myDeviceId).once('value');
                     const reqData = reqSnap.val() || {};
                     const now = Date.now();
                     const baseExpiry = (reqData.expiryTimestamp && Number(reqData.expiryTimestamp) > now)
                         ? Number(reqData.expiryTimestamp)
                         : now;
-                    const newExpiry = baseExpiry + bonusToAddMs;
 
-                    updates['requests/' + myDeviceId + '/expiryTimestamp'] = newExpiry;
+                    updates['requests/' + myDeviceId + '/expiryTimestamp'] = baseExpiry + bonusMs;
                     if (!reqData.startTimestamp) {
                         updates['requests/' + myDeviceId + '/startTimestamp'] = now;
                     }
@@ -683,8 +697,8 @@
 
                     await db.ref().update(updates);
                     statusMsg.style.color = 'var(--success)';
-                    statusMsg.textContent = `🎉 تم إضافة إهداء إلى عداد حسابك في قاعدة البيانات: ${rewardsGrantedLabels.join(' + ')}!`;
-                    showToast('🎉 تمت إضافة وقت الإهداء لحسابك');
+                    statusMsg.textContent = `🎉 تمت إضافة الإهداء إلى حسابك في قاعدة البيانات: ${labels.join(' + ')}`;
+                    showToast('🎉 تم إضافة الإهداء لحسابك');
                 }
             } finally {
                 isProcessingRewards = false;
@@ -702,23 +716,23 @@
 
                 const progressEl = document.getElementById('invite-reward-progress');
                 if (count === 0) {
-                    progressEl.textContent = 'استدعِ شخصين للحصول على 6 ساعات، أو 3 أشخاص ليوم كامل';
+                    progressEl.textContent = 'دعوة 2 = +6 ساعات • دعوة 3 = +24 ساعة';
                 } else if (count === 1) {
-                    progressEl.textContent = 'تبقّى مدعو واحد متحقق للحصول على إهداء 6 ساعات';
+                    progressEl.textContent = 'دعوة إضافية واحدة تمنحك +6 ساعات';
                 } else if (count === 2) {
-                    progressEl.textContent = 'تم تحقيق شرط الشخصين (+6 ساعات) — تبقّى مدعو واحد ليوم كامل (+24 ساعة)';
+                    progressEl.textContent = 'تمت إضافة +6 ساعات • دعوة ثالثة تمنحك +24 ساعة';
                 } else {
-                    progressEl.textContent = 'تم تحقيق شرط الـ 3 أشخاص وتم احتساب مكافأة اليوم الكامل';
+                    progressEl.textContent = 'تم تحقيق مكافآت الدعوات (+6 ساعات و +24 ساعة)';
                 }
 
                 const listEl = document.getElementById('invited-list');
                 if (count === 0) {
-                    listEl.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 12px 0;">لا توجد دعوات متحققة حتى الآن.</div>';
+                    listEl.innerHTML = '';
                 } else {
                     listEl.innerHTML = verifiedEntries.map(([devId], idx) => `
                         <div class="invited-row">
-                            <span class="invited-device">#${idx + 1} • ${devId}</span>
-                            <span class="verified-tag">تمت دعوة ${idx + 1} ✓</span>
+                            <span class="invited-device">${devId}</span>
+                            <span class="verified-tag">تمت دعوة ${idx + 1}</span>
                         </div>
                     `).join('');
                 }
@@ -729,7 +743,7 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('my-dev-id').textContent = myDeviceId;
-            document.getElementById('return-site-link').href = getSiteReturnUrl();
+            document.getElementById('return-site-link').href = buildReturnAppUrl();
             await generateSecuredInviteLink(false);
             await processIncomingInviteToken();
             listenToMyVerifiedInvites();
