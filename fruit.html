@@ -292,7 +292,7 @@
         }
 
         /* ==========================================
-           🎨 ترويسة العلامة التجارية FawakihAI + التاج
+           ترويسة العلامة التجارية FawakihAI + التاج
            ========================================== */
         .brand-header {
             position: relative;
@@ -604,10 +604,9 @@
             75% { transform: rotate(-10deg) scale(1.06); }
         }
 
-        .animated-emoji-pineapple {
-            font-size: 26px;
-            line-height: 1;
-            display: inline-block;
+        .animated-svg-pineapple {
+            width: 26px;
+            height: 26px;
             flex-shrink: 0;
             animation: bouncePineapple 2s ease-in-out infinite;
             filter: 
@@ -723,6 +722,11 @@
             margin-bottom: 22px;
             line-height: 1.6;
             padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .login-btn-container {
@@ -923,6 +927,10 @@
             color: var(--gold);
             letter-spacing: 1px;
             text-shadow: 0 0 10px rgba(248, 192, 0, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .app-header h1 span { color: var(--danger); font-size: 18px; }
@@ -963,7 +971,7 @@
 
         .stats-bar span { display: flex; align-items: center; gap: 5px; }
         .stat-value { color: var(--neon-blue); }
-        .stat-icon { color: var(--gold); }
+        .stat-icon { color: var(--gold); display: inline-flex; align-items: center; }
 
         .gear-stat-btn {
             background: transparent;
@@ -1147,6 +1155,10 @@
             cursor: pointer;
             box-shadow: 0 4px 15px rgba(0, 230, 118, 0.4);
             transition: transform 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .start-btn:active { transform: scale(0.97); }
@@ -1263,6 +1275,12 @@
             color: #E2EEF9;
         }
 
+        .telemetry-labels > span:first-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .telemetry-val-bots {
             color: var(--gold);
             font-family: 'Courier New', monospace;
@@ -1306,7 +1324,7 @@
         }
 
         /* ==========================================
-           نافذة منبثقة لشرح ميزة سيرفر الكنترول + صورة fofet.jpg + تايمر المتابعة
+           نافذة منبثقة لشرح ميزة سيرفر الكنترول + صورة fofet.jpg مكبرة واحترافية + تايمر المتابعة
            ========================================== */
         .control-feature-overlay {
             position: fixed;
@@ -1316,7 +1334,7 @@
             align-items: center;
             justify-content: center;
             z-index: 2147483642;
-            padding: 18px;
+            padding: 12px;
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
         }
@@ -1330,10 +1348,10 @@
             background: linear-gradient(155deg, #071A38 0%, #020813 65%, #041229 100%);
             border: 2px solid var(--blue-cyan);
             border-radius: 24px;
-            padding: 20px 18px;
-            max-width: 410px;
+            padding: 18px 16px;
+            max-width: 440px;
             width: 100%;
-            max-height: 92vh;
+            max-height: 94vh;
             overflow-y: auto;
             text-align: center;
             position: relative;
@@ -1346,12 +1364,13 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: 12px;
+            gap: 8px;
         }
 
         .control-feature-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             background: rgba(0, 180, 255, 0.16);
             border: 1px solid var(--blue-cyan);
             color: var(--blue-cyan);
@@ -1374,59 +1393,112 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
+        /* حاوية الصورة المكبرة كاملة الأبعاد بدون قص */
         .control-feature-img-box {
             width: 100%;
-            aspect-ratio: 16 / 10;
-            border-radius: 16px;
+            min-height: 220px;
+            max-height: 360px;
+            border-radius: 18px;
             overflow: hidden;
             border: 2px solid var(--blue-cyan);
-            box-shadow: 0 0 22px rgba(56, 228, 255, 0.35);
+            box-shadow: 
+                0 8px 28px rgba(0, 0, 0, 0.85),
+                0 0 26px rgba(56, 228, 255, 0.42),
+                inset 0 0 18px rgba(0, 180, 255, 0.25);
             margin-bottom: 14px;
             position: relative;
-            background: #010814;
+            background: radial-gradient(circle at center, #082047 0%, #010814 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .control-feature-img-box img {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
+            height: auto;
+            max-height: 356px;
+            object-fit: contain;
             display: block;
+            transform: scale(1.01);
+            transition: transform 0.35s ease;
         }
 
         .control-feature-timer-tag {
             position: absolute;
-            bottom: 8px;
-            left: 8px;
-            background: rgba(1, 5, 12, 0.88);
+            bottom: 10px;
+            left: 10px;
+            background: rgba(1, 5, 12, 0.9);
             border: 1px solid var(--blue-cyan);
             color: var(--blue-cyan);
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 14px;
             font-size: 11px;
             font-weight: 900;
             font-family: 'Courier New', monospace;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+        }
+
+        .control-feature-verified-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(1, 8, 20, 0.88);
+            border: 1px solid rgba(0, 230, 118, 0.55);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 10.5px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
         }
 
         .control-feature-title {
-            font-size: 18px;
+            font-size: 17.5px;
             font-weight: 900;
             color: #FFFFFF;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             text-shadow: 0 0 12px rgba(56, 228, 255, 0.55);
+            line-height: 1.4;
         }
 
         .control-feature-desc {
             font-size: 12.5px;
             color: var(--blue-text-muted);
-            line-height: 1.65;
+            line-height: 1.75;
             margin-bottom: 14px;
-            background: rgba(1, 6, 15, 0.65);
-            border: 1px solid rgba(56, 228, 255, 0.2);
+            background: rgba(1, 6, 15, 0.72);
+            border: 1px solid rgba(56, 228, 255, 0.25);
             border-radius: 14px;
-            padding: 11px 12px;
+            padding: 12px 13px;
             text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-desc-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .control-desc-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--blue-cyan);
+            box-shadow: 0 0 8px var(--blue-cyan);
+            margin-top: 7px;
+            flex-shrink: 0;
         }
 
         .control-feature-desc b {
@@ -1440,11 +1512,15 @@
             border: 1.5px solid rgba(140, 235, 255, 0.45);
             background: linear-gradient(135deg, #0095FF 0%, #06397A 100%);
             color: #FFFFFF;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 900;
             cursor: pointer;
             box-shadow: 0 6px 20px rgba(0, 149, 255, 0.45);
             transition: transform 0.2s ease, opacity 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .control-feature-continue-btn:disabled {
@@ -1475,6 +1551,12 @@
             font-size: 13px;
             font-weight: bold;
             color: var(--primary);
+        }
+
+        .panel-header > span:first-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         
         .predictions-grid {
@@ -1569,6 +1651,9 @@
             white-space: nowrap;
             letter-spacing: 0.5px;
             animation: badgeShimmer 3s linear infinite;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         @keyframes badgeShimmer {
@@ -1576,12 +1661,71 @@
             to { background-position: 200% center; }
         }
 
-        .pred-type { font-size: 10px; color: var(--text-muted); text-align: right; margin-bottom: 5px; }
-        .pred-title { font-size: 16px; font-weight: bold; color: white; text-align: center; margin-bottom: 5px; }
+        .pred-type {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: right;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+        .pred-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
         .pred-score { font-size: 10px; color: var(--text-muted); text-align: center; margin-bottom: 8px; }
         .progress-track { width: 100%; height: 4px; background: #25163D; border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
         .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.8s ease; }
-        .pred-footer { font-size: 10px; color: var(--text-muted); text-align: center; }
+        .pred-footer {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .type-dot-small {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 6px var(--success);
+        }
+
+        .type-dot-big {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--danger);
+            box-shadow: 0 0 6px var(--danger);
+        }
+
+        .inline-svg-icon {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+
+        .inline-svg-icon-lg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
 
         .system-log {
             background: #060309;
@@ -1635,7 +1779,7 @@
         .learning-badge {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
             padding: 3px 8px;
             background: rgba(0, 229, 255, 0.1);
             border: 1px solid var(--neon-blue);
@@ -1723,6 +1867,10 @@
             text-align: center;
             margin-bottom: 8px;
             text-shadow: 0 0 10px rgba(255, 71, 87, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .wrong-fruit-message {
@@ -1755,6 +1903,10 @@
             font-weight: 800;
             margin-bottom: 12px;
             letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .fruits-grid {
@@ -2127,7 +2279,7 @@
         }
 
         /* ==========================================
-           🔄 زر نقل الاشتراك البرمجي المختصر (أزرق فاتح وغامق)
+           زر نقل الاشتراك البرمجي المختصر (أزرق فاتح وغامق)
            ========================================== */
         .transfer-sub-btn {
             position: relative;
@@ -2304,7 +2456,7 @@
         }
 
         /* ==========================================
-           🔐 شاشة منبثقة سفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى انتهاء الوقت)
+           شاشة منبثقة سفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى انتهاء الوقت)
            ========================================== */
         .otp-sheet-overlay {
             position: fixed;
@@ -2395,6 +2547,10 @@
             line-height: 1.65;
             text-align: center;
             margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .otp-code-card {
@@ -2462,6 +2618,10 @@
             font-weight: 900;
             cursor: not-allowed;
             transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .otp-lock-btn.unlocked {
@@ -2493,11 +2653,11 @@
     <!-- ========================================== -->
     <div id="menu-screen">
 
-        <!-- 🎨 ترويسة العلامة FawakihAI مع التاج -->
+        <!-- ترويسة العلامة FawakihAI مع التاج -->
         <div class="brand-header">
             <h1 class="brand-title">
                 <span class="brand-F">
-                    <!-- 👑 التاج فوق حرف F (أزرق سماوي وفضي مضيء) -->
+                    <!-- التاج فوق حرف F (أزرق سماوي وفضي مضيء) -->
                     <svg class="crown-float" viewBox="0 0 100 72" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="crownMainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -2546,7 +2706,7 @@
             <div class="brand-subline">جميع الحقوق محفوضه • Hamza elhuamda</div>
         </div>
 
-        <!-- 🔲 شبكة بطاقات الألعاب المربعة -->
+        <!-- شبكة بطاقات الألعاب المربعة -->
         <div class="menu-grid">
 
             <!-- بطاقة حفلة المحيط -->
@@ -2616,7 +2776,20 @@
                     <div class="menu-card-badge">جديد</div>
                     <div class="menu-card-overlay">
                         <div class="menu-card-title">
-                            <span class="animated-emoji-pineapple">🍍</span>
+                            <svg class="animated-svg-pineapple" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="pineBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#8CEBFF"/>
+                                        <stop offset="50%" stop-color="#38E4FF"/>
+                                        <stop offset="100%" stop-color="#0077FF"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 50 10 L 42 30 L 50 24 L 58 30 Z" fill="#38E4FF"/>
+                                <path d="M 35 16 L 38 34 L 47 28 Z" fill="#00B4FF"/>
+                                <path d="M 65 16 L 62 34 L 53 28 Z" fill="#00B4FF"/>
+                                <ellipse cx="50" cy="60" rx="22" ry="28" fill="url(#pineBodyGrad)" stroke="#FFFFFF" stroke-width="2"/>
+                                <path d="M 34 48 L 66 72 M 66 48 L 34 72 M 30 60 L 70 60 M 50 34 L 50 86" stroke="#020813" stroke-width="2" opacity="0.55"/>
+                            </svg>
                             <span>ماسا</span>
                         </div>
                     </div>
@@ -2647,11 +2820,16 @@
         </svg>
 
         <h2 class="login-title">FawakihAI</h2>
-        <p class="login-subtitle">🔐 اضغط على <b style="color:#38E4FF">طلب رمز التحقق</b> لاستلام كود الاشتراك الخاص بك من الأدمن</p>
+        <p class="login-subtitle">
+            <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="#38E4FF">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+            </svg>
+            <span>اضغط على <b style="color:#38E4FF">طلب رمز التحقق</b> لاستلام كود الاشتراك الخاص بك من الأدمن</span>
+        </p>
         
         <div class="login-btn-container">
 
-            <!-- 🔄 زر نقل الاشتراك المختصر برسمة برمجية أنيقة -->
+            <!-- زر نقل الاشتراك المختصر برسمة برمجية أنيقة -->
             <button class="transfer-sub-btn" onclick="window.location.href='hamzavip.html'">
                 <svg class="transfer-prog-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="2.5" y="4.5" width="12" height="19" rx="2.5" stroke="#38E4FF" stroke-width="2" fill="rgba(56,228,255,0.12)"/>
@@ -2684,7 +2862,7 @@
         <p id="login-msg" class="login-msg"></p>
 
         <div class="action-buttons-row">
-            <a href="https://wa.me/+905424678123?text=مرحباً، أرغب في شراء اشتراك FawakihAI VIP 🚀" target="_blank" class="action-btn whatsapp-btn">
+            <a href="https://wa.me/+905424678123?text=مرحباً، أرغب في شراء اشتراك FawakihAI VIP" target="_blank" class="action-btn whatsapp-btn">
                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
                 </svg>
@@ -2715,7 +2893,16 @@
 
         <div class="app-header">
             <button class="game-back-btn" onclick="goToMenu()">← القائمة</button>
-            <h1>🍒 YALLA FRUIT <span>v7.0</span></h1>
+            <h1>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <circle cx="8" cy="17" r="4.5" fill="#FF4757" stroke="#FFD54F" stroke-width="1.2"/>
+                    <circle cx="17" cy="18" r="4.5" fill="#FF4757" stroke="#FFD54F" stroke-width="1.2"/>
+                    <path d="M8 12.5C9 8 12 5 15 3" stroke="#00E676" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M17 13.5C16.5 9 15.5 6 15 3" stroke="#00E676" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M15 3C18 2.5 20 4.5 18.5 6.5C17 7.5 15.2 5.5 15 3Z" fill="#00E676"/>
+                </svg>
+                YALLA FRUIT <span>v7.0</span>
+            </h1>
         </div>
 
         <div class="game-container">
@@ -2786,21 +2973,44 @@
         </div>
 
         <div class="stats-bar">
-            <span><span class="stat-icon">📊</span> جولة: <span class="stat-value" id="round-timer">0</span></span>
+            <span>
+                <span class="stat-icon">
+                    <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"/>
+                    </svg>
+                </span>
+                جولة: <span class="stat-value" id="round-timer">0</span>
+            </span>
             <button class="gear-stat-btn" onclick="toggleAccountPanel()" title="معلومات الحساب">
                 <svg viewBox="0 0 24 24">
                     <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
                 </svg>
                 <span>الحساب: <span class="stat-value" id="sub-remaining">--</span></span>
             </button>
-            <span><span class="stat-icon">👤</span> <span class="stat-value" id="online-count">0</span></span>
+            <span>
+                <span class="stat-icon">
+                    <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                    </svg>
+                </span>
+                <span class="stat-value" id="online-count">0</span>
+            </span>
         </div>
 
         <div class="controls-container">
-            <input type="text" id="fruit-training-input" class="modern-input" placeholder="🧠 أدخل اسم الفاكهة (مثال: برتقال)">
-            <button id="start-round-btn" class="start-btn" onclick="startNewRound()">بدء جولة جديدة 🚀</button>
+            <input type="text" id="fruit-training-input" class="modern-input" placeholder="أدخل اسم الفاكهة للتدريب (مثال: برتقال)">
+            <button id="start-round-btn" class="start-btn" onclick="startNewRound()">
+                <span>بدء جولة جديدة</span>
+                <svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </button>
             <button id="control-server-btn" class="control-server-btn" onclick="openControlFeaturePopup()">
-                <span>📡 سحب تخمين من سيرفر الكنترول الخاص</span>
+                <svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+                    <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.5 9.5 0 0 0 0 13M18.5 5.5a9.5 9.5 0 0 1 0 13" stroke-linecap="round"/>
+                </svg>
+                <span>سحب تخمين من سيرفر الكنترول الخاص</span>
                 <span class="control-server-badge">CONTROL</span>
             </button>
         </div>
@@ -2813,7 +3023,12 @@
             </div>
             <div class="telemetry-row">
                 <div class="telemetry-labels">
-                    <span>🤖 نسبة البوتات النشطة في الطاولة</span>
+                    <span>
+                        <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="#38E4FF">
+                            <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5z"/>
+                        </svg>
+                        نسبة البوتات النشطة في الطاولة
+                    </span>
                     <span class="telemetry-val-bots" id="telemetry-bots-value">123 / 219</span>
                 </div>
                 <div class="telemetry-bar-track">
@@ -2822,7 +3037,12 @@
             </div>
             <div class="telemetry-row">
                 <div class="telemetry-labels">
-                    <span>👥 عدد اللاعبين المتصلين بالجولة</span>
+                    <span>
+                        <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="#00E676">
+                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                        </svg>
+                        عدد اللاعبين المتصلين بالجولة
+                    </span>
                     <span class="telemetry-val-players" id="telemetry-players-value">248 / 456</span>
                 </div>
                 <div class="telemetry-bar-track">
@@ -2833,13 +3053,25 @@
 
         <div class="panel">
             <div class="panel-header">
-                <span>🎯 توقعات NEXUS</span>
+                <span>
+                    <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="12" cy="12" r="5"/>
+                        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                    </svg>
+                    توقعات NEXUS
+                </span>
                 <span class="learning-badge">
-                    <span>🧠 تعلم: <span id="trained-count">0</span></span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        <rect x="9" y="9" width="6" height="6"/>
+                        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+                    </svg>
+                    <span>تعلم: <span id="trained-count">0</span></span>
                 </span>
             </div>
             <div class="analyzing-bar" id="analyzing-ui">
-                جاري التحليل... 🧠
+                جاري التحليل...
             </div>
             <div class="predictions-grid" id="predictions-grid">
                 <div style="width: 100%; text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">
@@ -2850,10 +3082,15 @@
 
         <div class="panel">
             <div class="panel-header">
-                <span>📋 سجل النظام</span>
+                <span>
+                    <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                    </svg>
+                    سجل النظام
+                </span>
             </div>
             <div class="system-log" id="system-log">
-                <div><span class="log-time">[نظام]</span> 🍒 YALLA FRUIT v7.0 - عقل واحد AI1 - جاهز للعمل</div>
+                <div><span class="log-time">[نظام]</span> YALLA FRUIT v7.0 - عقل واحد AI1 - جاهز للعمل</div>
             </div>
         </div>
 
@@ -2884,7 +3121,7 @@
             <span>حول تطبيق</span>
         </a>
 
-        <a href="https://wa.me/+905424678123?text=مرحباً، أحتاج مساعدة فنية 🛠️" target="_blank" class="nav-btn" title="واتساب">
+        <a href="https://wa.me/+905424678123?text=مرحباً، أحتاج مساعدة فنية" target="_blank" class="nav-btn" title="واتساب">
             <svg viewBox="0 0 24 24">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
             </svg>
@@ -2912,36 +3149,72 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- 📡 شاشة شرح ميزة سيرفر الكنترول الخاص + صورة fofet.jpg + تايمر -->
+    <!-- شاشة شرح ميزة سيرفر الكنترول الخاص + صورة fofet.jpg مكبرة واحترافية + تايمر -->
     <!-- ========================================== -->
     <div id="control-feature-overlay" class="control-feature-overlay" onclick="closeControlFeaturePopup(event)">
         <div class="control-feature-modal" onclick="event.stopPropagation()">
             <div class="control-feature-header">
-                <span class="control-feature-badge">📡 بروتوكول سيرفر الكنترول الخاص</span>
-                <button type="button" class="control-feature-close" onclick="closeControlFeaturePopup()" aria-label="إغلاق">✕</button>
+                <span class="control-feature-badge">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+                        <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.5 9.5 0 0 0 0 13M18.5 5.5a9.5 9.5 0 0 1 0 13" stroke-linecap="round"/>
+                    </svg>
+                    <span>بروتوكول سيرفر الكنترول الخاص</span>
+                </span>
+                <button type="button" class="control-feature-close" onclick="closeControlFeaturePopup()" aria-label="إغلاق">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
             </div>
 
             <div class="control-feature-img-box">
+                <div class="control-feature-verified-tag">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                    <span>جولة موثوقة ومطابقة</span>
+                </div>
                 <img src="fofet.jpg" alt="شرح ميزة سيرفر الكنترول الخاص">
-                <div class="control-feature-timer-tag" id="control-modal-timer-tag">⏱ 00:05</div>
+                <div class="control-feature-timer-tag" id="control-modal-timer-tag">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="13" r="8"/>
+                        <path d="M12 9v4l2.5 1.5M9 2h6" stroke-linecap="round"/>
+                    </svg>
+                    <span>00:05</span>
+                </div>
             </div>
 
-            <h3 class="control-feature-title">سحب التخمين المباشر من سيرفر الكنترول</h3>
+            <h3 class="control-feature-title">جولة موثوقة ومعايرة بدقة وفق اختياراتك</h3>
 
             <div class="control-feature-desc">
-                • تقوم هذه الميزة بالاتصال المباشر مع <b>سيرفر الكنترول الخاص</b> لقراءة تدفق حزم الطاولة وتحليل نسبة البوتات واللاعبين المتصلين في اللحظة الحالية.<br>
-                • بعد تأكيد الاتصال يستغرق السيرفر <b>4 ثوانٍ</b> لجلب القراءات واستخراج جولة التخمين من ملف الخوارزمية بدقة عالية.<br>
-                • حفاظاً على أمان الجلسة واستقرار الاتصال بالسيرفر، يتم قفل الميزة تلقائياً لمدة <b>30 دقيقة</b> بعد كل استخدام، بينما تبقى جولات الذكاء الاصطناعي الاعتيادية متاحة بشكل طبيعي دون توقف.
+                <div class="control-desc-item">
+                    <span class="control-desc-dot"></span>
+                    <div>يتم تنفيذ هذا الاتصال عبر <b>بروتوكول سيرفر الكنترول الموثوق</b> لمطابقة اختياراتك بدقة عالية وقراءة تدفق حزم الطاولة ونسبة البوتات واللاعبين المتصلين في الوقت الفعلي.</div>
+                </div>
+                <div class="control-desc-item">
+                    <span class="control-desc-dot"></span>
+                    <div>بعد تأكيد التشغيل يستغرق النظام <b>4 ثوانٍ</b> للتحقق من الجلسة واستخراج نتائج هذه الجولة الموثوقة وفق معايير الاختيار الخاصة بك.</div>
+                </div>
+                <div class="control-desc-item">
+                    <span class="control-desc-dot"></span>
+                    <div>حفاظاً على موثوقية الجلسة وأمان الاتصال، يتم قفل السحب المباشر لمدة <b>30 دقيقة</b> بعد كل جولة موثوقة، بينما تبقى جولات التحليل الذكي الاعتيادية متاحة باستمرار.</div>
+                </div>
             </div>
 
             <button type="button" id="control-feature-continue-btn" class="control-feature-continue-btn" disabled onclick="confirmControlFeatureUsage()">
-                ⏳ يرجى الانتظار لقراءة الشرح (5)
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2" stroke-linecap="round"/>
+                </svg>
+                <span>يرجى الانتظار لقراءة الشرح (5)</span>
             </button>
         </div>
     </div>
 
     <!-- ========================================== -->
-    <!-- 🔐 شاشة منبثقة سفلية لرمز التحقق (دقيقتان - لا يمكن تخطيها حتى ينتهي الوقت) -->
+    <!-- شاشة منبثقة سفلية لرمز التحقق (دقيقتان - لا يمكن تخطيها حتى ينتهي الوقت) -->
     <!-- ========================================== -->
     <div id="otp-sheet-overlay" class="otp-sheet-overlay" aria-live="assertive">
         <div class="otp-sheet-modal" id="otp-sheet-modal" onclick="event.stopPropagation()">
@@ -2949,16 +3222,25 @@
 
             <div class="otp-sheet-header">
                 <div class="otp-sheet-title">
-                    <span>🔐 رمز تحقق نقل الاشتراك</span>
+                    <svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                    </svg>
+                    <span>رمز تحقق نقل الاشتراك</span>
                 </div>
                 <div class="otp-sheet-timer-pill">
-                    <span>⏱</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="13" r="8"/>
+                        <path d="M12 9v4l2.5 1.5M9 2h6" stroke-linecap="round"/>
+                    </svg>
                     <span id="otp-sheet-countdown">02:00</span>
                 </div>
             </div>
 
             <div class="otp-sheet-warning">
-                ⚠️ يتم نقل اشتراكك إلى هاتف آخر، يرجى عدم مشاركة كود التحقق هذا فهو حساس.
+                <svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="#FF6B81">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                <span>يتم نقل اشتراكك إلى هاتف آخر، يرجى عدم مشاركة كود التحقق هذا فهو حساس.</span>
             </div>
 
             <div class="otp-code-card">
@@ -2972,7 +3254,7 @@
             </div>
 
             <button type="button" id="otp-sheet-action-btn" class="otp-lock-btn" disabled onclick="dismissExpiredOtpSheet()">
-                🔒 لا يمكن تخطي الشاشة حتى انتهاء الوقت (02:00)
+                لا يمكن تخطي الشاشة حتى انتهاء الوقت (02:00)
             </button>
         </div>
     </div>
@@ -3003,7 +3285,12 @@
                 </svg>
             </div>
 
-            <div class="wrong-fruit-title">⚠️ اسم الفاكهة غير صحيح</div>
+            <div class="wrong-fruit-title">
+                <svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                <span>اسم الفاكهة غير صحيح</span>
+            </div>
             
             <div class="wrong-fruit-message">
                 الذكاء الاصطناعي لم يتعرف على الاسم المُدخل
@@ -3011,7 +3298,12 @@
                 يرجى استخدام أحد الأسماء الصحيحة التالية:
             </div>
 
-            <div class="available-title">🍎 اضغط على الفاكهة لاختيارها تلقائياً</div>
+            <div class="available-title">
+                <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>
+                </svg>
+                <span>اضغط على الفاكهة لاختيارها تلقائياً</span>
+            </div>
 
             <div class="fruits-grid">
 
@@ -3130,7 +3422,11 @@
                     <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
                 </svg>
                 <h2>معلومات الحساب</h2>
-                <button class="account-close-btn" onclick="toggleAccountPanel()">✕</button>
+                <button class="account-close-btn" onclick="toggleAccountPanel()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
             </div>
 
             <div class="account-body">
@@ -3192,7 +3488,7 @@
                     <span>حساب موثق - VIP</span>
                 </div>
 
-                <!-- 🔄 زر نقل الاشتراك المختصر - داخل إعدادات الترس -->
+                <!-- زر نقل الاشتراك المختصر - داخل إعدادات الترس -->
                 <button class="transfer-sub-btn" onclick="window.location.href='hamzavip.html'" style="margin-bottom: 4px;">
                     <svg class="transfer-prog-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="2.5" y="4.5" width="12" height="19" rx="2.5" stroke="#38E4FF" stroke-width="2" fill="rgba(56,228,255,0.12)"/>
@@ -3210,7 +3506,7 @@
                         </svg>
                         <span>دعم فني</span>
                     </a>
-                    <a href="https://wa.me/+905424678123?text=مرحباً، أحتاج دعم فني 🛠️" target="_blank" class="support-action-btn support-wa">
+                    <a href="https://wa.me/+905424678123?text=مرحباً، أحتاج دعم فني" target="_blank" class="support-action-btn support-wa">
                         <svg viewBox="0 0 24 24">
                             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
                         </svg>
@@ -3303,7 +3599,7 @@
                     document.execCommand('copy');
                     showToast(successMsg);
                 } catch (e) {
-                    showToast('❌ فشل النسخ', 'danger');
+                    showToast('فشل النسخ', 'danger');
                 }
                 document.body.removeChild(ta);
             }
@@ -3320,10 +3616,10 @@
         function copyDeviceId() {
             const id = document.getElementById('acct-id').textContent;
             if (!id || id === '--') {
-                showToast('⚠️ المعرف غير متاح', 'danger');
+                showToast('المعرف غير متاح', 'danger');
                 return;
             }
-            copyTextWithToast(id, '✅ تم نسخ معرف الجهاز');
+            copyTextWithToast(id, 'تم نسخ معرف الجهاز بنجاح');
         }
 
         function checkChannelPopup() {
@@ -3372,7 +3668,7 @@
         let currentDeviceData = null;
 
         /* ==========================================
-           🔐 منطق الشاشة المنبثقة السفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى ينتهي الوقت)
+           منطق الشاشة المنبثقة السفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى ينتهي الوقت)
            ========================================== */
         let otpSheetInterval = null;
         let currentOtpExpiresAt = 0;
@@ -3447,7 +3743,7 @@
                 } else {
                     actionBtn.disabled = true;
                     actionBtn.classList.remove('unlocked');
-                    actionBtn.textContent = `🔒 لا يمكن تخطي الشاشة حتى انتهاء الوقت (${formatted})`;
+                    actionBtn.textContent = `لا يمكن تخطي الشاشة حتى انتهاء الوقت (${formatted})`;
                 }
             }
 
@@ -3462,10 +3758,10 @@
 
         function copyTransferOtpCode() {
             if (!currentOtpCodeValue || Date.now() >= currentOtpExpiresAt) {
-                showToast('⚠️ رمز التحقق غير متاح حالياً', 'danger');
+                showToast('رمز التحقق غير متاح حالياً', 'danger');
                 return;
             }
-            copyTextWithToast(currentOtpCodeValue, '✅ تم نسخ رمز التحقق من 6 أرقام');
+            copyTextWithToast(currentOtpCodeValue, 'تم نسخ رمز التحقق من 6 أرقام');
         }
 
         document.addEventListener('keydown', (e) => {
@@ -3489,15 +3785,26 @@
             { id: 8, top: '83%', left: '83%' }
         ];
 
+        const fruitSvgs = {
+            1: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><circle cx="20" cy="24" r="12" fill="#FF8C00" stroke="#E67600" stroke-width="1.5"/><path d="M 20 12 Q 18 8 22 6 Q 24 8 22 12" fill="#2E7D32"/></svg>`,
+            2: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><ellipse cx="20" cy="24" rx="11" ry="12" fill="#FFEB3B" stroke="#F9A825" stroke-width="1.5"/><path d="M 20 12 Q 22 9 20 7" stroke="#2E7D32" stroke-width="2" fill="none"/></svg>`,
+            3: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><circle cx="16" cy="20" r="4.5" fill="#9C27B0"/><circle cx="24" cy="20" r="4.5" fill="#9C27B0"/><circle cx="20" cy="27" r="4.5" fill="#7B1FA2"/><circle cx="14" cy="28" r="4.5" fill="#9C27B0"/><circle cx="26" cy="28" r="4.5" fill="#9C27B0"/><circle cx="20" cy="34" r="4.5" fill="#7B1FA2"/><path d="M 20 16 Q 20 10 24 8" stroke="#4CAF50" stroke-width="2" fill="none"/></svg>`,
+            4: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><circle cx="14" cy="28" r="6.5" fill="#E53935"/><circle cx="26" cy="30" r="6.5" fill="#E53935"/><path d="M 14 22 Q 16 14 22 9" stroke="#4CAF50" stroke-width="2" fill="none"/><path d="M 26 24 Q 24 14 22 9" stroke="#4CAF50" stroke-width="2" fill="none"/></svg>`,
+            5: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><path d="M 20 13 Q 12 11 9 20 Q 7 30 15 34 Q 18 35 20 33 Q 22 35 25 34 Q 33 30 31 20 Q 28 11 20 13 Z" fill="#E53935"/><path d="M 20 9 Q 24 8 25 11 Q 24 14 21 12 Z" fill="#43A047"/></svg>`,
+            6: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><path d="M 6 22 Q 20 38 34 22 Q 20 14 6 22 Z" fill="#E53935" stroke="#2E7D32" stroke-width="2"/></svg>`,
+            7: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><path d="M 20 14 Q 12 12 10 22 Q 8 32 18 34 Q 28 34 30 24 Q 31 14 22 14 Z" fill="#FFA726"/><path d="M 22 10 Q 25 8 26 11 Q 24 13 22 11 Z" fill="#43A047"/></svg>`,
+            8: `<svg class="inline-svg-icon" viewBox="0 0 40 40"><path d="M 20 36 Q 10 26 10 19 Q 10 13 20 13 Q 30 13 30 19 Q 30 26 20 36 Z" fill="#E53935"/><path d="M 16 13 Q 20 8 24 13 Z" fill="#43A047"/></svg>`
+        };
+
         const fruitData = {
-            1: { name: 'برتقال', icon: '🍊', mult: 'x5', type: 'SMALL' },
-            2: { name: 'ليمون', icon: '🍋', mult: 'x5', type: 'SMALL' },
-            3: { name: 'عنب', icon: '🍇', mult: 'x5', type: 'SMALL' },
-            4: { name: 'كرز', icon: '🍒', mult: 'x45', type: 'BIG' },
-            5: { name: 'تفاح', icon: '🍎', mult: 'x5', type: 'SMALL' },
-            6: { name: 'بطيخ', icon: '🍉', mult: 'x25', type: 'BIG' },
-            7: { name: 'مانجو', icon: '🥭', mult: 'x15', type: 'BIG' },
-            8: { name: 'فراولة', icon: '🍓', mult: 'x10', type: 'BIG' }
+            1: { name: 'برتقال', mult: 'x5', type: 'SMALL' },
+            2: { name: 'ليمون', mult: 'x5', type: 'SMALL' },
+            3: { name: 'عنب', mult: 'x5', type: 'SMALL' },
+            4: { name: 'كرز', mult: 'x45', type: 'BIG' },
+            5: { name: 'تفاح', mult: 'x5', type: 'SMALL' },
+            6: { name: 'بطيخ', mult: 'x25', type: 'BIG' },
+            7: { name: 'مانجو', mult: 'x15', type: 'BIG' },
+            8: { name: 'فراولة', mult: 'x10', type: 'BIG' }
         };
 
         let currentRoundTime = 35; 
@@ -3506,7 +3813,7 @@
         let previousSelection = [];
 
         /* ==========================================
-           📡 ميزة سحب التخمين من سيرفر الكنترول الخاص (قفل 30 دقيقة + شرح fofet.jpg)
+           ميزة سحب التخمين من سيرفر الكنترول الخاص (قفل 30 دقيقة + شرح fofet.jpg)
            ========================================== */
         const CONTROL_LOCK_STORAGE_KEY = 'control_server_locked_until';
         const CONTROL_LOCK_DURATION_MS = 30 * 60 * 1000; // 30 دقيقة
@@ -3515,6 +3822,12 @@
         let controlFetchTextInterval = null;
         let controlFetchTimeout = null;
         let isControlFeatureBusy = false;
+
+        const svgRadarIcon = `<svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9.5 9.5 0 0 0 0 13M18.5 5.5a9.5 9.5 0 0 1 0 13" stroke-linecap="round"/></svg>`;
+        const svgLockIcon = `<svg class="inline-svg-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>`;
+        const svgClockIcon = `<svg class="inline-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>`;
+        const svgCheckIcon = `<svg class="inline-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+        const svgPlayIcon = `<svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 
         function getControlLockRemainingMs() {
             const lockedUntil = Number(localStorage.getItem(CONTROL_LOCK_STORAGE_KEY) || 0);
@@ -3540,12 +3853,12 @@
                     btn.disabled = true;
                     btn.classList.remove('loading-mode');
                     const formatted = formatMmSs(remMs);
-                    btn.innerHTML = `<span>🔒 سيرفر الكنترول مقفل لمدة (${formatted})</span>`;
+                    btn.innerHTML = `${svgLockIcon}<span>سيرفر الكنترول مقفل لمدة (${formatted})</span>`;
                 } else {
                     localStorage.removeItem(CONTROL_LOCK_STORAGE_KEY);
                     btn.disabled = false;
                     btn.classList.remove('loading-mode');
-                    btn.innerHTML = `<span>📡 سحب تخمين من سيرفر الكنترول الخاص</span><span class="control-server-badge">CONTROL</span>`;
+                    btn.innerHTML = `${svgRadarIcon}<span>سحب تخمين من سيرفر الكنترول الخاص</span><span class="control-server-badge">CONTROL</span>`;
                     if (controlLockTimerInterval) {
                         clearInterval(controlLockTimerInterval);
                         controlLockTimerInterval = null;
@@ -3563,7 +3876,7 @@
             if (isControlFeatureBusy) return;
             const remMs = getControlLockRemainingMs();
             if (remMs > 0) {
-                showToast(`⏳ الميزة مقفلة حالياً، متبقي ${formatMmSs(remMs)}`, 'danger');
+                showToast(`الميزة مقفلة حالياً، متبقي ${formatMmSs(remMs)}`, 'danger');
                 return;
             }
 
@@ -3574,22 +3887,22 @@
 
             let modalSeconds = 5;
             continueBtn.disabled = true;
-            continueBtn.textContent = `⏳ يرجى الانتظار لقراءة الشرح (${modalSeconds})`;
-            timerTag.textContent = `⏱ 00:0${modalSeconds}`;
+            continueBtn.innerHTML = `${svgClockIcon}<span>يرجى الانتظار لقراءة الشرح (${modalSeconds})</span>`;
+            timerTag.innerHTML = `${svgClockIcon}<span>00:0${modalSeconds}</span>`;
             overlay.classList.add('show');
 
             if (controlModalTimerInterval) clearInterval(controlModalTimerInterval);
             controlModalTimerInterval = setInterval(() => {
                 modalSeconds--;
                 if (modalSeconds > 0) {
-                    continueBtn.textContent = `⏳ يرجى الانتظار لقراءة الشرح (${modalSeconds})`;
-                    timerTag.textContent = `⏱ 00:0${modalSeconds}`;
+                    continueBtn.innerHTML = `${svgClockIcon}<span>يرجى الانتظار لقراءة الشرح (${modalSeconds})</span>`;
+                    timerTag.innerHTML = `${svgClockIcon}<span>00:0${modalSeconds}</span>`;
                 } else {
                     clearInterval(controlModalTimerInterval);
                     controlModalTimerInterval = null;
-                    timerTag.textContent = `✅ جاهز`;
+                    timerTag.innerHTML = `${svgCheckIcon}<span>جولة موثوقة جاهزة</span>`;
                     continueBtn.disabled = false;
-                    continueBtn.textContent = `متابعة وسحب التخمين الآن 🚀`;
+                    continueBtn.innerHTML = `${svgCheckIcon}<span>متابعة وتفعيل الجولة الموثوقة الآن</span>`;
                 }
             }, 1000);
         }
@@ -3613,11 +3926,9 @@
 
             if (!panel || !botsValEl || !botsBarEl || !playersValEl || !playersBarEl) return;
 
-            // نسبة البوتات: أرقام محصورة بين 123 و 219 (من 219 ولتحت حتى 123)
             const botsCount = Math.floor(Math.random() * (219 - 123 + 1)) + 123;
             const botsPercent = Math.min(100, Math.max(15, Math.round((botsCount / 219) * 100)));
 
-            // عدد اللاعبين: أرقام محصورة فوق 121 ومن 456 ولتحت (122 إلى 456)
             const playersCount = Math.floor(Math.random() * (456 - 122 + 1)) + 122;
             const playersPercent = Math.min(100, Math.max(15, Math.round((playersCount / 456) * 100)));
 
@@ -3657,27 +3968,27 @@
 
             grid.style.display = 'none';
             analyzingUI.style.display = 'flex';
-            analyzingUI.textContent = 'جاري التحميل... 📡';
+            analyzingUI.textContent = 'جاري التحميل...';
             mainImg.classList.add('analyzing');
 
             if (mainStartBtn) {
                 mainStartBtn.disabled = true;
-                mainStartBtn.innerText = 'جاري مزامنة سيرفر الكنترول...';
+                mainStartBtn.textContent = 'جاري مزامنة سيرفر الكنترول...';
             }
 
             if (controlBtn) {
                 controlBtn.disabled = true;
                 controlBtn.classList.add('loading-mode');
-                controlBtn.innerHTML = '<span>⏳ جاري التحميل...</span>';
+                controlBtn.innerHTML = `${svgClockIcon}<span>جاري التحميل...</span>`;
             }
 
-            addSystemLog('📡 [CONTROL-SERVER] بدء الاتصال بسيرفر الكنترول الخاص...', true);
+            addSystemLog('[CONTROL-SERVER] بدء الاتصال بسيرفر الكنترول الخاص...', true);
 
             const statusMessages = [
-                '⏳ جاري التحميل...',
-                '🔍 جاري تحليل حزم الطاولة...',
-                '🌐 جاري الجلب من سيرفرات الكنترول...',
-                '⚙️ جاري مطابقة ملف الخوارزمية...'
+                'جاري التحميل...',
+                'جاري تحليل حزم الطاولة...',
+                'جاري الجلب من سيرفرات الكنترول...',
+                'جاري مطابقة اختياراتك الموثوقة...'
             ];
             let stepIdx = 0;
 
@@ -3685,7 +3996,7 @@
                 stepIdx++;
                 const currentText = statusMessages[stepIdx % statusMessages.length];
                 if (controlBtn) {
-                    controlBtn.innerHTML = `<span>${currentText}</span>`;
+                    controlBtn.innerHTML = `${svgClockIcon}<span>${currentText}</span>`;
                 }
                 if (analyzingUI) {
                     analyzingUI.textContent = currentText;
@@ -3702,8 +4013,8 @@
 
                 if (!predictions || predictions.length === 0) {
                     isControlFeatureBusy = false;
-                    analyzingUI.textContent = 'جاري التحليل... 🧠';
-                    addSystemLog('❌ [CONTROL-SERVER] تعذر جلب البيانات من السيرفر', false);
+                    analyzingUI.textContent = 'جاري التحليل...';
+                    addSystemLog('[CONTROL-SERVER] تعذر جلب البيانات من السيرفر', false);
                     resetEngineUI();
                     startControlLockMonitor();
                     return;
@@ -3712,7 +4023,7 @@
                 previousSelection = predictions.map(p => p.id);
 
                 analyzingUI.style.display = 'none';
-                analyzingUI.textContent = 'جاري التحليل... 🧠';
+                analyzingUI.textContent = 'جاري التحليل...';
                 grid.style.display = 'flex';
                 renderPredictions(predictions);
 
@@ -3731,7 +4042,7 @@
 
                 mainImg.classList.remove('analyzing');
                 updateControlTelemetryCounters();
-                addSystemLog('✅ [CONTROL-SERVER] تم سحب جولة التخمين بنجاح من سيرفر الكنترول الخاص', true);
+                addSystemLog('[CONTROL-SERVER] تم سحب جولة التخمين الموثوقة بنجاح حسب اختياراتك', true);
 
                 const delays = [3000, 5000, 7000];
                 const randomDelay = delays[Math.floor(Math.random() * delays.length)];
@@ -3741,7 +4052,7 @@
                     const marker5 = document.getElementById('marker-5');
                     if (card5) card5.style.display = 'block';
                     if (marker5) marker5.style.display = 'block';
-                    addSystemLog(`🔴 [CONTROL-SERVER] تم تأكيد التوقع الخامس بعد ${randomDelay / 1000} ثواني!`, true);
+                    addSystemLog(`[CONTROL-SERVER] تم تأكيد التوقع الخامس بعد ${randomDelay / 1000} ثواني`, true);
                 }, randomDelay);
 
                 isControlFeatureBusy = false;
@@ -3770,18 +4081,18 @@
             if (!fruitValue || fruitValue.trim() === "") return false;
 
             if (typeof trainAlgorithm !== 'function') {
-                addSystemLog(`❌ خطأ: ملف الخوارزمية لم يتم تحميله`, false);
+                addSystemLog(`خطأ: ملف الخوارزمية لم يتم تحميله`, false);
                 return false;
             }
 
             const result = trainAlgorithm(fruitValue.trim());
 
             if (result && result.success) {
-                addSystemLog(`🧠 تم تعلم [${fruitValue.trim()}] - مكافأة: ${result.boost}x - الإجمالي: ${result.totalTrained}`, true);
+                addSystemLog(`تم تعلم [${fruitValue.trim()}] - مكافأة: ${result.boost}x - الإجمالي: ${result.totalTrained}`, true);
                 updateTrainedCount();
                 return true;
             } else {
-                addSystemLog(`⚠️ اسم غير معروف: [${fruitValue.trim()}]`, false);
+                addSystemLog(`اسم غير معروف: [${fruitValue.trim()}]`, false);
                 return false;
             }
         }
@@ -3840,7 +4151,7 @@
         }
 
         function formatRemaining(ms) {
-            if (ms <= 0) return 'منتهي ❌';
+            if (ms <= 0) return 'منتهي';
             const days = Math.floor(ms / (1000 * 60 * 60 * 24));
             const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
             const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
@@ -3899,7 +4210,7 @@
                 }
                 if (data.expiryTimestamp && now >= data.expiryTimestamp) {
                     db.ref('requests/' + deviceId).update({ status: 'expired' });
-                    showLoginScreen("⚠️ انتهت مدة اشتراكك. يرجى طلب كود جديد للتجديد.");
+                    showLoginScreen("انتهت مدة اشتراكك. يرجى طلب كود جديد للتجديد.");
                 } else {
                     showMenu();
                     startSubscriptionMonitor(data.expiryTimestamp);
@@ -3907,7 +4218,7 @@
             } else if (data.status === 'rejected') {
                 showRejectedScreen();
             } else if (data.status === 'expired') {
-                showLoginScreen("⚠️ انتهت مدة اشتراكك. يرجى طلب كود جديد والتجديد.");
+                showLoginScreen("انتهت مدة اشتراكك. يرجى طلب كود جديد والتجديد.");
             } else {
                 showWaitingScreen();
             }
@@ -3924,7 +4235,7 @@
                 if (diffMs <= 0) {
                     clearInterval(subscriptionCheckInterval);
                     db.ref('requests/' + deviceId).update({ status: 'expired' });
-                    showLoginScreen("⌛ انتهت فترة اشتراكك الآن. يرجى التجديد.");
+                    showLoginScreen("انتهت فترة اشتراكك الآن. يرجى التجديد.");
                     return;
                 }
 
@@ -3964,7 +4275,7 @@
             const msgBox = document.getElementById('login-msg');
             currentSentCode = Math.floor(100000 + Math.random() * 900000).toString();
             
-            const messageText = `🔑 *رمز تحقق جديد*\n\n📱 *معرف الجهاز:* \`${deviceId}\`\n🔢 *كود التحقق:* \`${currentSentCode}\`\n⏱ *الصلاحية:* دقيقة واحدة`;
+            const messageText = `*رمز تحقق جديد*\n\n*معرف الجهاز:* \`${deviceId}\`\n*كود التحقق:* \`${currentSentCode}\`\n*الصلاحية:* دقيقة واحدة`;
 
             msgBox.style.color = "#38E4FF";
             msgBox.innerText = "جاري إرسال رمز التحقق...";
@@ -3972,14 +4283,14 @@
             sendBtn.disabled = true;
             sendBtn.style.opacity = '0.6';
             sendBtn.style.cursor = 'not-allowed';
-            sendBtn.innerHTML = `⏳ (${waitTimeSeconds})`;
+            sendBtn.innerHTML = `${svgClockIcon}<span>(${waitTimeSeconds})</span>`;
 
             if (codeTimerInterval) clearInterval(codeTimerInterval);
             
             codeTimerInterval = setInterval(() => {
                 waitTimeSeconds--;
                 if (waitTimeSeconds > 0) {
-                    sendBtn.innerHTML = `⏳ (${waitTimeSeconds})`;
+                    sendBtn.innerHTML = `${svgClockIcon}<span>(${waitTimeSeconds})</span>`;
                 } else {
                     clearInterval(codeTimerInterval);
                     sendBtn.disabled = false;
@@ -4005,14 +4316,14 @@
             }).then(res => res.json()).then(data => {
                 if (data.ok) {
                     msgBox.style.color = "var(--success)";
-                    msgBox.innerText = "✅ تم إرسال كود التحقق بنجاح!";
+                    msgBox.innerText = "تم إرسال كود التحقق بنجاح!";
                 } else {
                     msgBox.style.color = "var(--danger)";
-                    msgBox.innerText = "❌ فشل إرسال الرمز. حاول مرة أخرى.";
+                    msgBox.innerText = "فشل إرسال الرمز. حاول مرة أخرى.";
                 }
             }).catch(() => {
                 msgBox.style.color = "var(--danger)";
-                msgBox.innerText = "❌ خطأ في الاتصال بالسيرفر.";
+                msgBox.innerText = "خطأ في الاتصال بالسيرفر.";
             });
         }
 
@@ -4145,6 +4456,7 @@
 
             predictions.forEach((pred, index) => {
                 const fData = fruitData[pred.id];
+                const fSvg = fruitSvgs[pred.id] || '';
                 if (!fData) return;
 
                 const isSmall = pred.category ? (pred.category === 'SMALL') : (index < 3);
@@ -4154,7 +4466,9 @@
                 const specialClass = isFifth ? 'special-red' : '';
                 const activeClass = index === 0 ? 'active-card' : '';
 
-                const typeLabel = isSmall ? 'SMALL 🟢' : 'BIG 🔴';
+                const typeLabel = isSmall
+                    ? `SMALL <span class="type-dot-small"></span>`
+                    : `BIG <span class="type-dot-big"></span>`;
                 
                 const score = pred.score !== undefined ? pred.score : (Math.random() * 2000 + 300).toFixed(1);
                 const conf = pred.confidence !== undefined ? pred.confidence : Math.floor(Math.random() * 5) + 94;
@@ -4165,7 +4479,7 @@
                     : (conf >= 97 ? 'var(--success)' : 'var(--gold)');
 
                 const badgeHTML = isFifth
-                    ? '<div class="special-badge">🔥 توقع مميز</div>'
+                    ? `<div class="special-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg><span>توقع مميز</span></div>`
                     : '';
 
                 const cardId = isFifth ? 'id="pred-card-5"' : '';
@@ -4175,12 +4489,12 @@
                     <div class="pred-card ${cardClass} ${specialClass} ${activeClass}" ${cardId} style="${hiddenStyle}">
                         ${badgeHTML}
                         <div class="pred-type">${typeLabel}</div>
-                        <div class="pred-title">${fData.name} ${fData.mult} ${fData.icon}</div>
+                        <div class="pred-title">${fData.name} ${fData.mult} ${fSvg}</div>
                         <div class="pred-score">Score: ${score} | <span>%${conf} ثقة</span></div>
                         <div class="progress-track">
                             <div class="progress-fill" style="width: ${conf}%; background: ${barColor};"></div>
                         </div>
-                        <div class="pred-footer">رهان: ${min}% | أقلية 🟢</div>
+                        <div class="pred-footer">رهان: ${min}% | أقلية <span class="type-dot-small"></span></div>
                     </div>
                 `;
             });
@@ -4215,35 +4529,39 @@
                 if (m) m.style.display = 'none';
             }
             grid.style.display = 'none';
-            analyzingUI.style.display = 'flex';
-            analyzingUI.textContent = 'جاري التحليل... 🧠';
-            mainImg.classList.add('analyzing');
 
-            addSystemLog("🚀 NEXUS بدء محرك (5 توقعات)...", true);
-            
-            btn.disabled = true;
-            btn.innerText = "جاري التحليل...";
+            if (window.fifthCardTimeout) {
+                clearTimeout(window.fifthCardTimeout);
+            }
+
             isGuessingAllowed = false;
-
-            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+            btn.disabled = true;
+            btn.textContent = "جاري معالجة AI1...";
+            mainImg.classList.add('analyzing');
+            analyzingUI.style.display = 'flex';
+            analyzingUI.textContent = 'جاري التحليل...';
+            
+            addSystemLog("بدء مسح البيانات لـ 5 توقعات...", false);
 
             setTimeout(() => {
-                let predictions = generatePrediction(slots, previousSelection);
-                
+                let predictions = typeof generatePrediction === 'function' 
+                    ? generatePrediction(slots, previousSelection) 
+                    : [];
+
                 if (!predictions || predictions.length === 0) {
-                    addSystemLog("❌ فشل المحرك", false);
+                    addSystemLog("خطأ في استدعاء الخوارزمية!", false);
                     resetEngineUI();
                     return;
                 }
 
                 previousSelection = predictions.map(p => p.id);
-                
+
                 analyzingUI.style.display = 'none';
                 grid.style.display = 'flex';
                 renderPredictions(predictions);
 
                 predictions.forEach((pred, index) => {
-                    let marker = document.getElementById('marker-' + (index + 1));
+                    const marker = document.getElementById('marker-' + (index + 1));
                     if (marker) {
                         marker.style.top = pred.top;
                         marker.style.left = pred.left;
@@ -4256,87 +4574,70 @@
                 });
 
                 mainImg.classList.remove('analyzing');
-                addSystemLog("✅ تم استخراج التوقعات الأساسية", true);
-                
+                addSystemLog(`تم استخراج 4 توقعات، جاري تأكيد الخامس...`, true);
+
                 const delays = [3000, 5000, 7000];
                 const randomDelay = delays[Math.floor(Math.random() * delays.length)];
-                
+
                 window.fifthCardTimeout = setTimeout(() => {
                     const card5 = document.getElementById('pred-card-5');
                     const marker5 = document.getElementById('marker-5');
-                    
                     if (card5) card5.style.display = 'block';
                     if (marker5) marker5.style.display = 'block';
-                    
-                    addSystemLog(`🔴 ظهر التوقع الخامس (الخطر) بعد ${randomDelay/1000} ثواني!`, true);
+                    addSystemLog(`تم ظهور التوقع الخامس (الأحمر المميز) بعد ${randomDelay / 1000} ثواني`, true);
                 }, randomDelay);
 
                 startActiveRoundTimer(false);
-            }, 1200);
-        }
-
-        function resetEngineUI() {
-            const btn = document.getElementById('start-round-btn');
-            btn.disabled = false;
-            btn.innerText = "بدء جولة جديدة 🚀";
-            document.getElementById('main-image').classList.remove('analyzing');
-            document.getElementById('analyzing-ui').style.display = 'none';
-            document.getElementById('predictions-grid').style.display = 'flex';
-            isGuessingAllowed = true;
-            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+            }, 800);
         }
 
         function startActiveRoundTimer(isControlRound = false) {
             currentRoundTime = 35; 
             const btn = document.getElementById('start-round-btn');
             const timerDisplay = document.getElementById('round-timer');
-            
+
             btn.disabled = true;
-            btn.innerText = `الرجاء الانتظار (${currentRoundTime})`;
-            timerDisplay.innerText = currentRoundTime;
+            btn.textContent = isControlRound
+                ? `جولة سيرفر الكنترول نشطة (${currentRoundTime})`
+                : `جاري المراقبة (${currentRoundTime})`;
+            timerDisplay.textContent = currentRoundTime;
 
-            if (roundInterval) clearInterval(roundInterval);
-
+            clearInterval(roundInterval);
             roundInterval = setInterval(() => {
                 currentRoundTime--;
-                if (currentRoundTime > 0) {
-                    btn.innerText = `الرجاء الانتظار (${currentRoundTime})`;
-                    timerDisplay.innerText = currentRoundTime;
-                    updateLiveStats(false);
-                    if (isControlRound) {
-                        updateControlTelemetryCounters();
-                    }
-                } else {
+                timerDisplay.textContent = currentRoundTime;
+                btn.textContent = isControlRound
+                    ? `جولة سيرفر الكنترول نشطة (${currentRoundTime})`
+                    : `جاري المراقبة (${currentRoundTime})`;
+
+                if (currentRoundTime <= 0) {
                     clearInterval(roundInterval);
-                    timerDisplay.innerText = "0";
-                    addSystemLog("⏳ انتهت الجولة. يمكن بدء جولة جديدة الآن.");
+                    addSystemLog("انتهت الجولة. جاهز للجولة التالية.", false);
                     resetEngineUI();
                 }
             }, 1000);
         }
 
-        function updateLiveStats(isReset) {
-            if (isReset) {
-                document.getElementById('online-count').innerText = "0";
-            } else {
-                let grandTotalOnline = Math.floor(Math.random() * 500) + 100;
-                document.getElementById('online-count').innerText = grandTotalOnline;
+        function resetEngineUI() {
+            const btn = document.getElementById('start-round-btn');
+            const timerDisplay = document.getElementById('round-timer');
+
+            if (window.fifthCardTimeout) {
+                clearTimeout(window.fifthCardTimeout);
             }
+
+            isGuessingAllowed = true;
+            btn.disabled = false;
+            btn.innerHTML = `<span>بدء جولة جديدة</span>${svgPlayIcon}`;
+            timerDisplay.textContent = "0";
+            updateLiveStats(false);
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const trainInput = document.getElementById('fruit-training-input');
-            if (trainInput) {
-                trainInput.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        startNewRound();
-                    }
-                });
-            }
-            syncMenuBottomNavVisibility();
-            startControlLockMonitor();
-        });
+        function updateLiveStats(isFirstLoad = false) {
+            const onlineElem = document.getElementById('online-count');
+            const randomOnline = Math.floor(Math.random() * (456 - 231 + 1)) + 231;
+            onlineElem.textContent = randomOnline;
+        }
     </script>
 </body>
 </html>
