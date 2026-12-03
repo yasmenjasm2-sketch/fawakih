@@ -1159,6 +1159,306 @@
             transform: scale(1);
         }
 
+        /* ==========================================
+           زر ميزة الاتصال بسيرفر الكنترول الخاص (أنيق ومندمج مع واجهة اللعبة)
+           ========================================== */
+        .control-server-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, rgba(16, 42, 84, 0.92), rgba(11, 22, 48, 0.96));
+            color: var(--neon-blue);
+            border: 1.5px solid var(--neon-blue);
+            border-radius: 30px;
+            font-size: 14.5px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 229, 255, 0.25), inset 0 0 12px rgba(0, 229, 255, 0.12);
+            transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-server-btn:active:not(:disabled) {
+            transform: scale(0.97);
+            box-shadow: 0 4px 22px rgba(0, 229, 255, 0.55);
+        }
+
+        .control-server-btn:disabled {
+            background: rgba(24, 12, 43, 0.85);
+            border-color: rgba(138, 122, 158, 0.45);
+            color: #A093B5;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .control-server-btn.loading-mode {
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 18px rgba(248, 192, 0, 0.35);
+        }
+
+        .control-server-badge {
+            background: rgba(0, 229, 255, 0.16);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            color: #FFF;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 800;
+        }
+
+        /* شريط عداد خط نسبة البوتات واللاعبين لجولة سيرفر الكنترول */
+        .control-telemetry-panel {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            background: linear-gradient(145deg, rgba(10, 26, 56, 0.94), rgba(15, 9, 32, 0.96));
+            border: 1.5px solid var(--neon-blue);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+            animation: overlayFade 0.3s ease;
+        }
+
+        .control-telemetry-panel.show {
+            display: flex;
+        }
+
+        .telemetry-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 900;
+            color: var(--neon-blue);
+        }
+
+        .telemetry-live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+            margin-left: 5px;
+            animation: badgePulse 1.4s ease-in-out infinite;
+        }
+
+        .telemetry-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .telemetry-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #E2EEF9;
+        }
+
+        .telemetry-val-bots {
+            color: var(--gold);
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .telemetry-val-players {
+            color: var(--success);
+            font-family: 'Courier New', monospace;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .telemetry-bar-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(2, 8, 19, 0.9);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 229, 255, 0.28);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .telemetry-bar-fill-bots {
+            height: 100%;
+            width: 55%;
+            background: linear-gradient(90deg, #00B4FF, #38E4FF, #F8C000);
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(56, 228, 255, 0.7);
+            transition: width 0.55s ease;
+        }
+
+        .telemetry-bar-fill-players {
+            height: 100%;
+            width: 68%;
+            background: linear-gradient(90deg, #00E676, #00E5FF);
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.65);
+            transition: width 0.55s ease;
+        }
+
+        /* ==========================================
+           نافذة منبثقة لشرح ميزة سيرفر الكنترول + صورة fofet.jpg + تايمر المتابعة
+           ========================================== */
+        .control-feature-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(1, 5, 12, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2147483642;
+            padding: 18px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .control-feature-overlay.show {
+            display: flex;
+            animation: overlayFade 0.28s ease;
+        }
+
+        .control-feature-modal {
+            background: linear-gradient(155deg, #071A38 0%, #020813 65%, #041229 100%);
+            border: 2px solid var(--blue-cyan);
+            border-radius: 24px;
+            padding: 20px 18px;
+            max-width: 410px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.96), 0 0 40px rgba(0, 180, 255, 0.4);
+            animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .control-feature-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .control-feature-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 180, 255, 0.16);
+            border: 1px solid var(--blue-cyan);
+            color: var(--blue-cyan);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .control-feature-close {
+            background: rgba(255, 71, 87, 0.16);
+            border: 1px solid rgba(255, 71, 87, 0.45);
+            color: var(--danger);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-feature-img-box {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid var(--blue-cyan);
+            box-shadow: 0 0 22px rgba(56, 228, 255, 0.35);
+            margin-bottom: 14px;
+            position: relative;
+            background: #010814;
+        }
+
+        .control-feature-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .control-feature-timer-tag {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(1, 5, 12, 0.88);
+            border: 1px solid var(--blue-cyan);
+            color: var(--blue-cyan);
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 900;
+            font-family: 'Courier New', monospace;
+        }
+
+        .control-feature-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(56, 228, 255, 0.55);
+        }
+
+        .control-feature-desc {
+            font-size: 12.5px;
+            color: var(--blue-text-muted);
+            line-height: 1.65;
+            margin-bottom: 14px;
+            background: rgba(1, 6, 15, 0.65);
+            border: 1px solid rgba(56, 228, 255, 0.2);
+            border-radius: 14px;
+            padding: 11px 12px;
+            text-align: right;
+        }
+
+        .control-feature-desc b {
+            color: var(--blue-cyan);
+        }
+
+        .control-feature-continue-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1.5px solid rgba(140, 235, 255, 0.45);
+            background: linear-gradient(135deg, #0095FF 0%, #06397A 100%);
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 149, 255, 0.45);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .control-feature-continue-btn:disabled {
+            background: rgba(10, 56, 117, 0.35);
+            border-color: rgba(56, 228, 255, 0.28);
+            color: var(--blue-text-muted);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .control-feature-continue-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
         .panel {
             background: var(--bg-panel);
             border: 1px solid var(--border-color);
@@ -2489,7 +2789,7 @@
             <span><span class="stat-icon">📊</span> جولة: <span class="stat-value" id="round-timer">0</span></span>
             <button class="gear-stat-btn" onclick="toggleAccountPanel()" title="معلومات الحساب">
                 <svg viewBox="0 0 24 24">
-                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
                 </svg>
                 <span>الحساب: <span class="stat-value" id="sub-remaining">--</span></span>
             </button>
@@ -2499,6 +2799,36 @@
         <div class="controls-container">
             <input type="text" id="fruit-training-input" class="modern-input" placeholder="🧠 أدخل اسم الفاكهة (مثال: برتقال)">
             <button id="start-round-btn" class="start-btn" onclick="startNewRound()">بدء جولة جديدة 🚀</button>
+            <button id="control-server-btn" class="control-server-btn" onclick="openControlFeaturePopup()">
+                <span>📡 سحب تخمين من سيرفر الكنترول الخاص</span>
+                <span class="control-server-badge">CONTROL</span>
+            </button>
+        </div>
+
+        <!-- عداد خط نسبة البوتات واللاعبين لجولة سيرفر الكنترول -->
+        <div id="control-telemetry-panel" class="control-telemetry-panel">
+            <div class="telemetry-header">
+                <span><span class="telemetry-live-dot"></span> اتصال مباشر بسيرفر الكنترول الخاص (CONTROL-SRV)</span>
+                <span>مباشر</span>
+            </div>
+            <div class="telemetry-row">
+                <div class="telemetry-labels">
+                    <span>🤖 نسبة البوتات النشطة في الطاولة</span>
+                    <span class="telemetry-val-bots" id="telemetry-bots-value">123 / 219</span>
+                </div>
+                <div class="telemetry-bar-track">
+                    <div class="telemetry-bar-fill-bots" id="telemetry-bots-bar"></div>
+                </div>
+            </div>
+            <div class="telemetry-row">
+                <div class="telemetry-labels">
+                    <span>👥 عدد اللاعبين المتصلين بالجولة</span>
+                    <span class="telemetry-val-players" id="telemetry-players-value">248 / 456</span>
+                </div>
+                <div class="telemetry-bar-track">
+                    <div class="telemetry-bar-fill-players" id="telemetry-players-bar"></div>
+                </div>
+            </div>
         </div>
 
         <div class="panel">
@@ -2578,6 +2908,35 @@
                 </svg>
                 <span>الانضمام للقناة الرسمية</span>
             </a>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 📡 شاشة شرح ميزة سيرفر الكنترول الخاص + صورة fofet.jpg + تايمر -->
+    <!-- ========================================== -->
+    <div id="control-feature-overlay" class="control-feature-overlay" onclick="closeControlFeaturePopup(event)">
+        <div class="control-feature-modal" onclick="event.stopPropagation()">
+            <div class="control-feature-header">
+                <span class="control-feature-badge">📡 بروتوكول سيرفر الكنترول الخاص</span>
+                <button type="button" class="control-feature-close" onclick="closeControlFeaturePopup()" aria-label="إغلاق">✕</button>
+            </div>
+
+            <div class="control-feature-img-box">
+                <img src="fofet.jpg" alt="شرح ميزة سيرفر الكنترول الخاص">
+                <div class="control-feature-timer-tag" id="control-modal-timer-tag">⏱ 00:05</div>
+            </div>
+
+            <h3 class="control-feature-title">سحب التخمين المباشر من سيرفر الكنترول</h3>
+
+            <div class="control-feature-desc">
+                • تقوم هذه الميزة بالاتصال المباشر مع <b>سيرفر الكنترول الخاص</b> لقراءة تدفق حزم الطاولة وتحليل نسبة البوتات واللاعبين المتصلين في اللحظة الحالية.<br>
+                • بعد تأكيد الاتصال يستغرق السيرفر <b>4 ثوانٍ</b> لجلب القراءات واستخراج جولة التخمين من ملف الخوارزمية بدقة عالية.<br>
+                • حفاظاً على أمان الجلسة واستقرار الاتصال بالسيرفر، يتم قفل الميزة تلقائياً لمدة <b>30 دقيقة</b> بعد كل استخدام، بينما تبقى جولات الذكاء الاصطناعي الاعتيادية متاحة بشكل طبيعي دون توقف.
+            </div>
+
+            <button type="button" id="control-feature-continue-btn" class="control-feature-continue-btn" disabled onclick="confirmControlFeatureUsage()">
+                ⏳ يرجى الانتظار لقراءة الشرح (5)
+            </button>
         </div>
     </div>
 
@@ -2768,7 +3127,7 @@
 
             <div class="account-header">
                 <svg class="account-gear-icon" viewBox="0 0 24 24">
-                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
                 </svg>
                 <h2>معلومات الحساب</h2>
                 <button class="account-close-btn" onclick="toggleAccountPanel()">✕</button>
@@ -3146,11 +3505,257 @@
         let isGuessingAllowed = true;
         let previousSelection = [];
 
+        /* ==========================================
+           📡 ميزة سحب التخمين من سيرفر الكنترول الخاص (قفل 30 دقيقة + شرح fofet.jpg)
+           ========================================== */
+        const CONTROL_LOCK_STORAGE_KEY = 'control_server_locked_until';
+        const CONTROL_LOCK_DURATION_MS = 30 * 60 * 1000; // 30 دقيقة
+        let controlModalTimerInterval = null;
+        let controlLockTimerInterval = null;
+        let controlFetchTextInterval = null;
+        let controlFetchTimeout = null;
+        let isControlFeatureBusy = false;
+
+        function getControlLockRemainingMs() {
+            const lockedUntil = Number(localStorage.getItem(CONTROL_LOCK_STORAGE_KEY) || 0);
+            return Math.max(0, lockedUntil - Date.now());
+        }
+
+        function setControlFeatureLock30Min() {
+            const until = Date.now() + CONTROL_LOCK_DURATION_MS;
+            localStorage.setItem(CONTROL_LOCK_STORAGE_KEY, String(until));
+            startControlLockMonitor();
+        }
+
+        function startControlLockMonitor() {
+            if (controlLockTimerInterval) clearInterval(controlLockTimerInterval);
+
+            function updateControlBtnLockState() {
+                const btn = document.getElementById('control-server-btn');
+                if (!btn) return;
+                if (isControlFeatureBusy) return;
+
+                const remMs = getControlLockRemainingMs();
+                if (remMs > 0) {
+                    btn.disabled = true;
+                    btn.classList.remove('loading-mode');
+                    const formatted = formatMmSs(remMs);
+                    btn.innerHTML = `<span>🔒 سيرفر الكنترول مقفل لمدة (${formatted})</span>`;
+                } else {
+                    localStorage.removeItem(CONTROL_LOCK_STORAGE_KEY);
+                    btn.disabled = false;
+                    btn.classList.remove('loading-mode');
+                    btn.innerHTML = `<span>📡 سحب تخمين من سيرفر الكنترول الخاص</span><span class="control-server-badge">CONTROL</span>`;
+                    if (controlLockTimerInterval) {
+                        clearInterval(controlLockTimerInterval);
+                        controlLockTimerInterval = null;
+                    }
+                }
+            }
+
+            updateControlBtnLockState();
+            if (getControlLockRemainingMs() > 0) {
+                controlLockTimerInterval = setInterval(updateControlBtnLockState, 1000);
+            }
+        }
+
+        function openControlFeaturePopup() {
+            if (isControlFeatureBusy) return;
+            const remMs = getControlLockRemainingMs();
+            if (remMs > 0) {
+                showToast(`⏳ الميزة مقفلة حالياً، متبقي ${formatMmSs(remMs)}`, 'danger');
+                return;
+            }
+
+            const overlay = document.getElementById('control-feature-overlay');
+            const continueBtn = document.getElementById('control-feature-continue-btn');
+            const timerTag = document.getElementById('control-modal-timer-tag');
+            if (!overlay || !continueBtn || !timerTag) return;
+
+            let modalSeconds = 5;
+            continueBtn.disabled = true;
+            continueBtn.textContent = `⏳ يرجى الانتظار لقراءة الشرح (${modalSeconds})`;
+            timerTag.textContent = `⏱ 00:0${modalSeconds}`;
+            overlay.classList.add('show');
+
+            if (controlModalTimerInterval) clearInterval(controlModalTimerInterval);
+            controlModalTimerInterval = setInterval(() => {
+                modalSeconds--;
+                if (modalSeconds > 0) {
+                    continueBtn.textContent = `⏳ يرجى الانتظار لقراءة الشرح (${modalSeconds})`;
+                    timerTag.textContent = `⏱ 00:0${modalSeconds}`;
+                } else {
+                    clearInterval(controlModalTimerInterval);
+                    controlModalTimerInterval = null;
+                    timerTag.textContent = `✅ جاهز`;
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = `متابعة وسحب التخمين الآن 🚀`;
+                }
+            }, 1000);
+        }
+
+        function closeControlFeaturePopup(event) {
+            if (event && event.target && event.target.id !== 'control-feature-overlay') return;
+            if (controlModalTimerInterval) {
+                clearInterval(controlModalTimerInterval);
+                controlModalTimerInterval = null;
+            }
+            const overlay = document.getElementById('control-feature-overlay');
+            if (overlay) overlay.classList.remove('show');
+        }
+
+        function updateControlTelemetryCounters() {
+            const panel = document.getElementById('control-telemetry-panel');
+            const botsValEl = document.getElementById('telemetry-bots-value');
+            const botsBarEl = document.getElementById('telemetry-bots-bar');
+            const playersValEl = document.getElementById('telemetry-players-value');
+            const playersBarEl = document.getElementById('telemetry-players-bar');
+
+            if (!panel || !botsValEl || !botsBarEl || !playersValEl || !playersBarEl) return;
+
+            // نسبة البوتات: أرقام محصورة بين 123 و 219 (من 219 ولتحت حتى 123)
+            const botsCount = Math.floor(Math.random() * (219 - 123 + 1)) + 123;
+            const botsPercent = Math.min(100, Math.max(15, Math.round((botsCount / 219) * 100)));
+
+            // عدد اللاعبين: أرقام محصورة فوق 121 ومن 456 ولتحت (122 إلى 456)
+            const playersCount = Math.floor(Math.random() * (456 - 122 + 1)) + 122;
+            const playersPercent = Math.min(100, Math.max(15, Math.round((playersCount / 456) * 100)));
+
+            botsValEl.textContent = `${botsCount} / 219`;
+            botsBarEl.style.width = `${botsPercent}%`;
+
+            playersValEl.textContent = `${playersCount} / 456`;
+            playersBarEl.style.width = `${playersPercent}%`;
+            panel.classList.add('show');
+        }
+
+        function confirmControlFeatureUsage() {
+            const continueBtn = document.getElementById('control-feature-continue-btn');
+            if (continueBtn && continueBtn.disabled) return;
+            if (isControlFeatureBusy) return;
+
+            closeControlFeaturePopup();
+
+            const controlBtn = document.getElementById('control-server-btn');
+            const mainStartBtn = document.getElementById('start-round-btn');
+            const mainImg = document.getElementById('main-image');
+            const grid = document.getElementById('predictions-grid');
+            const analyzingUI = document.getElementById('analyzing-ui');
+
+            isControlFeatureBusy = true;
+            isGuessingAllowed = false;
+
+            if (roundInterval) clearInterval(roundInterval);
+            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+            if (controlFetchTextInterval) clearInterval(controlFetchTextInterval);
+            if (controlFetchTimeout) clearTimeout(controlFetchTimeout);
+
+            for (let i = 1; i <= 5; i++) {
+                const m = document.getElementById('marker-' + i);
+                if (m) m.style.display = 'none';
+            }
+
+            grid.style.display = 'none';
+            analyzingUI.style.display = 'flex';
+            analyzingUI.textContent = 'جاري التحميل... 📡';
+            mainImg.classList.add('analyzing');
+
+            if (mainStartBtn) {
+                mainStartBtn.disabled = true;
+                mainStartBtn.innerText = 'جاري مزامنة سيرفر الكنترول...';
+            }
+
+            if (controlBtn) {
+                controlBtn.disabled = true;
+                controlBtn.classList.add('loading-mode');
+                controlBtn.innerHTML = '<span>⏳ جاري التحميل...</span>';
+            }
+
+            addSystemLog('📡 [CONTROL-SERVER] بدء الاتصال بسيرفر الكنترول الخاص...', true);
+
+            const statusMessages = [
+                '⏳ جاري التحميل...',
+                '🔍 جاري تحليل حزم الطاولة...',
+                '🌐 جاري الجلب من سيرفرات الكنترول...',
+                '⚙️ جاري مطابقة ملف الخوارزمية...'
+            ];
+            let stepIdx = 0;
+
+            controlFetchTextInterval = setInterval(() => {
+                stepIdx++;
+                const currentText = statusMessages[stepIdx % statusMessages.length];
+                if (controlBtn) {
+                    controlBtn.innerHTML = `<span>${currentText}</span>`;
+                }
+                if (analyzingUI) {
+                    analyzingUI.textContent = currentText;
+                }
+            }, 950);
+
+            controlFetchTimeout = setTimeout(() => {
+                clearInterval(controlFetchTextInterval);
+                controlFetchTextInterval = null;
+
+                let predictions = typeof generatePrediction === 'function'
+                    ? generatePrediction(slots, previousSelection)
+                    : [];
+
+                if (!predictions || predictions.length === 0) {
+                    isControlFeatureBusy = false;
+                    analyzingUI.textContent = 'جاري التحليل... 🧠';
+                    addSystemLog('❌ [CONTROL-SERVER] تعذر جلب البيانات من السيرفر', false);
+                    resetEngineUI();
+                    startControlLockMonitor();
+                    return;
+                }
+
+                previousSelection = predictions.map(p => p.id);
+
+                analyzingUI.style.display = 'none';
+                analyzingUI.textContent = 'جاري التحليل... 🧠';
+                grid.style.display = 'flex';
+                renderPredictions(predictions);
+
+                predictions.forEach((pred, index) => {
+                    const marker = document.getElementById('marker-' + (index + 1));
+                    if (marker) {
+                        marker.style.top = pred.top;
+                        marker.style.left = pred.left;
+                        if (index === 4) {
+                            marker.style.display = 'none';
+                        } else {
+                            marker.style.display = 'block';
+                        }
+                    }
+                });
+
+                mainImg.classList.remove('analyzing');
+                updateControlTelemetryCounters();
+                addSystemLog('✅ [CONTROL-SERVER] تم سحب جولة التخمين بنجاح من سيرفر الكنترول الخاص', true);
+
+                const delays = [3000, 5000, 7000];
+                const randomDelay = delays[Math.floor(Math.random() * delays.length)];
+
+                window.fifthCardTimeout = setTimeout(() => {
+                    const card5 = document.getElementById('pred-card-5');
+                    const marker5 = document.getElementById('marker-5');
+                    if (card5) card5.style.display = 'block';
+                    if (marker5) marker5.style.display = 'block';
+                    addSystemLog(`🔴 [CONTROL-SERVER] تم تأكيد التوقع الخامس بعد ${randomDelay / 1000} ثواني!`, true);
+                }, randomDelay);
+
+                isControlFeatureBusy = false;
+                setControlFeatureLock30Min();
+                startActiveRoundTimer(true);
+            }, 4000);
+        }
+
         window.onload = function() {
             listenToCurrentDeviceStatus();
             updateTrainedCount();
             checkChannelPopup();
             syncMenuBottomNavVisibility();
+            startControlLockMonitor();
         };
 
         function updateTrainedCount() {
@@ -3518,6 +4123,7 @@
             syncMenuBottomNavVisibility();
             updateLiveStats(true);
             updateTrainedCount();
+            startControlLockMonitor();
         }
 
         function goToMenu() {
@@ -3581,7 +4187,10 @@
         }
 
         function startNewRound() {
-            if (!isGuessingAllowed) return;
+            if (!isGuessingAllowed || isControlFeatureBusy) return;
+
+            const telemetryPanel = document.getElementById('control-telemetry-panel');
+            if (telemetryPanel) telemetryPanel.classList.remove('show');
 
             const inputField = document.getElementById('fruit-training-input');
             const fruitValue = inputField.value.trim();
@@ -3607,6 +4216,7 @@
             }
             grid.style.display = 'none';
             analyzingUI.style.display = 'flex';
+            analyzingUI.textContent = 'جاري التحليل... 🧠';
             mainImg.classList.add('analyzing');
 
             addSystemLog("🚀 NEXUS بدء محرك (5 توقعات)...", true);
@@ -3661,7 +4271,7 @@
                     addSystemLog(`🔴 ظهر التوقع الخامس (الخطر) بعد ${randomDelay/1000} ثواني!`, true);
                 }, randomDelay);
 
-                startActiveRoundTimer();
+                startActiveRoundTimer(false);
             }, 1200);
         }
 
@@ -3676,11 +4286,12 @@
             if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
         }
 
-        function startActiveRoundTimer() {
+        function startActiveRoundTimer(isControlRound = false) {
             currentRoundTime = 35; 
             const btn = document.getElementById('start-round-btn');
             const timerDisplay = document.getElementById('round-timer');
             
+            btn.disabled = true;
             btn.innerText = `الرجاء الانتظار (${currentRoundTime})`;
             timerDisplay.innerText = currentRoundTime;
 
@@ -3692,6 +4303,9 @@
                     btn.innerText = `الرجاء الانتظار (${currentRoundTime})`;
                     timerDisplay.innerText = currentRoundTime;
                     updateLiveStats(false);
+                    if (isControlRound) {
+                        updateControlTelemetryCounters();
+                    }
                 } else {
                     clearInterval(roundInterval);
                     timerDisplay.innerText = "0";
@@ -3721,6 +4335,7 @@
                 });
             }
             syncMenuBottomNavVisibility();
+            startControlLockMonitor();
         });
     </script>
 </body>
