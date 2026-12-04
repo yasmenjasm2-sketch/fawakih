@@ -1,13 +1,13 @@
 /**
  * ============================================================================
  * YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
- * SMART PROBABILISTIC — 15-LAYER ADAPTIVE LEARNING ENGINE
- * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS + PULSE]
+ * SMART PROBABILISTIC — 17-LAYER ADAPTIVE LEARNING ENGINE
+ * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS + PULSE + PRESSURE + WAVE]
  * ============================================================================
  * محرك احتمالي مطوّر يحافظ على جميع الطبقات الـ 12 الأصلية دون تغيير
- * ويضيف فوقها ميزات ذكية لتعزيز الدقة وفهم إيقاع جولات يلا لايف والتنوع:
+ * ويضيف فوقها طبقات وعوامل تخمين إضافية لتعزيز الدقة وفهم إيقاع جولات يلا لايف والتنوع:
  *
- * 🆕 الميزات المضافة فوق المحرك الأصلي:
+ * 🆕 الميزات والعوامل المضافة فوق المحرك الأصلي:
  *  1. [M1 - Adaptive Layer Weighting (L13)]:
  *     تتبع دقة كل طبقة من الطبقات الـ 12 في التنبؤ بالنتائج الفعلية، وتعديل
  *     تأثيرها ديناميكياً لصالح الطبقات الأكثر إصابة في الجلسة الحالية.
@@ -20,6 +20,12 @@
  *  4. [M4 - Round Pulse & ABA Alternation Analyzer (L15)]:
  *     تحليل نبض الجولات الأخيرة (التكرار المباشر أو نمط التبادل ABA) ومواءمة
  *     التوازن بين الفواكه الصغيرة والكبيرة في الجولات المتعاقبة.
+ *  5. [M5 - Gap Pressure & Streak Exhaustion Analyzer (L16)]:
+ *     قياس ضغط الغياب مقارنة بمتوسط الفجوة لكل فاكهة + رصد طول السلسلة الحالية
+ *     مقارنة بمتوسط سلاسلها لتقدير احتمالية الاستمرار أو التبديل.
+ *  6. [M6 - Mean Reversion & Recent Window Wave Analyzer (L17)]:
+ *     مقارنة الحضور الفعلي في النافذة القريبة بالمتوسط العام وكشف الفواكه الباردة
+ *     أو الساخنة ضمن آخر 8 جولات لتعزيز دقة الاختيار.
  *
  * الطبقات الأساسية الـ 12 (محفوظة بالكامل):
  *  L1:  Frequency        — تحليل التكرار
@@ -65,9 +71,11 @@ const ENSEMBLE_WEIGHTS = {
 
 // 🆕 إعدادات الميزات الذكية (إضافية فوق النظام)
 const ENHANCEMENT_CONFIG = {
-    adaptiveLayerBlend: 0.30,     // نسبة تأثير التقييم الذاتي للطبقات
-    momentumWeight: 0.10,         // وزن طبقة زخم اللحظة والوقت (L14)
-    pulseWeight: 0.08,            // وزن طبقة نبض الجولات والتبادل (L15)
+    adaptiveLayerBlend: 0.35,     // نسبة تأثير التقييم الذاتي للطبقات
+    momentumWeight: 0.09,         // وزن طبقة زخم اللحظة والوقت (L14)
+    pulseWeight: 0.07,            // وزن طبقة نبض الجولات والتبادل (L15)
+    pressureWeight: 0.08,         // وزن طبقة ضغط الغياب والسلاسل (L16)
+    reversionWeight: 0.07,        // وزن طبقة التوازن والموجات القريبة (L17)
     bigDiversityPenalty: 0.62,    // معامل تقليل تكرار نفس الفاكهة الكبيرة فوراً
     bigOverdueBoost: 1.40         // معامل تعزيز الفاكهة الكبيرة الغائبة طويلاً
 };
@@ -719,7 +727,7 @@ function layerLoopCycle(slots) {
 }
 
 // ============================================================
-// 🚀 18.5. الميزات الجديدة: التقييم الذاتي، زخم الساعة، ونبض الجولات
+// 🚀 18.5. الميزات الجديدة: التقييم الذاتي، زخم الساعة، نبض الجولات، الضغط، والموجات
 // ============================================================
 
 /**
@@ -835,10 +843,8 @@ function layerRoundPulse(slots) {
     let prevId = fullHistory[n - 2];
     let prePrevId = n >= 3 ? fullHistory[n - 3] : null;
 
-    // كشف نمط التبادل A -> B -> A
     let hasABAPattern = (prePrevId !== null && prePrevId === lastId && prevId !== lastId);
 
-    // قياس توازن الفواكه الصغيرة والكبيرة في آخر 6 نتائج
     let recent6 = fullHistory.slice(-6);
     let smallRecentCount = recent6.filter(id => SMALL_FRUIT_IDS.includes(id)).length;
     let bigRecentCount = recent6.filter(id => BIG_FRUIT_IDS.includes(id)).length;
@@ -847,12 +853,10 @@ function layerRoundPulse(slots) {
         let id = slot.id;
         let pulse = 0.5;
 
-        // تعزيز الفاكهة التي ظهرت قبل الجولة الأخيرة مباشرة في حال رصد تبادل ABA
         if (hasABAPattern && id === prevId) {
             pulse += 0.25;
         }
 
-        // دعم التوازن بين الصغيرة والكبيرة إذا طغت فئة واحدة في آخر 6 ظهور
         if (recent6.length >= 4) {
             if (SMALL_FRUIT_IDS.includes(id) && bigRecentCount > smallRecentCount + 1) {
                 pulse += 0.15;
@@ -862,6 +866,74 @@ function layerRoundPulse(slots) {
         }
 
         result[id] = clamp(pulse, 0.1, 1.0);
+    }
+
+    return result;
+}
+
+/**
+ * 🆕 الميزة 5: طبقة ضغط الفجوات واستنفاد السلاسل (L16)
+ */
+function layerGapAndStreakPressure(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0.5;
+
+    for (let slot of slots) {
+        let id = slot.id;
+        let gaps = gapHistory[id] || [];
+        let lastRound = lastAppearanceRound[id];
+
+        let gapPressure = 0.5;
+        if (lastRound !== undefined) {
+            let currentGap = Math.max(0, roundCounter - lastRound);
+            let avgGap = gaps.length > 0 ? Math.max(1, mean(gaps)) : 4;
+            gapPressure = clamp((currentGap / avgGap) * 0.65, 0.1, 1.0);
+        } else {
+            gapPressure = 0.85;
+        }
+
+        let streaks = streakHistory[id] || [];
+        let streakPressure = 0.5;
+        if (streaks.length > 0) {
+            let lastStreak = streaks[streaks.length - 1];
+            let avgStreakLen = Math.max(1, mean(streaks.map(s => s.length)));
+            if (!lastStreak.closed && lastStreak.length > avgStreakLen) {
+                streakPressure = 0.25;
+            } else if (!lastStreak.closed && lastStreak.length === 1 && avgStreakLen >= 1.5) {
+                streakPressure = 0.70;
+            }
+        }
+
+        result[id] = clamp((gapPressure * 0.65) + (streakPressure * 0.35), 0.1, 1.0);
+    }
+
+    return result;
+}
+
+/**
+ * 🆕 الميزة 6: طبقة العودة للمتوسط وتحليل موجات آخر 8 جولات (L17)
+ */
+function layerMeanReversionAndWave(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0.5;
+
+    let totalRounds = fullHistory.length;
+    if (totalRounds < 3) return result;
+
+    let windowSize = Math.min(8, totalRounds);
+    let recentSlice = fullHistory.slice(-windowSize);
+    let expectedShare = windowSize / 8;
+
+    for (let slot of slots) {
+        let id = slot.id;
+        let recentCount = recentSlice.filter(x => x === id).length;
+        let overallRate = safeDivide(fullOccurrences[id] || 0, totalRounds, 0.125);
+        let expectedRecent = Math.max(0.5, expectedShare * (overallRate * 8));
+
+        // إذا ظهر الفاكهة أقل من المتوقع في النافذة القريبة ترتفع إشارة العودة للمتوسط
+        let deficit = clamp((expectedRecent - recentCount) / Math.max(1, expectedRecent), -0.5, 0.5);
+        let score = 0.5 + (deficit * 0.7);
+        result[id] = clamp(score, 0.1, 1.0);
     }
 
     return result;
@@ -883,8 +955,10 @@ function computeEnsembleScores(slots, prevSel) {
     let L_bayes   = layerBayesian(slots);
     let L_repeat  = layerRepeatTendency(slots);
     let L_loop    = layerLoopCycle(slots);
-    let L_mom     = layerMomentumAndHourly(slots); // 🆕 الطبقة 14
-    let L_pulse   = layerRoundPulse(slots);        // 🆕 الطبقة 15
+    let L_mom     = layerMomentumAndHourly(slots);     // 🆕 الطبقة 14
+    let L_pulse   = layerRoundPulse(slots);            // 🆕 الطبقة 15
+    let L_press   = layerGapAndStreakPressure(slots);  // 🆕 الطبقة 16
+    let L_rev     = layerMeanReversionAndWave(slots);  // 🆕 الطبقة 17
 
     let breakdownObj = {
         frequency: L_freq,
@@ -899,8 +973,10 @@ function computeEnsembleScores(slots, prevSel) {
         bayesian: L_bayes,
         repeatTendency: L_repeat,
         loopCycle: L_loop,
-        momentumHourly: L_mom, // 🆕
-        roundPulse: L_pulse    // 🆕
+        momentumHourly: L_mom,      // 🆕
+        roundPulse: L_pulse,         // 🆕
+        gapStreakPressure: L_press,  // 🆕
+        meanReversionWave: L_rev     // 🆕
     };
 
     lastLayerSnapshot = breakdownObj;
@@ -932,12 +1008,17 @@ function computeEnsembleScores(slots, prevSel) {
 
         let momW = ENHANCEMENT_CONFIG.momentumWeight;
         let pulseW = ENHANCEMENT_CONFIG.pulseWeight;
-        let coreW = Math.max(0.5, 1 - momW - pulseW);
+        let pressW = ENHANCEMENT_CONFIG.pressureWeight;
+        let revW = ENHANCEMENT_CONFIG.reversionWeight;
+        let extraTotal = momW + pulseW + pressW + revW;
+        let coreW = Math.max(0.5, 1 - extraTotal);
 
         let score =
             (baseScore * coreW) +
-            ((L_mom[id] || 0.5) * momW) +
-            ((L_pulse[id] || 0.5) * pulseW);
+            ((L_mom[id]   || 0.5) * momW) +
+            ((L_pulse[id] || 0.5) * pulseW) +
+            ((L_press[id] || 0.5) * pressW) +
+            ((L_rev[id]   || 0.5) * revW);
 
         if (learningBoost[id]) {
             let boostFactor = Math.min(learningBoost[id] * 0.015, 0.12);
