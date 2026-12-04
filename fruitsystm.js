@@ -1,13 +1,13 @@
 /**
  * ============================================================================
  * YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
- * SMART PROBABILISTIC — 17-LAYER ADAPTIVE LEARNING ENGINE
- * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS + PULSE + PRESSURE + WAVE]
+ * SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
+ * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
  * ============================================================================
  * محرك احتمالي مطوّر يحافظ على جميع الطبقات الـ 12 الأصلية دون تغيير
- * ويضيف فوقها طبقات وعوامل تخمين إضافية لتعزيز الدقة وفهم إيقاع جولات يلا لايف والتنوع:
+ * ويضيف فوقها 3 ميزات ذكية لتعزيز الدقة والتنوع:
  *
- * 🆕 الميزات والعوامل المضافة فوق المحرك الأصلي:
+ * 🆕 الميزات الـ 3 المضافة فوق المحرك الأصلي:
  *  1. [M1 - Adaptive Layer Weighting (L13)]:
  *     تتبع دقة كل طبقة من الطبقات الـ 12 في التنبؤ بالنتائج الفعلية، وتعديل
  *     تأثيرها ديناميكياً لصالح الطبقات الأكثر إصابة في الجلسة الحالية.
@@ -17,15 +17,6 @@
  *  3. [M3 - Momentum & Hourly Pattern Analyzer (L14)]:
  *     كشف إيقاع اللعبة اللحظي (وضع التكرار أم وضع التشتت) + تفعيل تحليل
  *     توزيع الساعات (hourDistribution) للتكيف مع نمط السيرفر الزمني.
- *  4. [M4 - Round Pulse & ABA Alternation Analyzer (L15)]:
- *     تحليل نبض الجولات الأخيرة (التكرار المباشر أو نمط التبادل ABA) ومواءمة
- *     التوازن بين الفواكه الصغيرة والكبيرة في الجولات المتعاقبة.
- *  5. [M5 - Gap Pressure & Streak Exhaustion Analyzer (L16)]:
- *     قياس ضغط الغياب مقارنة بمتوسط الفجوة لكل فاكهة + رصد طول السلسلة الحالية
- *     مقارنة بمتوسط سلاسلها لتقدير احتمالية الاستمرار أو التبديل.
- *  6. [M6 - Mean Reversion & Recent Window Wave Analyzer (L17)]:
- *     مقارنة الحضور الفعلي في النافذة القريبة بالمتوسط العام وكشف الفواكه الباردة
- *     أو الساخنة ضمن آخر 8 جولات لتعزيز دقة الاختيار.
  *
  * الطبقات الأساسية الـ 12 (محفوظة بالكامل):
  *  L1:  Frequency        — تحليل التكرار
@@ -69,15 +60,12 @@ const ENSEMBLE_WEIGHTS = {
     loopCycle:      0.10
 };
 
-// 🆕 إعدادات الميزات الذكية (إضافية فوق النظام)
+// 🆕 إعدادات الميزات الذكية الثلاث (إضافية فوق النظام)
 const ENHANCEMENT_CONFIG = {
-    adaptiveLayerBlend: 0.35,     // نسبة تأثير التقييم الذاتي للطبقات
-    momentumWeight: 0.09,         // وزن طبقة زخم اللحظة والوقت (L14)
-    pulseWeight: 0.07,            // وزن طبقة نبض الجولات والتبادل (L15)
-    pressureWeight: 0.08,         // وزن طبقة ضغط الغياب والسلاسل (L16)
-    reversionWeight: 0.07,        // وزن طبقة التوازن والموجات القريبة (L17)
-    bigDiversityPenalty: 0.62,    // معامل تقليل تكرار نفس الفاكهة الكبيرة فوراً
-    bigOverdueBoost: 1.40         // معامل تعزيز الفاكهة الكبيرة الغائبة طويلاً
+    adaptiveLayerBlend: 0.25,     // نسبة تأثير التقييم الذاتي للطبقات
+    momentumWeight: 0.12,         // وزن طبقة زخم اللحظة والوقت (L14)
+    bigDiversityPenalty: 0.65,    // معامل تقليل تكرار نفس الفاكهة الكبيرة فوراً
+    bigOverdueBoost: 1.35         // معامل تعزيز الفاكهة الكبيرة الغائبة طويلاً
 };
 
 const MEMORY_WINDOW = 7;
@@ -132,7 +120,7 @@ let roundSnapshots = [];
 let smallPredictionTracker = {};
 let currentPredictionRound = 0;
 
-// 🆕 ذاكرة الميزات الجديدة
+// 🆕 ذاكرة الميزات الثلاث الجديدة
 let bigPredictionTracker = {};      // تتبع توقعات الفواكه الكبيرة للتنوع
 let lastBigPairSignature = "";      // بصمة آخر زوج كبير تم توقعه
 let layerAccuracyScores = {};       // سجل دقة كل طبقة من الطبقات الـ 12
@@ -727,7 +715,7 @@ function layerLoopCycle(slots) {
 }
 
 // ============================================================
-// 🚀 18.5. الميزات الجديدة: التقييم الذاتي، زخم الساعة، نبض الجولات، الضغط، والموجات
+// 🚀 18.5. الميزة الجديدة (1 & 3): التقييم الذاتي وزخم الساعة
 // ============================================================
 
 /**
@@ -742,12 +730,14 @@ function evaluateLayerPerformance(actualWinningIds) {
         let layerScores = lastLayerSnapshot[layerName];
         if (!layerScores) continue;
 
+        // حساب متوسط درجة الفائزين الفعليين مقابل غير الفائزين في هذه الطبقة
         let winSum = 0, winCount = 0;
         let loseSum = 0, loseCount = 0;
 
         for (let idStr in layerScores) {
             let id = Number(idStr);
             let val = layerScores[id];
+            // بما أن INVERT_PREDICTION_MODE قد يقلب الاحتمال، نقيس القوة المميزة للطبقة
             let effectiveSignal = INVERT_PREDICTION_MODE ? (1 - val) : val;
 
             if (winSet.has(id)) {
@@ -761,10 +751,11 @@ function evaluateLayerPerformance(actualWinningIds) {
 
         let winAvg = safeDivide(winSum, winCount, 0.5);
         let loseAvg = safeDivide(loseSum, loseCount, 0.5);
-        let hitQuality = clamp(0.5 + (winAvg - loseAvg) * 1.25, 0.1, 1.0);
+        let hitQuality = clamp(0.5 + (winAvg - loseAvg), 0.1, 1.0);
 
         let prevAcc = layerAccuracyScores[layerName] !== undefined ? layerAccuracyScores[layerName] : 0.5;
-        layerAccuracyScores[layerName] = (prevAcc * 0.75) + (hitQuality * 0.25);
+        // تحديث أسي سلس (EMA)
+        layerAccuracyScores[layerName] = (prevAcc * 0.8) + (hitQuality * 0.2);
     }
 }
 
@@ -779,12 +770,14 @@ function getAdaptiveEnsembleWeights() {
     for (let layerName in ENSEMBLE_WEIGHTS) {
         let baseW = ENSEMBLE_WEIGHTS[layerName];
         let acc = layerAccuracyScores[layerName] !== undefined ? layerAccuracyScores[layerName] : 0.5;
-        let multiplier = 0.70 + (acc * 0.60);
+        // مضاعف الأداء بين 0.75 و 1.25 بناءً على دقة الطبقة
+        let multiplier = 0.75 + (acc * 0.5);
         let finalW = baseW * ((1 - blend) + (blend * multiplier));
         adaptive[layerName] = finalW;
         totalWeight += finalW;
     }
 
+    // إعادة تطبيع الأوزان للحفاظ على نفس المقياس الإجمالي (1.0)
     if (totalWeight > 0) {
         for (let k in adaptive) adaptive[k] /= totalWeight;
     }
@@ -801,19 +794,23 @@ function layerMomentumAndHourly(slots) {
     let hourTotal = 0;
     for (let k in hourData) hourTotal += hourData[k];
 
+    // تحليل زخم آخر 4 جولات (هل اللعبة تكرر الفواكه أم تنوعها؟)
     let recent4 = fullHistory.slice(-4);
     let uniqueRecent = new Set(recent4).size;
+    // إذا كان uniqueRecent صغيراً (1 أو 2) فاللعبة في موجة تكرار
     let isRepeatWave = recent4.length >= 3 && uniqueRecent <= 2;
     let lastWonId = fullHistory.length > 0 ? fullHistory[fullHistory.length - 1] : null;
 
     for (let slot of slots) {
         let id = slot.id;
 
+        // 1. عامل الساعة
         let hourScore = hourTotal >= 5
             ? safeDivide(hourData[id] || 0, hourTotal, 0.125) * 4
             : 0.5;
         hourScore = clamp(hourScore, 0.1, 1.0);
 
+        // 2. عامل زخم الموجة
         let momentumScore = 0.5;
         if (lastWonId !== null) {
             if (isRepeatWave) {
@@ -824,116 +821,6 @@ function layerMomentumAndHourly(slots) {
         }
 
         result[id] = clamp((hourScore * 0.45) + (momentumScore * 0.55), 0, 1);
-    }
-
-    return result;
-}
-
-/**
- * 🆕 الميزة 4: طبقة نبض الجولات وكشف نمط التبادل ABA وتوازن الفئات (L15)
- */
-function layerRoundPulse(slots) {
-    let result = {};
-    for (let slot of slots) result[slot.id] = 0.5;
-
-    let n = fullHistory.length;
-    if (n < 2) return result;
-
-    let lastId = fullHistory[n - 1];
-    let prevId = fullHistory[n - 2];
-    let prePrevId = n >= 3 ? fullHistory[n - 3] : null;
-
-    let hasABAPattern = (prePrevId !== null && prePrevId === lastId && prevId !== lastId);
-
-    let recent6 = fullHistory.slice(-6);
-    let smallRecentCount = recent6.filter(id => SMALL_FRUIT_IDS.includes(id)).length;
-    let bigRecentCount = recent6.filter(id => BIG_FRUIT_IDS.includes(id)).length;
-
-    for (let slot of slots) {
-        let id = slot.id;
-        let pulse = 0.5;
-
-        if (hasABAPattern && id === prevId) {
-            pulse += 0.25;
-        }
-
-        if (recent6.length >= 4) {
-            if (SMALL_FRUIT_IDS.includes(id) && bigRecentCount > smallRecentCount + 1) {
-                pulse += 0.15;
-            } else if (BIG_FRUIT_IDS.includes(id) && smallRecentCount > bigRecentCount + 1) {
-                pulse += 0.15;
-            }
-        }
-
-        result[id] = clamp(pulse, 0.1, 1.0);
-    }
-
-    return result;
-}
-
-/**
- * 🆕 الميزة 5: طبقة ضغط الفجوات واستنفاد السلاسل (L16)
- */
-function layerGapAndStreakPressure(slots) {
-    let result = {};
-    for (let slot of slots) result[slot.id] = 0.5;
-
-    for (let slot of slots) {
-        let id = slot.id;
-        let gaps = gapHistory[id] || [];
-        let lastRound = lastAppearanceRound[id];
-
-        let gapPressure = 0.5;
-        if (lastRound !== undefined) {
-            let currentGap = Math.max(0, roundCounter - lastRound);
-            let avgGap = gaps.length > 0 ? Math.max(1, mean(gaps)) : 4;
-            gapPressure = clamp((currentGap / avgGap) * 0.65, 0.1, 1.0);
-        } else {
-            gapPressure = 0.85;
-        }
-
-        let streaks = streakHistory[id] || [];
-        let streakPressure = 0.5;
-        if (streaks.length > 0) {
-            let lastStreak = streaks[streaks.length - 1];
-            let avgStreakLen = Math.max(1, mean(streaks.map(s => s.length)));
-            if (!lastStreak.closed && lastStreak.length > avgStreakLen) {
-                streakPressure = 0.25;
-            } else if (!lastStreak.closed && lastStreak.length === 1 && avgStreakLen >= 1.5) {
-                streakPressure = 0.70;
-            }
-        }
-
-        result[id] = clamp((gapPressure * 0.65) + (streakPressure * 0.35), 0.1, 1.0);
-    }
-
-    return result;
-}
-
-/**
- * 🆕 الميزة 6: طبقة العودة للمتوسط وتحليل موجات آخر 8 جولات (L17)
- */
-function layerMeanReversionAndWave(slots) {
-    let result = {};
-    for (let slot of slots) result[slot.id] = 0.5;
-
-    let totalRounds = fullHistory.length;
-    if (totalRounds < 3) return result;
-
-    let windowSize = Math.min(8, totalRounds);
-    let recentSlice = fullHistory.slice(-windowSize);
-    let expectedShare = windowSize / 8;
-
-    for (let slot of slots) {
-        let id = slot.id;
-        let recentCount = recentSlice.filter(x => x === id).length;
-        let overallRate = safeDivide(fullOccurrences[id] || 0, totalRounds, 0.125);
-        let expectedRecent = Math.max(0.5, expectedShare * (overallRate * 8));
-
-        // إذا ظهر الفاكهة أقل من المتوقع في النافذة القريبة ترتفع إشارة العودة للمتوسط
-        let deficit = clamp((expectedRecent - recentCount) / Math.max(1, expectedRecent), -0.5, 0.5);
-        let score = 0.5 + (deficit * 0.7);
-        result[id] = clamp(score, 0.1, 1.0);
     }
 
     return result;
@@ -955,10 +842,7 @@ function computeEnsembleScores(slots, prevSel) {
     let L_bayes   = layerBayesian(slots);
     let L_repeat  = layerRepeatTendency(slots);
     let L_loop    = layerLoopCycle(slots);
-    let L_mom     = layerMomentumAndHourly(slots);     // 🆕 الطبقة 14
-    let L_pulse   = layerRoundPulse(slots);            // 🆕 الطبقة 15
-    let L_press   = layerGapAndStreakPressure(slots);  // 🆕 الطبقة 16
-    let L_rev     = layerMeanReversionAndWave(slots);  // 🆕 الطبقة 17
+    let L_mom     = layerMomentumAndHourly(slots); // 🆕 الطبقة 14
 
     let breakdownObj = {
         frequency: L_freq,
@@ -973,14 +857,13 @@ function computeEnsembleScores(slots, prevSel) {
         bayesian: L_bayes,
         repeatTendency: L_repeat,
         loopCycle: L_loop,
-        momentumHourly: L_mom,      // 🆕
-        roundPulse: L_pulse,         // 🆕
-        gapStreakPressure: L_press,  // 🆕
-        meanReversionWave: L_rev     // 🆕
+        momentumHourly: L_mom // 🆕
     };
 
+    // 🆕 حفظ اللقطة لتقييم الدقة في الجولة القادمة
     lastLayerSnapshot = breakdownObj;
 
+    // 🆕 الحصول على الأوزان المتكيفة ديناميكياً
     let activeWeights = getAdaptiveEnsembleWeights();
 
     let prevBonus = {};
@@ -1006,20 +889,11 @@ function computeEnsembleScores(slots, prevSel) {
             (L_loop[id]   || 0) * activeWeights.loopCycle +
             prevBonus[id];
 
+        // 🆕 دمج طبقة الزخم والساعة (L14)
         let momW = ENHANCEMENT_CONFIG.momentumWeight;
-        let pulseW = ENHANCEMENT_CONFIG.pulseWeight;
-        let pressW = ENHANCEMENT_CONFIG.pressureWeight;
-        let revW = ENHANCEMENT_CONFIG.reversionWeight;
-        let extraTotal = momW + pulseW + pressW + revW;
-        let coreW = Math.max(0.5, 1 - extraTotal);
+        let score = (baseScore * (1 - momW)) + ((L_mom[id] || 0.5) * momW);
 
-        let score =
-            (baseScore * coreW) +
-            ((L_mom[id]   || 0.5) * momW) +
-            ((L_pulse[id] || 0.5) * pulseW) +
-            ((L_press[id] || 0.5) * pressW) +
-            ((L_rev[id]   || 0.5) * revW);
-
+        // 🆕 دمج تعزيز التدريب اليدوي (learningBoost) بشكل متوازن
         if (learningBoost[id]) {
             let boostFactor = Math.min(learningBoost[id] * 0.015, 0.12);
             score += boostFactor;
@@ -1203,6 +1077,13 @@ function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds
 // ============================================================
 // 🆕 25.6. الميزة 2: اختيار الفواكه الكبيرة بتنوع ذكي ومنع الجمود
 // ============================================================
+/**
+ * 🆕 تعزيز الفواكه الكبيرة (كرز=4، بطيخ=6، مانجو=7، فراولة=8):
+ *  - تحافظ على الاختيار المرجّح بالأوزان الطبيعية
+ *  - تمنح مكافأة للفاكهة الكبيرة التي غابت عن التوقعات لـ 2+ جولات
+ *  - تمنع تكرار نفس الزوج الكبير (مثلاً [كرز + مانجو]) مرتين متتاليتين
+ *    إلا إذا كان الفارق الاحتمالي كاسحاً.
+ */
 function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
     usedIds = usedIds || new Set();
     let adjustedWeights = {};
@@ -1213,12 +1094,15 @@ function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
         let lastPred = bigPredictionTracker[id];
 
         if (lastPred === undefined) {
+            // لم تُتوقع بعد → دفعة استكشاف أولية
             adjustedWeights[id] = Math.round(baseW * 1.25);
         } else {
             let roundsOut = Math.max(0, currentPredictionRound - lastPred - 1);
             if (roundsOut === 0) {
+                // ذُكرت في الجولة الماضية مباشرة → تقليل طفيف لتعزيز التنوع
                 adjustedWeights[id] = Math.max(1, Math.round(baseW * ENHANCEMENT_CONFIG.bigDiversityPenalty));
             } else if (roundsOut >= 2) {
+                // غائبة عن التوقع لجولتين أو أكثر → تعزيز استحقاق
                 adjustedWeights[id] = Math.round(baseW * ENHANCEMENT_CONFIG.bigOverdueBoost);
             } else {
                 adjustedWeights[id] = baseW;
@@ -1226,6 +1110,7 @@ function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
         }
     }
 
+    // محاولة السحب حتى 3 مرات لتجنب تكرار نفس الزوج الكبير بالضبط
     let bestPick = [];
     for (let attempt = 0; attempt < 3; attempt++) {
         let candidate = pickMultipleFromPool(bigPool, adjustedWeights, count, usedIds);
@@ -1236,6 +1121,7 @@ function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
         }
     }
 
+    // تحديث بصمة الزوج الكبير وسجل التتبع
     lastBigPairSignature = bestPick.map(s => s.id).sort((a, b) => a - b).join('_');
     for (let s of bestPick) {
         bigPredictionTracker[s.id] = currentPredictionRound;
@@ -1270,6 +1156,7 @@ function buildPrediction(slot, category, allProbs, breakdown) {
         }
     }
 
+    // معلومات الغياب عن التوقعات (للصغير والكبير)
     let tracker = category === 'SMALL' ? smallPredictionTracker : bigPredictionTracker;
     let lastPred = tracker[slot.id];
     let roundsSincePredicted;
@@ -1330,6 +1217,7 @@ function generatePrediction(slots, previousSelection) {
         let result = [];
         let usedIds = new Set();
 
+        // 3 فواكه صغيرة — مع الإدراج الإجباري للمستحقة (الأصلي)
         let smallPicked = selectSmallFruitsWithForcedInclusion(smallPool, weights, 3, usedIds);
         for (let slot of smallPicked) {
             result.push(buildPrediction(slot, 'SMALL', probs, breakdown));
@@ -1337,12 +1225,14 @@ function generatePrediction(slots, previousSelection) {
             smallPredictionTracker[slot.id] = currentPredictionRound;
         }
 
+        // 🆕 2 فواكه كبيرة — مع التنوع الذكي ومنع تكرار نفس الزوج
         let bigPicked = selectBigFruitsWithSmartDiversity(bigPool, weights, 2, usedIds);
         for (let slot of bigPicked) {
             result.push(buildPrediction(slot, 'BIG', probs, breakdown));
             usedIds.add(slot.id);
         }
 
+        // زيادة عدّاد جولات التوقع بعد اكتمال اختيار الصغير والكبير
         currentPredictionRound++;
 
         if (result.length !== 5) {
@@ -1399,7 +1289,7 @@ function getDetailedStats() {
         recencyFloor: RECENCY_FLOOR,
         coverageFloor: COVERAGE_FLOOR,
         currentPredictionRound: currentPredictionRound,
-        layerAccuracyScores: { ...layerAccuracyScores },
+        layerAccuracyScores: { ...layerAccuracyScores }, // 🆕
         fruits: fruitStats
     };
 }
@@ -1421,8 +1311,8 @@ function getLearningStats() {
         repeatSnapshots: roundSnapshots.length,
         currentPredictionRound: currentPredictionRound,
         smallPredictionTracker: { ...smallPredictionTracker },
-        bigPredictionTracker: { ...bigPredictionTracker },
-        layerAccuracyScores: { ...layerAccuracyScores }
+        bigPredictionTracker: { ...bigPredictionTracker },     // 🆕
+        layerAccuracyScores: { ...layerAccuracyScores }        // 🆕
     };
 }
 
@@ -1455,6 +1345,7 @@ function resetLearning() {
     smallPredictionTracker = {};
     currentPredictionRound = 0;
 
+    // 🆕 إعادة تعيين ذاكرة الميزات الثلاث
     bigPredictionTracker = {};
     lastBigPairSignature = "";
     layerAccuracyScores = {};
@@ -1506,7 +1397,7 @@ function debugPrintAllProbabilities(slots, previousSelection) {
     let out = {
         small: {},
         big: {},
-        adaptiveLayerScores: { ...layerAccuracyScores }
+        adaptiveLayerScores: { ...layerAccuracyScores } // 🆕
     };
 
     let smallTotal = 0, bigTotal = 0;
