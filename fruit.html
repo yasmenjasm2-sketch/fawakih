@@ -3813,10 +3813,14 @@
         let previousSelection = [];
 
         /* ==========================================
-           ميزة سحب التخمين من سيرفر الكنترول الخاص (قفل 30 دقيقة + شرح fofet.jpg)
+           ميزة سحب التخمين من سيرفر الكنترول الخاص (قفل 30 دقيقة / 8 ساعات بالتناوب + 3 تسجيلات فاكهة)
            ========================================== */
         const CONTROL_LOCK_STORAGE_KEY = 'control_server_locked_until';
-        const CONTROL_LOCK_DURATION_MS = 30 * 60 * 1000; // 30 دقيقة
+        const CONTROL_STATE_STORAGE_KEY = 'control_server_security_state_v1';
+        const CONTROL_LOCK_30M_MS = 30 * 60 * 1000; // 30 دقيقة
+        const CONTROL_LOCK_8H_MS = 8 * 60 * 60 * 1000; // 8 ساعات
+        const CONTROL_REQUIRED_TRAININGS = 3; // 3 جولات تسجيل فاكهة مطلوبة لفتح القفل
+
         let controlModalTimerInterval = null;
         let controlLockTimerInterval = null;
         let controlFetchTextInterval = null;
@@ -3829,14 +3833,106 @@
         const svgCheckIcon = `<svg class="inline-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
         const svgPlayIcon = `<svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 
-        function getControlLockRemainingMs() {
-            const lockedUntil = Number(localStorage.getItem(CONTROL_LOCK_STORAGE_KEY) || 0);
-            return Math.max(0, lockedUntil - Date.now());
+        function getControlSecurityState() {
+            try {
+                const raw = localStorage.getItem(CONTROL_STATE_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        lockedUntil: Number(parsed.lockedUntil || 0),
+                        everUsed: Boolean(parsed.everUsed),
+                        trainingsSinceLock: Math.max(0, Number(parsed.trainingsSinceLock || 0)),
+                        mode: parsed.mode === '8h' ? '8h' : '30m',
+                        usesInCurrentMode: Math.max(0, Number(parsed.usesInCurrentMode || 0))
+                    };
+                }
+            } catch (e) {}
+
+            // توافق آمن مع أي قفل مخزن سابقاً
+            const legacyUntil = Number(localStorage.getItem(CONTROL_LOCK_STORAGE_KEY) || 0);
+            const initialState = {
+                lockedUntil: legacyUntil,
+                everUsed: legacyUntil > 0,
+                trainingsSinceLock: 0,
+                mode: '30m',
+                usesInCurrentMode: legacyUntil > 0 ? 1 : 0
+            };
+            saveControlSecurityState(initialState);
+            return initialState;
         }
 
-        function setControlFeatureLock30Min() {
-            const until = Date.now() + CONTROL_LOCK_DURATION_MS;
-            localStorage.setItem(CONTROL_LOCK_STORAGE_KEY, String(until));
+        function saveControlSecurityState(state) {
+            try {
+                localStorage.setItem(CONTROL_STATE_STORAGE_KEY, JSON.stringify(state));
+                if (state.lockedUntil > 0) {
+                    localStorage.setItem(CONTROL_LOCK_STORAGE_KEY, String(state.lockedUntil));
+                } else {
+                    localStorage.removeItem(CONTROL_LOCK_STORAGE_KEY);
+                }
+            } catch (e) {}
+        }
+
+        function formatControlCountdown(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            if (hrs > 0) {
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function getControlLockStatus() {
+            const state = getControlSecurityState();
+            // أول دخول للمستخدم: العداد متاح فوراً
+            if (!state.everUsed) {
+                return { locked: false, reason: 'ready', remMs: 0, trainingsDone: CONTROL_REQUIRED_TRAININGS, trainingsNeeded: 0 };
+            }
+
+            const remMs = Math.max(0, state.lockedUntil - Date.now());
+            const trainingsDone = Math.min(CONTROL_REQUIRED_TRAININGS, state.trainingsSinceLock);
+            const trainingsNeeded = Math.max(0, CONTROL_REQUIRED_TRAININGS - trainingsDone);
+
+            if (remMs > 0) {
+                return { locked: true, reason: 'timer', remMs, trainingsDone, trainingsNeeded };
+            }
+            if (trainingsNeeded > 0) {
+                return { locked: true, reason: 'trainings', remMs: 0, trainingsDone, trainingsNeeded };
+            }
+            return { locked: false, reason: 'ready', remMs: 0, trainingsDone, trainingsNeeded: 0 };
+        }
+
+        function registerControlFruitTraining() {
+            const state = getControlSecurityState();
+            if (!state.everUsed) return;
+            if (state.trainingsSinceLock < CONTROL_REQUIRED_TRAININGS) {
+                state.trainingsSinceLock += 1;
+                saveControlSecurityState(state);
+                startControlLockMonitor();
+            }
+        }
+
+        function getControlLockRemainingMs() {
+            return getControlLockStatus().remMs;
+        }
+
+        function applyControlFeatureUsageLock() {
+            const state = getControlSecurityState();
+            const activeDurationMs = state.mode === '8h' ? CONTROL_LOCK_8H_MS : CONTROL_LOCK_30M_MS;
+
+            state.everUsed = true;
+            state.lockedUntil = Date.now() + activeDurationMs;
+            state.trainingsSinceLock = 0;
+            state.usesInCurrentMode += 1;
+
+            // بعد استخدام الميزة مرتين في الوضع الحالي، ينتقل للوضع الآخر (30 دقيقة <-> 8 ساعات)
+            if (state.usesInCurrentMode >= 2) {
+                state.mode = state.mode === '30m' ? '8h' : '30m';
+                state.usesInCurrentMode = 0;
+            }
+
+            saveControlSecurityState(state);
             startControlLockMonitor();
         }
 
@@ -3848,14 +3944,22 @@
                 if (!btn) return;
                 if (isControlFeatureBusy) return;
 
-                const remMs = getControlLockRemainingMs();
-                if (remMs > 0) {
+                const status = getControlLockStatus();
+                if (status.locked) {
                     btn.disabled = true;
                     btn.classList.remove('loading-mode');
-                    const formatted = formatMmSs(remMs);
-                    btn.innerHTML = `${svgLockIcon}<span>سيرفر الكنترول مقفل لمدة (${formatted})</span>`;
+                    if (status.reason === 'timer') {
+                        const formatted = formatControlCountdown(status.remMs);
+                        const roundsHint = status.trainingsNeeded > 0 ? ` • ${status.trainingsDone}/${CONTROL_REQUIRED_TRAININGS} فاكهة` : '';
+                        btn.innerHTML = `${svgLockIcon}<span>سيرفر الكنترول مقفل (${formatted}${roundsHint})</span>`;
+                    } else {
+                        btn.innerHTML = `${svgLockIcon}<span>العب ${status.trainingsNeeded} جولات تسجيل فاكهة للفتح (${status.trainingsDone}/${CONTROL_REQUIRED_TRAININGS})</span>`;
+                        if (controlLockTimerInterval) {
+                            clearInterval(controlLockTimerInterval);
+                            controlLockTimerInterval = null;
+                        }
+                    }
                 } else {
-                    localStorage.removeItem(CONTROL_LOCK_STORAGE_KEY);
                     btn.disabled = false;
                     btn.classList.remove('loading-mode');
                     btn.innerHTML = `${svgRadarIcon}<span>سحب تخمين من سيرفر الكنترول الخاص</span><span class="control-server-badge">CONTROL</span>`;
@@ -3867,16 +3971,21 @@
             }
 
             updateControlBtnLockState();
-            if (getControlLockRemainingMs() > 0) {
+            const statusNow = getControlLockStatus();
+            if (statusNow.locked && statusNow.reason === 'timer') {
                 controlLockTimerInterval = setInterval(updateControlBtnLockState, 1000);
             }
         }
 
         function openControlFeaturePopup() {
             if (isControlFeatureBusy) return;
-            const remMs = getControlLockRemainingMs();
-            if (remMs > 0) {
-                showToast(`الميزة مقفلة حالياً، متبقي ${formatMmSs(remMs)}`, 'danger');
+            const status = getControlLockStatus();
+            if (status.locked) {
+                if (status.reason === 'timer') {
+                    showToast(`الميزة مقفلة حالياً، متبقي ${formatControlCountdown(status.remMs)} + 3 تسجيلات فاكهة`, 'danger');
+                } else {
+                    showToast(`أكمل ${status.trainingsNeeded} جولات تسجيل فاكهة لفتح سيرفر الكنترول (${status.trainingsDone}/${CONTROL_REQUIRED_TRAININGS})`, 'danger');
+                }
                 return;
             }
 
@@ -4007,8 +4116,8 @@
                 clearInterval(controlFetchTextInterval);
                 controlFetchTextInterval = null;
 
-                let predictions = typeof generatePrediction === 'function'
-                    ? generatePrediction(slots, previousSelection)
+                let predictions = typeof generatePrediction === 'function' 
+                    ? generatePrediction(slots, previousSelection) 
                     : [];
 
                 if (!predictions || predictions.length === 0) {
@@ -4056,7 +4165,7 @@
                 }, randomDelay);
 
                 isControlFeatureBusy = false;
-                setControlFeatureLock30Min();
+                applyControlFeatureUsageLock();
                 startActiveRoundTimer(true);
             }, 4000);
         }
@@ -4090,6 +4199,7 @@
             if (result && result.success) {
                 addSystemLog(`تم تعلم [${fruitValue.trim()}] - مكافأة: ${result.boost}x - الإجمالي: ${result.totalTrained}`, true);
                 updateTrainedCount();
+                registerControlFruitTraining();
                 return true;
             } else {
                 addSystemLog(`اسم غير معروف: [${fruitValue.trim()}]`, false);
@@ -4403,11 +4513,11 @@
             document.body.classList.remove('has-bottom-nav');
             document.body.classList.remove('menu-locked');
             syncMenuBottomNavVisibility();
-
+            
             document.getElementById('waiting-spinner').style.display = 'none';
-            document.getElementById('waiting-msg').innerText = "تم رفض الطلب";
+            document.getElementById('waiting-msg').innerText = "تم رفض طلب الدخول من قبل الإدارة";
             document.getElementById('waiting-msg').style.color = "var(--danger)";
-            document.getElementById('waiting-submsg').innerText = "تم رفض طلب اشتراكك من قبل الإدارة.";
+            document.getElementById('waiting-submsg').innerText = "تواصل مع الأدمن لمعرفة السبب أو أعد المحاولة.";
         }
 
         function showMenu() {
@@ -4420,128 +4530,119 @@
             document.getElementById('bottom-nav').style.display = 'flex';
             document.body.classList.add('has-bottom-nav');
             document.body.classList.add('menu-locked');
-            window.scrollTo(0, 0);
+
+            const navBtns = document.querySelectorAll('#bottom-nav .nav-btn');
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            if (navBtns.length > 0) navBtns[0].classList.add('active');
+
             syncMenuBottomNavVisibility();
+            requestAnimationFrame(syncMenuBottomNavVisibility);
+        }
+
+        function goToMenu() {
+            showMenu();
         }
 
         function startYallaLiveGame() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('waiting-screen').style.display = 'none';
             document.getElementById('menu-screen').style.display = 'none';
             document.getElementById('game-screen').style.display = 'flex';
+            
             document.getElementById('menu-gear-btn').style.display = 'none';
             document.getElementById('bottom-nav').style.display = 'none';
             document.body.classList.remove('has-bottom-nav');
             document.body.classList.remove('menu-locked');
             syncMenuBottomNavVisibility();
-            updateLiveStats(true);
-            updateTrainedCount();
+            
+            startLiveGameEnvironment();
+        }
+
+        function startLiveGameEnvironment() {
+            function updateOnline() {
+                document.getElementById('online-count').innerText = Math.floor(Math.random() * 50) + 120;
+            }
+            setInterval(updateOnline, 4000);
+            updateOnline();
+            resetEngineUI();
             startControlLockMonitor();
+            addSystemLog("تم تفعيل اشتراكك بنجاح. العقل الذكي الواحد (AI1) متصل.");
         }
 
-        function goToMenu() {
-            document.getElementById('game-screen').style.display = 'none';
-            showMenu();
+        function resetEngineUI() {
+            isGuessingAllowed = true;
+            currentRoundTime = 35; 
+            document.getElementById('round-timer').innerText = "جاهز";
+            
+            const startBtn = document.getElementById('start-round-btn');
+            startBtn.disabled = false;
+            startBtn.innerHTML = `<span>بدء جولة جديدة</span>${svgPlayIcon}`;
+            
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById('marker-' + i).style.display = 'none';
+            }
+
+            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+            
+            document.getElementById('main-image').classList.remove('analyzing');
+            document.getElementById('analyzing-ui').style.display = 'none';
+            document.getElementById('predictions-grid').style.display = 'flex';
+            document.getElementById('predictions-grid').innerHTML = `
+                <div style="width: 100%; text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">
+                    اضغط "بدء جولة جديدة" لاستخراج 5 توقعات
+                </div>
+            `;
         }
 
-        function addSystemLog(msg, isHighlight = false) {
+        function addSystemLog(message, highlight = false) {
             const logBox = document.getElementById('system-log');
-            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
-            const highlightClass = isHighlight ? 'log-highlight' : '';
-            logBox.innerHTML += `<div><span class="log-time">[${time}]</span> <span class="${highlightClass}">${msg}</span></div>`;
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            
+            const logLine = document.createElement('div');
+            logLine.innerHTML = `<span class="log-time">[${timeStr}]</span> <span class="${highlight ? 'log-highlight' : ''}">${message}</span>`;
+            logBox.appendChild(logLine);
             logBox.scrollTop = logBox.scrollHeight;
         }
 
-        function renderPredictions(predictions) {
-            const grid = document.getElementById('predictions-grid');
-            grid.innerHTML = '';
-
-            predictions.forEach((pred, index) => {
-                const fData = fruitData[pred.id];
-                const fSvg = fruitSvgs[pred.id] || '';
-                if (!fData) return;
-
-                const isSmall = pred.category ? (pred.category === 'SMALL') : (index < 3);
-                const isFifth = index === 4;
-
-                const cardClass = isSmall ? 'small-card' : 'big-card';
-                const specialClass = isFifth ? 'special-red' : '';
-                const activeClass = index === 0 ? 'active-card' : '';
-
-                const typeLabel = isSmall
-                    ? `SMALL <span class="type-dot-small"></span>`
-                    : `BIG <span class="type-dot-big"></span>`;
-                
-                const score = pred.score !== undefined ? pred.score : (Math.random() * 2000 + 300).toFixed(1);
-                const conf = pred.confidence !== undefined ? pred.confidence : Math.floor(Math.random() * 5) + 94;
-                const min = pred.minority !== undefined ? pred.minority : (Math.random() * 4 + 0.3).toFixed(1);
-
-                const barColor = isFifth
-                    ? 'linear-gradient(90deg, #FF4757, #FF6B81)'
-                    : (conf >= 97 ? 'var(--success)' : 'var(--gold)');
-
-                const badgeHTML = isFifth
-                    ? `<div class="special-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg><span>توقع مميز</span></div>`
-                    : '';
-
-                const cardId = isFifth ? 'id="pred-card-5"' : '';
-                const hiddenStyle = isFifth ? 'display: none;' : '';
-
-                grid.innerHTML += `
-                    <div class="pred-card ${cardClass} ${specialClass} ${activeClass}" ${cardId} style="${hiddenStyle}">
-                        ${badgeHTML}
-                        <div class="pred-type">${typeLabel}</div>
-                        <div class="pred-title">${fData.name} ${fData.mult} ${fSvg}</div>
-                        <div class="pred-score">Score: ${score} | <span>%${conf} ثقة</span></div>
-                        <div class="progress-track">
-                            <div class="progress-fill" style="width: ${conf}%; background: ${barColor};"></div>
-                        </div>
-                        <div class="pred-footer">رهان: ${min}% | أقلية <span class="type-dot-small"></span></div>
-                    </div>
-                `;
-            });
-        }
-
         function startNewRound() {
-            if (!isGuessingAllowed || isControlFeatureBusy) return;
-
-            const telemetryPanel = document.getElementById('control-telemetry-panel');
-            if (telemetryPanel) telemetryPanel.classList.remove('show');
+            if (!isGuessingAllowed) return;
 
             const inputField = document.getElementById('fruit-training-input');
-            const fruitValue = inputField.value.trim();
+            const trainedFruit = inputField.value.trim();
 
-            if (fruitValue !== "") {
-                const learned = trainFromInput(fruitValue);
-                if (learned) {
-                    inputField.value = "";
-                } else {
-                    showWrongFruitModal(fruitValue);
+            if (trainedFruit !== "") {
+                const isValid = trainFromInput(trainedFruit);
+                inputField.value = "";
+                if (!isValid) {
+                    showWrongFruitModal(trainedFruit);
                     return;
                 }
             }
 
+            isGuessingAllowed = false;
+            const startBtn = document.getElementById('start-round-btn');
             const mainImg = document.getElementById('main-image');
-            const btn = document.getElementById('start-round-btn');
             const grid = document.getElementById('predictions-grid');
             const analyzingUI = document.getElementById('analyzing-ui');
-            
-            for(let i=1; i<=5; i++) {
-                const m = document.getElementById('marker-'+i);
-                if (m) m.style.display = 'none';
+
+            startBtn.disabled = true;
+            startBtn.innerText = "جاري تحليل AI1...";
+
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById('marker-' + i).style.display = 'none';
             }
+
+            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+
+            const telemetryPanel = document.getElementById('control-telemetry-panel');
+            if (telemetryPanel) telemetryPanel.classList.remove('show');
+            
             grid.style.display = 'none';
-
-            if (window.fifthCardTimeout) {
-                clearTimeout(window.fifthCardTimeout);
-            }
-
-            isGuessingAllowed = false;
-            btn.disabled = true;
-            btn.textContent = "جاري معالجة AI1...";
-            mainImg.classList.add('analyzing');
             analyzingUI.style.display = 'flex';
-            analyzingUI.textContent = 'جاري التحليل...';
-            
-            addSystemLog("بدء مسح البيانات لـ 5 توقعات...", false);
+            mainImg.classList.add('analyzing');
+
+            addSystemLog("بدء التحليل عبر العقل الذكي الواحد...");
 
             setTimeout(() => {
                 let predictions = typeof generatePrediction === 'function' 
@@ -4549,7 +4650,7 @@
                     : [];
 
                 if (!predictions || predictions.length === 0) {
-                    addSystemLog("خطأ في استدعاء الخوارزمية!", false);
+                    addSystemLog("خطأ في قراءة الخوارزمية!", false);
                     resetEngineUI();
                     return;
                 }
@@ -4562,19 +4663,18 @@
 
                 predictions.forEach((pred, index) => {
                     const marker = document.getElementById('marker-' + (index + 1));
-                    if (marker) {
-                        marker.style.top = pred.top;
-                        marker.style.left = pred.left;
-                        if (index === 4) {
-                            marker.style.display = 'none';
-                        } else {
-                            marker.style.display = 'block';
-                        }
+                    marker.style.top = pred.top;
+                    marker.style.left = pred.left;
+
+                    if (index === 4) {
+                        marker.style.display = 'none';
+                    } else {
+                        marker.style.display = 'block';
                     }
                 });
 
                 mainImg.classList.remove('analyzing');
-                addSystemLog(`تم استخراج 4 توقعات، جاري تأكيد الخامس...`, true);
+                addSystemLog("تم استخراج 4 توقعات (AI1) - جاري حساب التوقع الخامس...", true);
 
                 const delays = [3000, 5000, 7000];
                 const randomDelay = delays[Math.floor(Math.random() * delays.length)];
@@ -4584,59 +4684,79 @@
                     const marker5 = document.getElementById('marker-5');
                     if (card5) card5.style.display = 'block';
                     if (marker5) marker5.style.display = 'block';
-                    addSystemLog(`تم ظهور التوقع الخامس (الأحمر المميز) بعد ${randomDelay / 1000} ثواني`, true);
+                    addSystemLog(`تم ظهور التوقع الخامس (كبير) بعد ${randomDelay / 1000} ثواني!`, true);
                 }, randomDelay);
 
-                startActiveRoundTimer(false);
-            }, 800);
+                startActiveRoundTimer();
+            }, 900);
+        }
+
+        function renderPredictions(predictions) {
+            const grid = document.getElementById('predictions-grid');
+            grid.innerHTML = '';
+
+            predictions.forEach((pred, index) => {
+                const info = fruitData[pred.id];
+                const icon = fruitSvgs[pred.id] || '';
+                const isBig = (info.type === 'BIG');
+                const cardClass = isBig ? 'big-card' : 'small-card';
+                const isFifthSpecial = (index === 4);
+                const specialClass = isFifthSpecial ? ' special-red' : '';
+                const typeBadge = isBig
+                    ? `<span class="type-dot-big"></span><span>كبير</span>`
+                    : `<span class="type-dot-small"></span><span>صغير</span>`;
+
+                const card = document.createElement('div');
+                card.id = 'pred-card-' + (index + 1);
+                card.className = `pred-card active-card ${cardClass}${specialClass}`;
+                
+                if (isFifthSpecial) {
+                    card.style.display = 'none';
+                }
+
+                card.onclick = () => {
+                    document.getElementById('fruit-training-input').value = info.name;
+                    addSystemLog(`تم تحديد [${info.name}] للتدريب السريع`);
+                };
+
+                card.innerHTML = `
+                    ${isFifthSpecial ? `<div class="special-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>فرصة خاصة</span></div>` : ''}
+                    <div class="pred-type">${typeBadge}</div>
+                    <div class="pred-title">${icon}<span>${info.name}</span></div>
+                    <div class="pred-score">دقة: ${pred.prob}% (${info.mult})</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: ${pred.prob}%"></div>
+                    </div>
+                    <div class="pred-footer"><span>${pred.reason}</span></div>
+                `;
+                grid.appendChild(card);
+            });
         }
 
         function startActiveRoundTimer(isControlRound = false) {
+            const timerEl = document.getElementById('round-timer');
+            const startBtn = document.getElementById('start-round-btn');
+            
             currentRoundTime = 35; 
-            const btn = document.getElementById('start-round-btn');
-            const timerDisplay = document.getElementById('round-timer');
+            timerEl.innerText = currentRoundTime + "s";
+            startBtn.innerText = `انتظر انتهاء الجولة (${currentRoundTime}s)...`;
 
-            btn.disabled = true;
-            btn.textContent = isControlRound
-                ? `جولة سيرفر الكنترول نشطة (${currentRoundTime})`
-                : `جاري المراقبة (${currentRoundTime})`;
-            timerDisplay.textContent = currentRoundTime;
-
-            clearInterval(roundInterval);
             roundInterval = setInterval(() => {
                 currentRoundTime--;
-                timerDisplay.textContent = currentRoundTime;
-                btn.textContent = isControlRound
-                    ? `جولة سيرفر الكنترول نشطة (${currentRoundTime})`
-                    : `جاري المراقبة (${currentRoundTime})`;
+                timerEl.innerText = currentRoundTime + "s";
+                startBtn.innerText = `انتظر انتهاء الجولة (${currentRoundTime}s)...`;
 
                 if (currentRoundTime <= 0) {
                     clearInterval(roundInterval);
-                    addSystemLog("انتهت الجولة. جاهز للجولة التالية.", false);
+                    addSystemLog("انتهت الجولة. النظام جاهز للجولة التالية.");
                     resetEngineUI();
+                    if (isControlRound) {
+                        const telemetryPanel = document.getElementById('control-telemetry-panel');
+                        if (telemetryPanel) telemetryPanel.classList.remove('show');
+                    }
+                    startControlLockMonitor();
                 }
             }, 1000);
-        }
-
-        function resetEngineUI() {
-            const btn = document.getElementById('start-round-btn');
-            const timerDisplay = document.getElementById('round-timer');
-
-            if (window.fifthCardTimeout) {
-                clearTimeout(window.fifthCardTimeout);
-            }
-
-            isGuessingAllowed = true;
-            btn.disabled = false;
-            btn.innerHTML = `<span>بدء جولة جديدة</span>${svgPlayIcon}`;
-            timerDisplay.textContent = "0";
-            updateLiveStats(false);
-        }
-
-        function updateLiveStats(isFirstLoad = false) {
-            const onlineElem = document.getElementById('online-count');
-            const randomOnline = Math.floor(Math.random() * (456 - 231 + 1)) + 231;
-            onlineElem.textContent = randomOnline;
         }
     </script>
 </body>
