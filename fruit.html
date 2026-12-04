@@ -4569,7 +4569,7 @@
             addSystemLog("تم تفعيل اشتراكك بنجاح. العقل الذكي الواحد (AI1) متصل.");
         }
 
-        function resetEngineUI() {
+        function resetEngineUI(keepMarkers = false) {
             isGuessingAllowed = true;
             currentRoundTime = 35; 
             document.getElementById('round-timer').innerText = "جاهز";
@@ -4578,8 +4578,10 @@
             startBtn.disabled = false;
             startBtn.innerHTML = `<span>بدء جولة جديدة</span>${svgPlayIcon}`;
             
-            for (let i = 1; i <= 5; i++) {
-                document.getElementById('marker-' + i).style.display = 'none';
+            if (!keepMarkers) {
+                for (let i = 1; i <= 5; i++) {
+                    document.getElementById('marker-' + i).style.display = 'none';
+                }
             }
 
             if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
@@ -4749,7 +4751,7 @@
                 if (currentRoundTime <= 0) {
                     clearInterval(roundInterval);
                     addSystemLog("انتهت الجولة. النظام جاهز للجولة التالية.");
-                    resetEngineUI();
+                    resetEngineUI(true);
                     if (isControlRound) {
                         const telemetryPanel = document.getElementById('control-telemetry-panel');
                         if (telemetryPanel) telemetryPanel.classList.remove('show');
