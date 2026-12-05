@@ -1146,10 +1146,11 @@ function generatePrediction(slots, previousSelection) {
         }
 
         // إزالة أي تكرار محتمل في الـ slots الواردة مع الحفاظ على جميع الفواكه المتاحة
+        // واستبعاد أي خانة خامسة أو إضافية/حمراء غير مرغوب فيها
         let seenSlotIds = new Set();
         let allPool = [];
         for (let s of slots) {
-            if (s && s.id !== undefined && !seenSlotIds.has(s.id)) {
+            if (s && s.id !== undefined && !seenSlotIds.has(s.id) && !s.isFifth && !s.redBox) {
                 seenSlotIds.add(s.id);
                 allPool.push(s);
             }
@@ -1170,7 +1171,7 @@ function generatePrediction(slots, previousSelection) {
         let usedIds = new Set();
 
         // اختيار 4 خانات بحرية كاملة من جميع الفواكه الـ 8 حسب تخمين الذكاء الاصطناعي
-        let pickedSlots = selectUnifiedFruitsByAI(allPool, weights, TOTAL_PREDICTION_SLOTS, usedIds);
+        let pickedSlots = selectUnifiedFruitsByAI(allPool, weights, TOTAL_PREDICTION_SLOTS, usedIds).slice(0, TOTAL_PREDICTION_SLOTS);
         for (let slot of pickedSlots) {
             let cat = SMALL_FRUIT_IDS.includes(slot.id) ? 'SMALL' : 'BIG';
             result.push(buildPrediction(slot, cat, probs, breakdown));
@@ -1184,7 +1185,7 @@ function generatePrediction(slots, previousSelection) {
             throw new Error("فشل استخراج 4 توقعات.");
         }
 
-        return result;
+        return result.slice(0, TOTAL_PREDICTION_SLOTS);
     } catch (error) {
         console.error("خطأ في الخوارزمية الأولى:", error.message);
         return null;
