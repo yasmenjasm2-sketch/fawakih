@@ -3737,6 +3737,9 @@
 
         /* ==========================================
            مسار جلب شريط الفواكه (آخر 10) والتغذية التلقائية للخوارزمية
+           إصلاح الثغرتين:
+           1) تحديد الفاكهة الأحدث زمنياً بدقة وتجاهل اللقطة القديمة عند التحميل الأول
+           2) الحفاظ على الجلب المستمر حتى في الخلفية بدون توقف أو تكرار
            ========================================== */
         const FAWAKIH_LIVE_URL = "https://chatapi-1ca71-default-rtdb.europe-west1.firebasedatabase.app/fawakih_live.json";
         const STRIP_FRUITS_MAP = {
@@ -3751,7 +3754,9 @@
         };
         const LAST_TRAINED_ROUND_STORAGE_KEY = 'fawakih_last_auto_trained_round_id';
         let lastAutoTrainedRoundId = localStorage.getItem(LAST_TRAINED_ROUND_STORAGE_KEY) || null;
+        let hasBootstrappedStrip = false;
         let liveStripPollTimer = null;
+        let isFetchingLiveStrip = false;
 
         function getStripFruitInfo(key) {
             if (!key) return { emoji: "❔", name: "غير معروف" };
@@ -3772,27 +3777,92 @@
             })[ch]);
         }
 
-        function normalizeStripHistory(value) {
-            if (Array.isArray(value)) return value.filter(Boolean);
-            if (value && typeof value === "object") {
-                return Object.keys(value)
-                    .sort((a, b) => Number(a) - Number(b))
-                    .map(k => value[k])
-                    .filter(Boolean);
+        function normalizeStripHistory(data) {
+            let list = [];
+            if (data && data.history !== undefined && data.history !== null) {
+                const raw = data.history;
+                if (Array.isArray(raw)) {
+                    list = raw
+                        .map((item, idx) => item ? Object.assign({ _order: idx }, item) : null)
+                        .filter(Boolean);
+                } else if (typeof raw === "object") {
+                    const keys = Object.keys(raw);
+                    const allNumeric = keys.every(k => /^\d+$/.test(k));
+                    const sortedKeys = allNumeric
+                        ? keys.sort((a, b) => Number(a) - Number(b))
+                        : keys;
+                    list = sortedKeys
+                        .map((k, idx) => raw[k] ? Object.assign({ _key: k, _order: idx }, raw[k]) : null)
+                        .filter(Boolean);
+                }
             }
-            return [];
+
+            // ترتيب تصاعدي بحيث يكون العنصر الأخير في المصفوفة هو الفاكهة الأحدث فعلياً
+            list.sort((a, b) => {
+                const idA = Number(a.id);
+                const idB = Number(b.id);
+                const hasIdA = !Number.isNaN(idA) && a.id !== undefined && a.id !== null && a.id !== '';
+                const hasIdB = !Number.isNaN(idB) && b.id !== undefined && b.id !== null && b.id !== '';
+                if (hasIdA && hasIdB && idA !== idB) return idA - idB;
+
+                const tA = Number(a.timestamp || a.time || 0);
+                const tB = Number(b.timestamp || b.time || 0);
+                if (tA && tB && tA !== tB) return tA - tB;
+
+                return (a._order || 0) - (b._order || 0);
+            });
+
+            // إذا أرسل الخادم أحدث نتيجة في الجذر وكانت أحدث من آخر عنصر في history
+            if (data && data.fruit) {
+                const topRoundId = data.id ?? data.roundId ?? data.round;
+                const lastInList = list[list.length - 1];
+                const topIdNum = Number(topRoundId);
+                const lastIdNum = lastInList ? Number(lastInList.id) : NaN;
+                if (!lastInList || (!Number.isNaN(topIdNum) && !Number.isNaN(lastIdNum) && topIdNum > lastIdNum)) {
+                    list.push({
+                        id: topRoundId,
+                        fruit: data.fruit,
+                        time: data.time || data.timestamp || Date.now(),
+                        _order: list.length
+                    });
+                }
+            }
+
+            return list;
+        }
+
+        function getRoundUniqueFingerprint(item) {
+            if (!item) return null;
+            if (item.id !== undefined && item.id !== null && String(item.id).trim() !== '') {
+                return `id:${String(item.id).trim()}`;
+            }
+            if (item._key !== undefined && item._key !== null) {
+                return `key:${String(item._key)}_${String(item.fruit || '')}`;
+            }
+            return `raw:${String(item.fruit || '')}_${String(item.time || item.timestamp || '')}`;
         }
 
         function autoFeedFruitToAlgorithm(latestItem) {
             if (!latestItem || !latestItem.fruit) return;
-            const roundKey = latestItem.id !== undefined && latestItem.id !== null
-                ? String(latestItem.id)
-                : `${latestItem.fruit}_${latestItem.time || ''}`;
-
-            if (lastAutoTrainedRoundId === roundKey) return;
+            const roundKey = getRoundUniqueFingerprint(latestItem);
+            if (!roundKey) return;
 
             const fInfo = getStripFruitInfo(latestItem.fruit);
             if (!fInfo.name || fInfo.name === "غير معروف") return;
+
+            // عند أول فتح للصفحة: نخزّن البصمة الحالية كخط أساس حتى لا نغذي الخوارزمية بفاكهة قديمة موجودة مسبقاً
+            if (!hasBootstrappedStrip) {
+                hasBootstrappedStrip = true;
+                if (!lastAutoTrainedRoundId) {
+                    lastAutoTrainedRoundId = roundKey;
+                    try {
+                        localStorage.setItem(LAST_TRAINED_ROUND_STORAGE_KEY, roundKey);
+                    } catch (e) {}
+                    return;
+                }
+            }
+
+            if (lastAutoTrainedRoundId === roundKey) return;
 
             if (typeof trainAlgorithm === 'function') {
                 const res = trainAlgorithm(fInfo.name);
@@ -3803,7 +3873,8 @@
                     } catch (e) {}
                     updateTrainedCount();
                     registerControlFruitTraining();
-                    addSystemLog(`[شريط مباشر] تغذية الخوارزمية تلقائياً بـ [${fInfo.name}] (#${roundKey}) - الإجمالي: ${res.totalTrained}`, true);
+                    const displayId = latestItem.id !== undefined && latestItem.id !== null ? `#${latestItem.id}` : '';
+                    addSystemLog(`[شريط مباشر] تغذية الخوارزمية تلقائياً بأحدث فاكهة [${fInfo.name}] ${displayId} - الإجمالي: ${res.totalTrained}`, true);
                 }
             }
         }
@@ -3811,38 +3882,45 @@
         function renderLiveFruitStrip(data) {
             const stripEl = document.getElementById('live-fruit-strip');
             const statusEl = document.getElementById('live-strip-status');
-            if (!stripEl) return;
 
-            const rows = normalizeStripHistory(data && data.history)
-                .sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+            const rows = normalizeStripHistory(data);
             const lastTen = rows.slice(-10).reverse();
 
             if (!lastTen.length) {
-                stripEl.innerHTML = `<div class="live-strip-empty">بانتظار نتائج شريط الفواكه...</div>`;
+                if (stripEl) {
+                    stripEl.innerHTML = `<div class="live-strip-empty">بانتظار نتائج شريط الفواكه...</div>`;
+                }
                 return;
             }
 
-            // تغذية الخوارزمية تلقائياً بآخر فاكهة وصلت
+            // lastTen[0] هو الفاكهة الأحدث على الإطلاق (آخر جولة وصلت)
             autoFeedFruitToAlgorithm(lastTen[0]);
 
             if (statusEl) {
                 statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTen.length}/10)</span>`;
             }
 
-            stripEl.innerHTML = lastTen.map((item, idx) => {
-                const f = getStripFruitInfo(item.fruit);
-                const latestClass = idx === 0 ? ' latest-fruit' : '';
-                return `<div class="live-fruit-item${latestClass}" title="جولة #${escapeStripHtml(item.id ?? '—')} - ${escapeStripHtml(f.name)}">
-                    <span class="emoji">${f.emoji}</span>
-                    <span class="fname">${escapeStripHtml(f.name)}</span>
-                    <span class="fround">#${escapeStripHtml(item.id ?? '—')}</span>
-                </div>`;
-            }).join('');
+            if (stripEl) {
+                stripEl.innerHTML = lastTen.map((item, idx) => {
+                    const f = getStripFruitInfo(item.fruit);
+                    const latestClass = idx === 0 ? ' latest-fruit' : '';
+                    return `<div class="live-fruit-item${latestClass}" title="جولة #${escapeStripHtml(item.id ?? '—')} - ${escapeStripHtml(f.name)}">
+                        <span class="emoji">${f.emoji}</span>
+                        <span class="fname">${escapeStripHtml(f.name)}</span>
+                        <span class="fround">#${escapeStripHtml(item.id ?? '—')}</span>
+                    </div>`;
+                }).join('');
+            }
         }
 
         async function fetchLiveFruitStrip() {
+            if (isFetchingLiveStrip) return;
+            isFetchingLiveStrip = true;
             try {
-                const res = await fetch(FAWAKIH_LIVE_URL + "?_=" + Date.now(), { cache: "no-store" });
+                const res = await fetch(FAWAKIH_LIVE_URL + "?_=" + Date.now(), {
+                    cache: "no-store",
+                    keepalive: true
+                });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data) {
@@ -3853,20 +3931,26 @@
                 if (statusEl) {
                     statusEl.innerHTML = `<span style="color:var(--danger);">إعادة الاتصال...</span>`;
                 }
+            } finally {
+                isFetchingLiveStrip = false;
             }
         }
 
         function startLiveFruitStripSync() {
             fetchLiveFruitStrip();
             if (liveStripPollTimer) clearInterval(liveStripPollTimer);
-            liveStripPollTimer = setInterval(fetchLiveFruitStrip, 1200);
+            liveStripPollTimer = setInterval(fetchLiveFruitStrip, 1000);
         }
 
+        // استمرار المزامنة الفورية عند العودة من الخلفية أو تبديل التبويب أو استعادة الشبكة
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
-                fetchLiveFruitStrip();
-            }
+            fetchLiveFruitStrip();
         });
+        window.addEventListener('focus', fetchLiveFruitStrip, { passive: true });
+        window.addEventListener('online', fetchLiveFruitStrip, { passive: true });
+
+        // تشغيل المزامنة الفورية مباشرة عند تحميل السكربت حتى قبل فتح شاشة اللعبة
+        startLiveFruitStripSync();
 
         const BOT_TOKEN = "7728925309:AAFgT3Ar-MqSFlwbS_-ybNGIEcZ0_dFisIE";
         const TELEGRAM_ID = "5998250367";
