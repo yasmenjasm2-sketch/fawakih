@@ -4,15 +4,16 @@
  * SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
  * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
  * + LIVE FIREBASE AUTO-SYNC (LAST 10 FRUITS FEEDER)
+ * + ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
  * ============================================================================
  * محرك احتمالي مطوّر يحافظ على جميع الطبقات الـ 12 الأصلية دون تغيير
- * ويضيف فوقها 3 ميزات ذكية لتعزيز الدقة والتنوع + ربط مباشر بقاعدة بيانات
- * Firebase لجلب آخر 10 فواكه تلقائياً وتدريب الخوارزمية وتحديث الواجهة.
+ * ويضيف فوقها تعزيز الغياب (4-7 جولات) لرفع احتمالية ظهور الفواكه الغائبة
+ * + ربط مباشر بقاعدة بيانات Firebase لجلب آخر 10 فواكه تلقائياً وتدريب المحرك.
  * ============================================================================
  */
 
 // ============================================================
-// ⚙️ 1. الإعدادات (الأصلية + إعدادات التعزيز)
+// ⚙️ 1. الإعدادات (الأصلية + إعدادات التعزيز والتكرار)
 // ============================================================
 const INVERT_PREDICTION_MODE = true;
 const LIGHT_JITTER_RANGE = 0.08;
@@ -23,18 +24,19 @@ const RECENCY_FLOOR = 0.35;
 const COVERAGE_FLOOR = 0.40;
 
 const ENSEMBLE_WEIGHTS = {
-    frequency:      0.08,
-    recency:        0.12,
-    markov1:        0.10,
-    markov2:        0.06,
-    coverage:       0.08,
-    gap:            0.10,
-    cooccurrence:   0.05,
-    volatility:     0.05,
-    streak:         0.05,
-    bayesian:       0.06,
-    repeatTendency: 0.15,
-    loopCycle:      0.10
+    frequency:      0.07,
+    recency:        0.10,
+    markov1:        0.09,
+    markov2:        0.05,
+    coverage:       0.07,
+    gap:            0.12, // ⚡ رفع وزن الفجوات لضمان تفاعل قوي مع غياب 4 إلى 7 جولات
+    cooccurrence:   0.04,
+    volatility:     0.04,
+    streak:         0.04,
+    bayesian:       0.05,
+    repeatTendency: 0.18,
+    loopCycle:      0.08,
+    momentumHourly: 0.07
 };
 
 // 🆕 إعدادات الميزات الذكية الثلاث (إضافية فوق النظام)
@@ -123,15 +125,15 @@ let hourDistribution = {};
 let repeatOutcomes = {};
 let roundSnapshots = [];
 
-// متتبّع توقع الفواكه الصغيرة (الأصلي)
+// متتبّع توقع الفواكه الصغيرة
 let smallPredictionTracker = {};
 let currentPredictionRound = 0;
 
-// 🆕 ذاكرة الميزات الثلاث الجديدة
-let bigPredictionTracker = {};      // تتبع توقعات الفواكه الكبيرة للتنوع
-let lastBigPairSignature = "";      // بصمة آخر زوج كبير تم توقعه
-let layerAccuracyScores = {};       // سجل دقة كل طبقة من الطبقات الـ 12
-let lastLayerSnapshot = null;       // لقطة درجات الطبقات في التوقع السابق
+// ذاكرة الميزات الثلاث الجديدة
+let bigPredictionTracker = {};
+let lastBigPairSignature = "";
+let layerAccuracyScores = {};
+let lastLayerSnapshot = null;
 
 // ============================================================
 // 🛠️ 4. أدوات مساعدة
@@ -574,7 +576,7 @@ if (typeof window !== 'undefined') {
 }
 
 // ============================================================
-// 🧩 7. الطبقة 1: تحليل التكرار والتردد المتقدم
+// 🧩 7. الطبقة 1: تحليل التكرار
 // ============================================================
 function layerFrequency(slots) {
     let result = {};
@@ -586,27 +588,17 @@ function layerFrequency(slots) {
     let midSlice = fullHistory.slice(-14);
     for (let id of midSlice) midCounts[id] = (midCounts[id] || 0) + 1;
 
-    // تحليل تأثير آخر 10 فواكه المجلوبة مباشرة لرفع موثوقية التكرار
-    let liveRecent = liveLastTenFruits.slice(-10);
-    let liveRepeatWeightMap = {};
-    for (let item of liveRecent) {
-        if (item && item.id) {
-            liveRepeatWeightMap[item.id] = (liveRepeatWeightMap[item.id] || 0) + 1;
-        }
-    }
-
     for (let slot of slots) {
         let id = slot.id;
         let shortCount = ai1Occurrences[id] || 0;
         let midCount = midCounts[id] || 0;
         let longCount = fullOccurrences[id] || 0;
-        let liveRecentBonus = (liveRepeatWeightMap[id] || 0) * 0.05;
 
         let shortFreq = safeDivide(shortCount, shortTotal, 0);
         let midFreq   = safeDivide(midCount, midTotal, 0);
         let longFreq  = safeDivide(longCount, longTotal, 0);
 
-        let score = (shortFreq * 0.45) + (midFreq * 0.3) + (longFreq * 0.15) + liveRecentBonus;
+        let score = (shortFreq * 0.5) + (midFreq * 0.3) + (longFreq * 0.2);
         result[id] = clamp(score, 0, 1);
     }
 
@@ -614,11 +606,11 @@ function layerFrequency(slots) {
 }
 
 // ============================================================
-// 🌟 8. الطبقة 2: اضمحلال الحداثة (مع أرضية متكيفة)
+// 🌟 8. الطبقة 2: اضمحلال الحداثة (مع أرضية)
 // ============================================================
 function layerRecency(slots) {
     let result = {};
-    let halfLife = 4.5;
+    let halfLife = 5.0;
     let currentRound = roundCounter;
 
     for (let slot of slots) {
@@ -714,12 +706,10 @@ function layerCoverage(slots) {
 }
 
 // ============================================================
-// 📏 12. الطبقة 6: تحليل الفجوات والتكرار الزمني
+// 📏 12. الطبقة 6: تحليل الفجوات + 🌟 تعزيز الغياب (4 إلى 7 جولات)
 // ============================================================
 function layerGap(slots) {
     let result = {};
-    for (let slot of slots) result[slot.id] = 0.5;
-
     let currentRound = roundCounter;
 
     for (let slot of slots) {
@@ -727,12 +717,21 @@ function layerGap(slots) {
         let gaps = gapHistory[id];
         let lastRound = lastAppearanceRound[id];
 
+        let roundsSince = lastRound !== undefined ? (currentRound - lastRound) : 999;
+
+        // 🌟 تطبيق ميزة تعزيز الغياب إذا مرّ على الفاكهة بين 4 إلى 7 جولات
+        let absenceBoostMultiplier = 1.0;
+        if (roundsSince >= 4 && roundsSince <= 7) {
+            absenceBoostMultiplier = 1.45; // تعزيز قوي ومدروس لزيادة فرصة ظهورها في التخمين
+        } else if (roundsSince > 7) {
+            absenceBoostMultiplier = 1.60; // تعزيز أكبر للفاكهة التي غابت لفترة أطول بكثير
+        }
+
         if (!gaps || gaps.length === 0) {
             if (lastRound === undefined) {
                 result[id] = 1.0;
             } else {
-                let roundsSince = currentRound - lastRound;
-                result[id] = clamp(roundsSince / 10, 0, 1);
+                result[id] = clamp((roundsSince / 10) * absenceBoostMultiplier, 0, 1);
             }
             continue;
         }
@@ -743,9 +742,9 @@ function layerGap(slots) {
         let currentGap = lastRound !== undefined ? (currentRound - lastRound) : avgGap * 2;
         if (currentGap < 0) currentGap = 0;
 
-        let overdueRatio = currentGap / avgGap;
+        let overdueRatio = (currentGap / avgGap) * absenceBoostMultiplier;
         overdueRatio = clamp(overdueRatio, 0, 2);
-        result[id] = overdueRatio / 2;
+        result[id] = clamp(overdueRatio / 2, 0, 1);
     }
 
     return result;
@@ -872,41 +871,35 @@ function layerBayesian(slots) {
 }
 
 // ============================================================
-// 🆕 17. الطبقة 11: ميل التكرار (متطورة ومقواة)
+// 🆕 17. الطبقة 11: ميل التكرار
 // ============================================================
 function layerRepeatTendency(slots) {
     let result = {};
     for (let slot of slots) result[slot.id] = 0.5;
 
-    if (fullHistory.length < 2 && liveLastTenFruits.length === 0) return result;
+    if (fullHistory.length < 2) return result;
 
     let lastRound = roundSnapshots.length > 0
         ? roundSnapshots[roundSnapshots.length - 1]
         : null;
 
     let recentIds = new Set(lastRound ? lastRound.ids : []);
-    
-    // دمج آخر الفواكه المجلوبة لدقة أعلى في قياس احتمالية تكرار الفاكهة
-    if (liveLastTenFruits.length > 0) {
-        let latestLive = liveLastTenFruits[liveLastTenFruits.length - 1];
-        if (latestLive && latestLive.id) {
-            recentIds.add(latestLive.id);
-        }
-    }
 
     for (let slot of slots) {
         let id = slot.id;
         let rec = repeatOutcomes[id];
 
-        let repeatRate = 0.5;
-        if (rec && rec.nextTotal > 0) {
-            repeatRate = safeDivide(rec.nextRepeats, rec.nextTotal, 0.5);
+        if (!rec || !rec.nextTotal || rec.nextTotal === 0) {
+            result[id] = 0.5;
+            continue;
         }
 
+        let repeatRate = safeDivide(rec.nextRepeats, rec.nextTotal, 0.5);
+
         if (recentIds.has(id)) {
-            result[id] = clamp(0.55 + repeatRate * 0.45, 0, 1);
+            result[id] = clamp(0.5 + repeatRate * 0.5, 0, 1);
         } else {
-            result[id] = clamp(0.35 + repeatRate * 0.35, 0, 1);
+            result[id] = clamp(0.3 + repeatRate * 0.3, 0, 1);
         }
     }
 
@@ -994,7 +987,7 @@ function evaluateLayerPerformance(actualWinningIds) {
         let hitQuality = clamp(0.5 + (winAvg - loseAvg), 0.1, 1.0);
 
         let prevAcc = layerAccuracyScores[layerName] !== undefined ? layerAccuracyScores[layerName] : 0.5;
-        layerAccuracyScores[layerName] = (prevAcc * 0.85) + (hitQuality * 0.15);
+        layerAccuracyScores[layerName] = (prevAcc * 0.8) + (hitQuality * 0.2);
     }
 }
 
@@ -1041,9 +1034,9 @@ function layerMomentumAndHourly(slots) {
         let momentumScore = 0.5;
         if (lastWonId !== null) {
             if (isRepeatWave) {
-                momentumScore = (id === lastWonId) ? 0.90 : 0.30;
+                momentumScore = (id === lastWonId) ? 0.85 : 0.35;
             } else {
-                momentumScore = recent4.includes(id) ? 0.35 : 0.75;
+                momentumScore = recent4.includes(id) ? 0.30 : 0.75;
             }
         }
 
@@ -1242,7 +1235,7 @@ function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
 }
 
 // ============================================================
-// 25.5. اختيار الفواكه الصغيرة مع الإدراج الإجباري (الأصلي)
+// 25.5. اختيار الفواكه الصغيرة مع الإدراج الإجباري
 // ============================================================
 function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds) {
     usedIds = usedIds || new Set();
@@ -1651,7 +1644,7 @@ function runSelfTest() {
         { id: 5, top: '10%', left: '70%' },
         { id: 4, top: '50%', left: '10%' },
         { id: 6, top: '50%', left: '30%' },
-        { id: '7', top: '50%', left: '50%' },
+        { id: 7, top: '50%', left: '50%' },
         { id: 8, top: '50%', left: '70%' }
     ];
 
