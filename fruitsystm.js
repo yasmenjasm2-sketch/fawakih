@@ -15,7 +15,7 @@
 // ⚙️ 1. الإعدادات (الأصلية + إعدادات التعزيز)
 // ============================================================
 const INVERT_PREDICTION_MODE = true;
-const LIGHT_JITTER_RANGE = 0.10;
+const LIGHT_JITTER_RANGE = 0.08;
 const MAX_WEIGHT_CAP = 45;
 const MIN_WEIGHT_FLOOR = 1;
 
@@ -206,7 +206,6 @@ function updateAIMemory(winningIds) {
 
     let roundIds = winningIds.map(Number).filter(x => !isNaN(x));
 
-    // 🆕 تحديث دقة الطبقات بناءً على الفائز الفعلي مقارنة بالتوقع السابق
     evaluateLayerPerformance(roundIds);
 
     roundSnapshots.push({
@@ -395,7 +394,6 @@ function parseFirebaseLiveLastTen(data) {
         }
     }
 
-    // ترتيب زمني تصاعدي من الأقدم إلى الأحدث
     items.sort((a, b) => {
         const idA = Number(a.id);
         const idB = Number(b.id);
@@ -410,7 +408,6 @@ function parseFirebaseLiveLastTen(data) {
         return (a._idx || 0) - (b._idx || 0);
     });
 
-    // إذا كان الجذر يحمل نتيجة أحدث من آخر عنصر في history
     if (data.fruit) {
         const rootId = data.id ?? data.roundId ?? data.round;
         const lastItem = items[items.length - 1];
@@ -454,11 +451,9 @@ function saveSeenRoundsToStorage() {
 function updateInterfaceWithLiveFeed(lastTenAscending, newlyTrainedItems) {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-    // 1) تحديث عداد التعلم في الواجهة
     const trainedEl = document.getElementById('trained-count');
     if (trainedEl) trainedEl.innerText = totalTrained;
 
-    // 2) تحديث شريط آخر 10 فواكه في الواجهة (الأحدث أولاً للعرض)
     const stripEl = document.getElementById('live-fruit-strip');
     const statusEl = document.getElementById('live-strip-status');
 
@@ -482,7 +477,6 @@ function updateInterfaceWithLiveFeed(lastTenAscending, newlyTrainedItems) {
         }
     }
 
-    // 3) تسجيل كل فاكهة جديدة في سجل النظام وإبلاغ واجهة اللعبة
     if (newlyTrainedItems && newlyTrainedItems.length > 0) {
         for (const trained of newlyTrainedItems) {
             if (typeof window.addSystemLog === 'function') {
@@ -515,7 +509,6 @@ async function syncFromFirebaseLiveDatabase() {
 
         const newlyTrained = [];
 
-        // تدريب الخوارزمية بالترتيب الزمني الصحيح على آخر 10 فواكه لم تُسجَّل بعد
         for (const item of lastTen) {
             if (!item || !item.id || !item.uniqueKey) continue;
             if (liveSeenRoundKeys.has(item.uniqueKey)) continue;
@@ -533,7 +526,6 @@ async function syncFromFirebaseLiveDatabase() {
 
         updateInterfaceWithLiveFeed(lastTen, newlyTrained);
 
-        // إرسال حدث مخصص لأي مستمع في الواجهة
         if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
             window.dispatchEvent(new CustomEvent('fawakihLiveUpdated', {
                 detail: {
@@ -570,7 +562,6 @@ function getLiveLastTenFruits() {
     return [...liveLastTenFruits];
 }
 
-// تشغيل الربط التلقائي مع قاعدة بيانات Firebase فور تحميل ملف الخوارزمية
 if (typeof window !== 'undefined') {
     startFirebaseLiveAutoTrainer(FIREBASE_SYNC_INTERVAL_MS);
     if (typeof document !== 'undefined') {
@@ -583,7 +574,7 @@ if (typeof window !== 'undefined') {
 }
 
 // ============================================================
-// 🧩 7. الطبقة 1: تحليل التكرار
+// 🧩 7. الطبقة 1: تحليل التكرار والتردد المتقدم
 // ============================================================
 function layerFrequency(slots) {
     let result = {};
@@ -595,17 +586,27 @@ function layerFrequency(slots) {
     let midSlice = fullHistory.slice(-14);
     for (let id of midSlice) midCounts[id] = (midCounts[id] || 0) + 1;
 
+    // تحليل تأثير آخر 10 فواكه المجلوبة مباشرة لرفع موثوقية التكرار
+    let liveRecent = liveLastTenFruits.slice(-10);
+    let liveRepeatWeightMap = {};
+    for (let item of liveRecent) {
+        if (item && item.id) {
+            liveRepeatWeightMap[item.id] = (liveRepeatWeightMap[item.id] || 0) + 1;
+        }
+    }
+
     for (let slot of slots) {
         let id = slot.id;
         let shortCount = ai1Occurrences[id] || 0;
         let midCount = midCounts[id] || 0;
         let longCount = fullOccurrences[id] || 0;
+        let liveRecentBonus = (liveRepeatWeightMap[id] || 0) * 0.05;
 
         let shortFreq = safeDivide(shortCount, shortTotal, 0);
         let midFreq   = safeDivide(midCount, midTotal, 0);
         let longFreq  = safeDivide(longCount, longTotal, 0);
 
-        let score = (shortFreq * 0.5) + (midFreq * 0.3) + (longFreq * 0.2);
+        let score = (shortFreq * 0.45) + (midFreq * 0.3) + (longFreq * 0.15) + liveRecentBonus;
         result[id] = clamp(score, 0, 1);
     }
 
@@ -613,11 +614,11 @@ function layerFrequency(slots) {
 }
 
 // ============================================================
-// 🌟 8. الطبقة 2: اضمحلال الحداثة (مع أرضية)
+// 🌟 8. الطبقة 2: اضمحلال الحداثة (مع أرضية متكيفة)
 // ============================================================
 function layerRecency(slots) {
     let result = {};
-    let halfLife = 5.0;
+    let halfLife = 4.5;
     let currentRound = roundCounter;
 
     for (let slot of slots) {
@@ -713,7 +714,7 @@ function layerCoverage(slots) {
 }
 
 // ============================================================
-// 📏 12. الطبقة 6: تحليل الفجوات
+// 📏 12. الطبقة 6: تحليل الفجوات والتكرار الزمني
 // ============================================================
 function layerGap(slots) {
     let result = {};
@@ -871,35 +872,41 @@ function layerBayesian(slots) {
 }
 
 // ============================================================
-// 🆕 17. الطبقة 11: ميل التكرار
+// 🆕 17. الطبقة 11: ميل التكرار (متطورة ومقواة)
 // ============================================================
 function layerRepeatTendency(slots) {
     let result = {};
     for (let slot of slots) result[slot.id] = 0.5;
 
-    if (fullHistory.length < 2) return result;
+    if (fullHistory.length < 2 && liveLastTenFruits.length === 0) return result;
 
     let lastRound = roundSnapshots.length > 0
         ? roundSnapshots[roundSnapshots.length - 1]
         : null;
 
     let recentIds = new Set(lastRound ? lastRound.ids : []);
+    
+    // دمج آخر الفواكه المجلوبة لدقة أعلى في قياس احتمالية تكرار الفاكهة
+    if (liveLastTenFruits.length > 0) {
+        let latestLive = liveLastTenFruits[liveLastTenFruits.length - 1];
+        if (latestLive && latestLive.id) {
+            recentIds.add(latestLive.id);
+        }
+    }
 
     for (let slot of slots) {
         let id = slot.id;
         let rec = repeatOutcomes[id];
 
-        if (!rec || !rec.nextTotal || rec.nextTotal === 0) {
-            result[id] = 0.5;
-            continue;
+        let repeatRate = 0.5;
+        if (rec && rec.nextTotal > 0) {
+            repeatRate = safeDivide(rec.nextRepeats, rec.nextTotal, 0.5);
         }
 
-        let repeatRate = safeDivide(rec.nextRepeats, rec.nextTotal, 0.5);
-
         if (recentIds.has(id)) {
-            result[id] = clamp(0.5 + repeatRate * 0.5, 0, 1);
+            result[id] = clamp(0.55 + repeatRate * 0.45, 0, 1);
         } else {
-            result[id] = clamp(0.3 + repeatRate * 0.3, 0, 1);
+            result[id] = clamp(0.35 + repeatRate * 0.35, 0, 1);
         }
     }
 
@@ -956,9 +963,6 @@ function layerLoopCycle(slots) {
 // 🚀 18.5. الميزة الجديدة (1 & 3): التقييم الذاتي وزخم الساعة
 // ============================================================
 
-/**
- * 🆕 الميزة 1: تقييم دقة كل طبقة بعد معرفة الفائز الفعلي (L13)
- */
 function evaluateLayerPerformance(actualWinningIds) {
     if (!lastLayerSnapshot || !actualWinningIds || actualWinningIds.length === 0) return;
 
@@ -990,13 +994,10 @@ function evaluateLayerPerformance(actualWinningIds) {
         let hitQuality = clamp(0.5 + (winAvg - loseAvg), 0.1, 1.0);
 
         let prevAcc = layerAccuracyScores[layerName] !== undefined ? layerAccuracyScores[layerName] : 0.5;
-        layerAccuracyScores[layerName] = (prevAcc * 0.8) + (hitQuality * 0.2);
+        layerAccuracyScores[layerName] = (prevAcc * 0.85) + (hitQuality * 0.15);
     }
 }
 
-/**
- * 🆕 الميزة 1: حساب الأوزان المتكيفة ديناميكياً للطبقات الـ 12
- */
 function getAdaptiveEnsembleWeights() {
     let adaptive = {};
     let blend = ENHANCEMENT_CONFIG.adaptiveLayerBlend;
@@ -1017,9 +1018,6 @@ function getAdaptiveEnsembleWeights() {
     return adaptive;
 }
 
-/**
- * 🆕 الميزة 3: طبقة تحليل زخم اللحظة + بصمة الساعة (L14)
- */
 function layerMomentumAndHourly(slots) {
     let result = {};
     let currentHour = new Date().getHours();
@@ -1043,9 +1041,9 @@ function layerMomentumAndHourly(slots) {
         let momentumScore = 0.5;
         if (lastWonId !== null) {
             if (isRepeatWave) {
-                momentumScore = (id === lastWonId) ? 0.85 : 0.35;
+                momentumScore = (id === lastWonId) ? 0.90 : 0.30;
             } else {
-                momentumScore = recent4.includes(id) ? 0.30 : 0.75;
+                momentumScore = recent4.includes(id) ? 0.35 : 0.75;
             }
         }
 
@@ -1653,7 +1651,7 @@ function runSelfTest() {
         { id: 5, top: '10%', left: '70%' },
         { id: 4, top: '50%', left: '10%' },
         { id: 6, top: '50%', left: '30%' },
-        { id: 7, top: '50%', left: '50%' },
+        { id: '7', top: '50%', left: '50%' },
         { id: 8, top: '50%', left: '70%' }
     ];
 
