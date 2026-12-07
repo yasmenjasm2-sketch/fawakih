@@ -1,16 +1,18 @@
 /**
- * ============================================================================
- * YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
- * SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
- * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
- * + LIVE FIREBASE AUTO-SYNC (LAST 10 FRUITS FEEDER)
- * + ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
- * ============================================================================
- * محرك احتمالي مطوّر يحافظ على جميع الطبقات الـ 12 الأصلية دون تغيير
- * ويضيف فوقها تعزيز الغياب (4-7 جولات) لرفع احتمالية ظهور الفواكه الغائبة
- * + ربط مباشر بقاعدة بيانات Firebase لجلب آخر 10 فواكه تلقائياً وتدريب المحرك.
- * ============================================================================
- */
+============================================================================
+YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
+SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
+[REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
+LIVE FIREBASE AUTO-SYNC (LAST 10 FRUITS FEEDER)
+ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
+============================================================================
+🆕 التعديل الوحيد المطلوب:
+   تم تخصيص خانة واحدة من الخانات الثلاث للفواكه الصغيرة بشكل إجباري
+   لتكرار الفاكهة الصغيرة التي ظهرت في الجولة السابقة (حل مشكلة الليمون).
+   الخانتان المتبقيتان يختارهما الذكاء الاصطناعي بحرية كاملة.
+   لم يتم المساس بأي طبقة أخرى أو بأي إعداد آخر.
+============================================================================
+*/
 
 // ============================================================
 // ⚙️ 1. الإعدادات (الأصلية + إعدادات التعزيز والتكرار)
@@ -24,27 +26,27 @@ const RECENCY_FLOOR = 0.35;
 const COVERAGE_FLOOR = 0.40;
 
 const ENSEMBLE_WEIGHTS = {
-    frequency:      0.07,
-    recency:        0.10,
-    markov1:        0.09,
-    markov2:        0.05,
-    coverage:       0.07,
-    gap:            0.12, // ⚡ رفع وزن الفجوات لضمان تفاعل قوي مع غياب 4 إلى 7 جولات
-    cooccurrence:   0.04,
-    volatility:     0.04,
-    streak:         0.04,
-    bayesian:       0.05,
+    frequency: 0.07,
+    recency: 0.10,
+    markov1: 0.09,
+    markov2: 0.05,
+    coverage: 0.07,
+    gap: 0.12,
+    cooccurrence: 0.04,
+    volatility: 0.04,
+    streak: 0.04,
+    bayesian: 0.05,
     repeatTendency: 0.18,
-    loopCycle:      0.08,
+    loopCycle: 0.08,
     momentumHourly: 0.07
 };
 
 // 🆕 إعدادات الميزات الذكية الثلاث (إضافية فوق النظام)
 const ENHANCEMENT_CONFIG = {
-    adaptiveLayerBlend: 0.25,     // نسبة تأثير التقييم الذاتي للطبقات
-    momentumWeight: 0.12,         // وزن طبقة زخم اللحظة والوقت (L14)
-    bigDiversityPenalty: 0.65,    // معامل تقليل تكرار نفس الفاكهة الكبيرة فوراً
-    bigOverdueBoost: 1.35         // معامل تعزيز الفاكهة الكبيرة الغائبة طويلاً
+    adaptiveLayerBlend: 0.25,
+    momentumWeight: 0.12,
+    bigDiversityPenalty: 0.65,
+    bigOverdueBoost: 1.35
 };
 
 const MEMORY_WINDOW = 7;
@@ -59,13 +61,13 @@ const FIREBASE_SYNC_INTERVAL_MS = 1000;
 const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
 
 const LIVE_FRUIT_CODE_MAP = {
-    Orange:     { id: 1, nameAr: 'برتقال', emoji: '🍊' },
-    Lemon:      { id: 2, nameAr: 'ليمون',  emoji: '🍋' },
-    Grapes:     { id: 3, nameAr: 'عنب',    emoji: '🍇' },
-    Cherry:     { id: 4, nameAr: 'كرز',    emoji: '🍒' },
-    Apple:      { id: 5, nameAr: 'تفاح',   emoji: '🍎' },
-    Watermelon: { id: 6, nameAr: 'بطيخ',   emoji: '🍉' },
-    Mango:      { id: 7, nameAr: 'مانجو',  emoji: '🥭' },
+    Orange: { id: 1, nameAr: 'برتقال', emoji: '🍊' },
+    Lemon: { id: 2, nameAr: 'ليمون', emoji: '🍋' },
+    Grapes: { id: 3, nameAr: 'عنب', emoji: '🍇' },
+    Cherry: { id: 4, nameAr: 'كرز', emoji: '🍒' },
+    Apple: { id: 5, nameAr: 'تفاح', emoji: '🍎' },
+    Watermelon: { id: 6, nameAr: 'بطيخ', emoji: '🍉' },
+    Mango: { id: 7, nameAr: 'مانجو', emoji: '🥭' },
     Strawberry: { id: 8, nameAr: 'فراولة', emoji: '🍓' }
 };
 
@@ -207,15 +209,9 @@ function updateAIMemory(winningIds) {
     if (!winningIds || winningIds.length === 0) return;
 
     let roundIds = winningIds.map(Number).filter(x => !isNaN(x));
-
     evaluateLayerPerformance(roundIds);
-
-    roundSnapshots.push({
-        round: roundCounter,
-        ids: [...roundIds]
-    });
+    roundSnapshots.push({ round: roundCounter, ids: [...roundIds] });
     if (roundSnapshots.length > 20) roundSnapshots.shift();
-
     updateRepeatOutcomes(roundIds);
 
     for (let rawId of winningIds) {
@@ -224,6 +220,7 @@ function updateAIMemory(winningIds) {
 
         ai1History.push(id);
         ai1Occurrences[id] = (ai1Occurrences[id] || 0) + 1;
+
         if (ai1History.length > MEMORY_WINDOW) {
             let forgotten = ai1History.shift();
             if (ai1Occurrences[forgotten] > 1) ai1Occurrences[forgotten]--;
@@ -255,7 +252,6 @@ function updateAIMemory(winningIds) {
 
     updateMarkovMatrices(winningIds);
     updateCooccurrence(winningIds);
-
     roundCounter++;
 }
 
@@ -264,7 +260,6 @@ function updateRepeatOutcomes(currentRoundIds) {
 
     let prevSnapshot = roundSnapshots[roundSnapshots.length - 2];
     let currSnapshot = roundSnapshots[roundSnapshots.length - 1];
-
     let currSet = new Set(currSnapshot.ids);
 
     for (let id of prevSnapshot.ids) {
@@ -289,6 +284,7 @@ function updateMarkovMatrices(winningIds) {
 
     let size = fullHistory.length;
     let start = Math.max(0, size - 5);
+
     for (let i = Math.max(1, start); i < size; i++) {
         let from = fullHistory[i - 1];
         let to = fullHistory[i];
@@ -335,6 +331,7 @@ function trainAlgorithm(fruitName) {
     updateAIMemory([foundId]);
     learningBoost[foundId] = (learningBoost[foundId] || 0) + 1;
     totalTrained++;
+
     trainedFruitsLog.push({
         name: FRUIT_NAMES_AR[foundId] || fruitName.trim(),
         id: foundId,
@@ -354,7 +351,7 @@ function trainAlgorithm(fruitName) {
 }
 
 // ============================================================
-// 📡 6.5. قاعدة بيانات Firebase المباشرة (جلب آخر 10 فواكه وتدريب المحرك تلقائياً)
+// 📡 6.5. قاعدة بيانات Firebase المباشرة
 // ============================================================
 function resolveLiveFruitMetadata(rawFruitKey) {
     if (!rawFruitKey) return null;
@@ -402,11 +399,9 @@ function parseFirebaseLiveLastTen(data) {
         const validA = !Number.isNaN(idA) && a.id !== undefined && a.id !== null && a.id !== '';
         const validB = !Number.isNaN(idB) && b.id !== undefined && b.id !== null && b.id !== '';
         if (validA && validB && idA !== idB) return idA - idB;
-
         const tA = Number(a.timestamp || a.time || 0);
         const tB = Number(b.timestamp || b.time || 0);
         if (tA && tB && tA !== tB) return tA - tB;
-
         return (a._idx || 0) - (b._idx || 0);
     });
 
@@ -416,12 +411,7 @@ function parseFirebaseLiveLastTen(data) {
         const rootIdNum = Number(rootId);
         const lastIdNum = lastItem ? Number(lastItem.id) : NaN;
         if (!lastItem || (!Number.isNaN(rootIdNum) && !Number.isNaN(lastIdNum) && rootIdNum > lastIdNum)) {
-            items.push({
-                id: rootId,
-                fruit: data.fruit,
-                time: data.time || data.timestamp || Date.now(),
-                _idx: items.length
-            });
+            items.push({ id: rootId, fruit: data.fruit, time: data.time || data.timestamp || Date.now(), _idx: items.length });
         }
     }
 
@@ -430,7 +420,6 @@ function parseFirebaseLiveLastTen(data) {
         const uniqueKey = entry.id !== undefined && entry.id !== null && String(entry.id).trim() !== ''
             ? `id:${String(entry.id).trim()}`
             : (entry._key !== undefined ? `key:${entry._key}_${entry.fruit}` : `raw:${entry.fruit}_${orderIndex}`);
-
         return {
             uniqueKey: uniqueKey,
             roundId: entry.id ?? '—',
@@ -510,11 +499,9 @@ async function syncFromFirebaseLiveDatabase() {
         liveLastTenFruits = lastTen;
 
         const newlyTrained = [];
-
         for (const item of lastTen) {
             if (!item || !item.id || !item.uniqueKey) continue;
             if (liveSeenRoundKeys.has(item.uniqueKey)) continue;
-
             const trainRes = trainAlgorithm(item.nameAr);
             liveSeenRoundKeys.add(item.uniqueKey);
             if (trainRes && trainRes.success) {
@@ -595,18 +582,17 @@ function layerFrequency(slots) {
         let longCount = fullOccurrences[id] || 0;
 
         let shortFreq = safeDivide(shortCount, shortTotal, 0);
-        let midFreq   = safeDivide(midCount, midTotal, 0);
-        let longFreq  = safeDivide(longCount, longTotal, 0);
+        let midFreq = safeDivide(midCount, midTotal, 0);
+        let longFreq = safeDivide(longCount, longTotal, 0);
 
         let score = (shortFreq * 0.5) + (midFreq * 0.3) + (longFreq * 0.2);
         result[id] = clamp(score, 0, 1);
     }
-
     return result;
 }
 
 // ============================================================
-// 🌟 8. الطبقة 2: اضمحلال الحداثة (مع أرضية)
+// 🌟 8. الطبقة 2: اضمحلال الحداثة
 // ============================================================
 function layerRecency(slots) {
     let result = {};
@@ -616,20 +602,16 @@ function layerRecency(slots) {
     for (let slot of slots) {
         let id = slot.id;
         let lastRound = lastAppearanceRound[id];
-
         if (lastRound === undefined) {
             result[id] = 1.0;
             continue;
         }
-
         let roundsSince = currentRound - lastRound;
         if (roundsSince < 0) roundsSince = 0;
-
         let decay = 1 - Math.exp(-roundsSince / halfLife);
         let finalScore = RECENCY_FLOOR + (1 - RECENCY_FLOOR) * decay;
         result[id] = clamp(finalScore, RECENCY_FLOOR, 1);
     }
-
     return result;
 }
 
@@ -641,7 +623,6 @@ function layerMarkov1(slots) {
     for (let slot of slots) result[slot.id] = 0;
 
     if (fullHistory.length < 2) return result;
-
     let lastFruit = fullHistory[fullHistory.length - 1];
     let row = markov1Matrix[lastFruit];
     if (!row) return result;
@@ -655,7 +636,6 @@ function layerMarkov1(slots) {
         let count = row[id] || 0;
         result[id] = clamp(count / rowSum, 0, 1);
     }
-
     return result;
 }
 
@@ -667,7 +647,6 @@ function layerMarkov2(slots) {
     for (let slot of slots) result[slot.id] = 0;
 
     if (fullHistory.length < 3) return result;
-
     let size = fullHistory.length;
     let key = fullHistory[size - 2] + '_' + fullHistory[size - 1];
     let row = markov2Matrix[key];
@@ -682,7 +661,6 @@ function layerMarkov2(slots) {
         let count = row[id] || 0;
         result[id] = clamp(count / rowSum, 0, 1);
     }
-
     return result;
 }
 
@@ -706,7 +684,7 @@ function layerCoverage(slots) {
 }
 
 // ============================================================
-// 📏 12. الطبقة 6: تحليل الفجوات + 🌟 تعزيز الغياب (4 إلى 7 جولات)
+// 📏 12. الطبقة 6: تحليل الفجوات + تعزيز الغياب
 // ============================================================
 function layerGap(slots) {
     let result = {};
@@ -716,15 +694,13 @@ function layerGap(slots) {
         let id = slot.id;
         let gaps = gapHistory[id];
         let lastRound = lastAppearanceRound[id];
-
         let roundsSince = lastRound !== undefined ? (currentRound - lastRound) : 999;
 
-        // 🌟 تطبيق ميزة تعزيز الغياب إذا مرّ على الفاكهة بين 4 إلى 7 جولات
         let absenceBoostMultiplier = 1.0;
         if (roundsSince >= 4 && roundsSince <= 7) {
-            absenceBoostMultiplier = 1.45; // تعزيز قوي ومدروس لزيادة فرصة ظهورها في التخمين
+            absenceBoostMultiplier = 1.45;
         } else if (roundsSince > 7) {
-            absenceBoostMultiplier = 1.60; // تعزيز أكبر للفاكهة التي غابت لفترة أطول بكثير
+            absenceBoostMultiplier = 1.60;
         }
 
         if (!gaps || gaps.length === 0) {
@@ -738,15 +714,12 @@ function layerGap(slots) {
 
         let avgGap = mean(gaps);
         if (avgGap <= 0) avgGap = 1;
-
         let currentGap = lastRound !== undefined ? (currentRound - lastRound) : avgGap * 2;
         if (currentGap < 0) currentGap = 0;
-
         let overdueRatio = (currentGap / avgGap) * absenceBoostMultiplier;
         overdueRatio = clamp(overdueRatio, 0, 2);
         result[id] = clamp(overdueRatio / 2, 0, 1);
     }
-
     return result;
 }
 
@@ -758,7 +731,6 @@ function layerCooccurrence(slots) {
     for (let slot of slots) result[slot.id] = 0;
 
     if (fullHistory.length < 2) return result;
-
     let recent = fullHistory.slice(-5);
     let recentSet = new Set(recent);
 
@@ -766,7 +738,6 @@ function layerCooccurrence(slots) {
         let id = slot.id;
         let row = cooccurrenceMatrix[id];
         if (!row) continue;
-
         let total = 0;
         for (let k in row) total += row[k];
         if (total === 0) continue;
@@ -779,7 +750,6 @@ function layerCooccurrence(slots) {
         }
         result[id] = clamp(coSum / total, 0, 1);
     }
-
     return result;
 }
 
@@ -793,25 +763,19 @@ function layerVolatility(slots) {
     for (let slot of slots) {
         let id = slot.id;
         let gaps = gapHistory[id];
-
         if (!gaps || gaps.length < 2) continue;
-
         let avg = mean(gaps);
         if (avg <= 0) continue;
-
         let std = stdDev(gaps);
         let cv = std / avg;
         let reliability = 1 / (1 + cv);
 
         let lastRound = lastAppearanceRound[id];
         let currentGap = lastRound !== undefined ? (roundCounter - lastRound) : avg;
-
         let overdue = currentGap / avg;
         overdue = clamp(overdue, 0, 1.5);
-
         result[id] = clamp(reliability * (overdue / 1.5), 0, 1);
     }
-
     return result;
 }
 
@@ -825,15 +789,12 @@ function layerStreak(slots) {
     for (let slot of slots) {
         let id = slot.id;
         let streaks = streakHistory[id];
-
         if (!streaks || streaks.length === 0) {
             result[id] = 0.5;
             continue;
         }
-
         let avgStreak = mean(streaks.map(s => s.length));
         if (avgStreak <= 0) avgStreak = 1;
-
         let currentStreak = streaks[streaks.length - 1];
         let currentLen = currentStreak.length;
 
@@ -847,7 +808,6 @@ function layerStreak(slots) {
             }
         }
     }
-
     return result;
 }
 
@@ -866,7 +826,6 @@ function layerBayesian(slots) {
         let score = safeDivide(count + priorStrength, total + priorStrength * n, 1 / n);
         result[id] = clamp(score * n, 0, 1);
     }
-
     return result;
 }
 
@@ -878,31 +837,23 @@ function layerRepeatTendency(slots) {
     for (let slot of slots) result[slot.id] = 0.5;
 
     if (fullHistory.length < 2) return result;
-
-    let lastRound = roundSnapshots.length > 0
-        ? roundSnapshots[roundSnapshots.length - 1]
-        : null;
-
+    let lastRound = roundSnapshots.length > 0 ? roundSnapshots[roundSnapshots.length - 1] : null;
     let recentIds = new Set(lastRound ? lastRound.ids : []);
 
     for (let slot of slots) {
         let id = slot.id;
         let rec = repeatOutcomes[id];
-
         if (!rec || !rec.nextTotal || rec.nextTotal === 0) {
             result[id] = 0.5;
             continue;
         }
-
         let repeatRate = safeDivide(rec.nextRepeats, rec.nextTotal, 0.5);
-
         if (recentIds.has(id)) {
             result[id] = clamp(0.5 + repeatRate * 0.5, 0, 1);
         } else {
             result[id] = clamp(0.3 + repeatRate * 0.3, 0, 1);
         }
     }
-
     return result;
 }
 
@@ -918,14 +869,11 @@ function layerLoopCycle(slots) {
     for (let slot of slots) {
         let id = slot.id;
         let gaps = gapHistory[id];
-
         if (!gaps || gaps.length < 3) continue;
 
         let avgGap = mean(gaps);
         let stdGap = stdDev(gaps);
-
         if (avgGap <= 0) continue;
-
         let cv = stdGap / avgGap;
 
         if (cv > 0.5) {
@@ -938,24 +886,19 @@ function layerLoopCycle(slots) {
             result[id] = 0.5;
             continue;
         }
-
         let roundsSince = currentRound - lastRound;
         let expectedRounds = avgGap;
-
         let distance = Math.abs(roundsSince - expectedRounds);
         let proximity = 1 - clamp(distance / (expectedRounds + 1), 0, 1);
         let regularity = 1 - cv;
-
         result[id] = clamp(proximity * regularity + 0.2, 0, 1);
     }
-
     return result;
 }
 
 // ============================================================
-// 🚀 18.5. الميزة الجديدة (1 & 3): التقييم الذاتي وزخم الساعة
+// 🚀 18.5. الميزة الجديدة: التقييم الذاتي وزخم الساعة
 // ============================================================
-
 function evaluateLayerPerformance(actualWinningIds) {
     if (!lastLayerSnapshot || !actualWinningIds || actualWinningIds.length === 0) return;
 
@@ -1025,10 +968,7 @@ function layerMomentumAndHourly(slots) {
 
     for (let slot of slots) {
         let id = slot.id;
-
-        let hourScore = hourTotal >= 5
-            ? safeDivide(hourData[id] || 0, hourTotal, 0.125) * 4
-            : 0.5;
+        let hourScore = hourTotal >= 5 ? safeDivide(hourData[id] || 0, hourTotal, 0.125) * 4 : 0.5;
         hourScore = clamp(hourScore, 0.1, 1.0);
 
         let momentumScore = 0.5;
@@ -1039,50 +979,38 @@ function layerMomentumAndHourly(slots) {
                 momentumScore = recent4.includes(id) ? 0.30 : 0.75;
             }
         }
-
         result[id] = clamp((hourScore * 0.45) + (momentumScore * 0.55), 0, 1);
     }
-
     return result;
 }
 
 // ============================================================
-// 🧬 19. مجمّع الطبقات (الأصلية + التعزيز الذكي)
+// 🧬 19. مجمّع الطبقات
 // ============================================================
 function computeEnsembleScores(slots, prevSel) {
-    let L_freq    = layerFrequency(slots);
-    let L_rec     = layerRecency(slots);
-    let L_m1      = layerMarkov1(slots);
-    let L_m2      = layerMarkov2(slots);
-    let L_cov     = layerCoverage(slots);
-    let L_gap     = layerGap(slots);
-    let L_co      = layerCooccurrence(slots);
-    let L_vol     = layerVolatility(slots);
-    let L_streak  = layerStreak(slots);
-    let L_bayes   = layerBayesian(slots);
-    let L_repeat  = layerRepeatTendency(slots);
-    let L_loop    = layerLoopCycle(slots);
-    let L_mom     = layerMomentumAndHourly(slots);
+    let L_freq = layerFrequency(slots);
+    let L_rec = layerRecency(slots);
+    let L_m1 = layerMarkov1(slots);
+    let L_m2 = layerMarkov2(slots);
+    let L_cov = layerCoverage(slots);
+    let L_gap = layerGap(slots);
+    let L_co = layerCooccurrence(slots);
+    let L_vol = layerVolatility(slots);
+    let L_streak = layerStreak(slots);
+    let L_bayes = layerBayesian(slots);
+    let L_repeat = layerRepeatTendency(slots);
+    let L_loop = layerLoopCycle(slots);
+    let L_mom = layerMomentumAndHourly(slots);
 
     let breakdownObj = {
-        frequency: L_freq,
-        recency: L_rec,
-        markov1: L_m1,
-        markov2: L_m2,
-        coverage: L_cov,
-        gap: L_gap,
-        cooccurrence: L_co,
-        volatility: L_vol,
-        streak: L_streak,
-        bayesian: L_bayes,
-        repeatTendency: L_repeat,
-        loopCycle: L_loop,
-        momentumHourly: L_mom
+        frequency: L_freq, recency: L_rec, markov1: L_m1, markov2: L_m2,
+        coverage: L_cov, gap: L_gap, cooccurrence: L_co, volatility: L_vol,
+        streak: L_streak, bayesian: L_bayes, repeatTendency: L_repeat,
+        loopCycle: L_loop, momentumHourly: L_mom
     };
-
     lastLayerSnapshot = breakdownObj;
-    let activeWeights = getAdaptiveEnsembleWeights();
 
+    let activeWeights = getAdaptiveEnsembleWeights();
     let prevBonus = {};
     for (let slot of slots) {
         prevBonus[slot.id] = prevSel.includes(slot.id) ? 0.05 : 0;
@@ -1091,20 +1019,19 @@ function computeEnsembleScores(slots, prevSel) {
     let ensemble = {};
     for (let slot of slots) {
         let id = slot.id;
-        let baseScore =
-            (L_freq[id]   || 0) * activeWeights.frequency +
-            (L_rec[id]    || 0) * activeWeights.recency +
-            (L_m1[id]     || 0) * activeWeights.markov1 +
-            (L_m2[id]     || 0) * activeWeights.markov2 +
-            (L_cov[id]    || 0) * activeWeights.coverage +
-            (L_gap[id]    || 0) * activeWeights.gap +
-            (L_co[id]     || 0) * activeWeights.cooccurrence +
-            (L_vol[id]    || 0) * activeWeights.volatility +
-            (L_streak[id] || 0) * activeWeights.streak +
-            (L_bayes[id]  || 0) * activeWeights.bayesian +
-            (L_repeat[id] || 0) * activeWeights.repeatTendency +
-            (L_loop[id]   || 0) * activeWeights.loopCycle +
-            prevBonus[id];
+        let baseScore = (L_freq[id] || 0) * activeWeights.frequency
+            + (L_rec[id] || 0) * activeWeights.recency
+            + (L_m1[id] || 0) * activeWeights.markov1
+            + (L_m2[id] || 0) * activeWeights.markov2
+            + (L_cov[id] || 0) * activeWeights.coverage
+            + (L_gap[id] || 0) * activeWeights.gap
+            + (L_co[id] || 0) * activeWeights.cooccurrence
+            + (L_vol[id] || 0) * activeWeights.volatility
+            + (L_streak[id] || 0) * activeWeights.streak
+            + (L_bayes[id] || 0) * activeWeights.bayesian
+            + (L_repeat[id] || 0) * activeWeights.repeatTendency
+            + (L_loop[id] || 0) * activeWeights.loopCycle
+            + prevBonus[id];
 
         let momW = ENHANCEMENT_CONFIG.momentumWeight;
         let score = (baseScore * (1 - momW)) + ((L_mom[id] || 0.5) * momW);
@@ -1113,15 +1040,11 @@ function computeEnsembleScores(slots, prevSel) {
             let boostFactor = Math.min(learningBoost[id] * 0.015, 0.12);
             score += boostFactor;
         }
-
         if (score < 0.001) score = 0.001;
         ensemble[id] = score;
     }
 
-    return {
-        scores: ensemble,
-        breakdown: breakdownObj
-    };
+    return { scores: ensemble, breakdown: breakdownObj };
 }
 
 // ============================================================
@@ -1184,10 +1107,7 @@ function calculateAllProbabilities(slots, previousSelection) {
     probs = applyLightJitter(probs);
     if (INVERT_PREDICTION_MODE) probs = invertProbabilities(probs);
 
-    return {
-        probabilities: probs,
-        breakdown: ensemble.breakdown
-    };
+    return { probabilities: probs, breakdown: ensemble.breakdown };
 }
 
 // ============================================================
@@ -1221,7 +1141,6 @@ function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
     }
 
     lotteryPool = strongShuffle(lotteryPool, 3);
-
     let picked = [];
     let pickedIds = new Set();
     for (let slot of lotteryPool) {
@@ -1235,7 +1154,7 @@ function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
 }
 
 // ============================================================
-// 25.5. اختيار الفواكه الصغيرة مع الإدراج الإجباري
+// 25.5. اختيار الفواكه الصغيرة (للخانات الحرة)
 // ============================================================
 function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds) {
     usedIds = usedIds || new Set();
@@ -1276,10 +1195,8 @@ function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds
         let remaining = items
             .filter(x => !pickedIds.has(x.slot.id))
             .map(x => x.slot);
-
         let needed = count - picked.length;
         let more = pickMultipleFromPool(remaining, weights, needed, pickedIds);
-
         for (let s of more) {
             picked.push(s);
             pickedIds.add(s.id);
@@ -1290,7 +1207,7 @@ function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds
 }
 
 // ============================================================
-// 🆕 25.6. الميزة 2: اختيار الفواكه الكبيرة بتنوع ذكي ومنع الجمود
+// 🆕 25.6. اختيار الفواكه الكبيرة بتنوع ذكي
 // ============================================================
 function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
     usedIds = usedIds || new Set();
@@ -1329,7 +1246,6 @@ function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
     for (let s of bestPick) {
         bigPredictionTracker[s.id] = currentPredictionRound;
     }
-
     return bestPick;
 }
 
@@ -1344,10 +1260,7 @@ function buildPrediction(slot, category, allProbs, breakdown) {
         if (allProbs[gid] !== undefined) groupTotal += allProbs[gid];
     }
 
-    let rawProb = groupTotal > 0
-        ? (allProbs[slot.id] / groupTotal) * 100
-        : 100 / groupIds.length;
-
+    let rawProb = groupTotal > 0 ? (allProbs[slot.id] / groupTotal) * 100 : 100 / groupIds.length;
     let probability = Math.round(rawProb * 10) / 10;
     let confidence = Math.round(clamp(probability + 25, 40, 99));
 
@@ -1388,6 +1301,7 @@ function buildPrediction(slot, category, allProbs, breakdown) {
 
 // ============================================================
 // 🎯 27. توليد 5 توقعات
+// 🆕 التعديل: خانة واحدة إجبارية لتكرار الفاكهة الصغيرة الأخيرة
 // ============================================================
 function generatePrediction(slots, previousSelection) {
     try {
@@ -1395,6 +1309,7 @@ function generatePrediction(slots, previousSelection) {
             throw new Error("بيانات الفواكه مفقودة.");
         }
 
+        // تحديث الذاكرة بالجولة السابقة (إن وجدت) قبل أي حساب
         if (previousSelection && previousSelection.length > 0) {
             updateAIMemory(previousSelection);
         }
@@ -1419,13 +1334,52 @@ function generatePrediction(slots, previousSelection) {
         let result = [];
         let usedIds = new Set();
 
-        let smallPicked = selectSmallFruitsWithForcedInclusion(smallPool, weights, 3, usedIds);
+        // ----------------------------------------------------
+        // 🆕 [التعديل الرئيسي]
+        // خانة واحدة (من أصل 3) مخصصة إجبارياً لتكرار
+        // الفاكهة الصغيرة التي ظهرت في الجولة السابقة.
+        // ----------------------------------------------------
+        let smallPicked = [];
+        let forcedRepeatSmallId = null;
+
+        if (previousSelection && previousSelection.length > 0) {
+            let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
+            let prevSmall = prevIds.filter(id => SMALL_FRUIT_IDS.includes(id));
+            if (prevSmall.length > 0) {
+                // نأخذ آخر فاكهة صغيرة ظهرت (الأحدث)
+                forcedRepeatSmallId = prevSmall[prevSmall.length - 1];
+            }
+        }
+
+        if (forcedRepeatSmallId !== null) {
+            let forcedSlot = smallPool.find(s => s.id === forcedRepeatSmallId);
+            if (forcedSlot && !usedIds.has(forcedSlot.id)) {
+                smallPicked.push(forcedSlot);
+                usedIds.add(forcedSlot.id);
+            }
+        }
+
+        // الخانتان (أو الخانات) المتبقيتان يختارهما الذكاء الاصطناعي بحرية
+        let remainingSmallCount = 3 - smallPicked.length;
+        if (remainingSmallCount > 0) {
+            let aiSmallPicked = selectSmallFruitsWithForcedInclusion(
+                smallPool, weights, remainingSmallCount, usedIds
+            );
+            for (let s of aiSmallPicked) {
+                if (!usedIds.has(s.id)) {
+                    smallPicked.push(s);
+                    usedIds.add(s.id);
+                }
+            }
+        }
+
+        // بناء كائنات التوقع للفواكه الصغيرة
         for (let slot of smallPicked) {
             result.push(buildPrediction(slot, 'SMALL', probs, breakdown));
-            usedIds.add(slot.id);
             smallPredictionTracker[slot.id] = currentPredictionRound;
         }
 
+        // الفواكه الكبيرة: اختيار ذكي متنوع
         let bigPicked = selectBigFruitsWithSmartDiversity(bigPool, weights, 2, usedIds);
         for (let slot of bigPicked) {
             result.push(buildPrediction(slot, 'BIG', probs, breakdown));
@@ -1450,6 +1404,7 @@ function generatePrediction(slots, previousSelection) {
 // ============================================================
 function getDetailedStats() {
     let fruitStats = {};
+
     for (let id in FRUIT_NAMES_AR) {
         let numId = Number(id);
         let gaps = gapHistory[numId] || [];
@@ -1462,9 +1417,7 @@ function getDetailedStats() {
             fullCount: fullOccurrences[numId] || 0,
             windowCount: ai1Occurrences[numId] || 0,
             lastRound: lastAppearanceRound[numId] !== undefined ? lastAppearanceRound[numId] : null,
-            roundsSince: lastAppearanceRound[numId] !== undefined
-                ? (roundCounter - lastAppearanceRound[numId])
-                : null,
+            roundsSince: lastAppearanceRound[numId] !== undefined ? (roundCounter - lastAppearanceRound[numId]) : null,
             avgGap: gaps.length > 0 ? Math.round(mean(gaps) * 100) / 100 : null,
             gapStd: gaps.length > 1 ? Math.round(stdDev(gaps) * 100) / 100 : null,
             totalStreaks: (streakHistory[numId] || []).length,
@@ -1472,9 +1425,7 @@ function getDetailedStats() {
             repeatTotal: rec.nextTotal || 0,
             repeatCount: rec.nextRepeats || 0,
             lastPredictedRound: lastPred !== undefined ? lastPred : null,
-            roundsSincePredicted: lastPred !== undefined
-                ? Math.max(0, currentPredictionRound - lastPred - 1)
-                : 'never'
+            roundsSincePredicted: lastPred !== undefined ? Math.max(0, currentPredictionRound - lastPred - 1) : 'never'
         };
     }
 
@@ -1531,7 +1482,6 @@ function resetLearning() {
     fullHistory = [];
     fullOccurrences = {};
     roundCounter = 0;
-
     markov1Matrix = {};
     markov2Matrix = {};
     cooccurrenceMatrix = {};
@@ -1539,18 +1489,14 @@ function resetLearning() {
     lastAppearanceRound = {};
     streakHistory = {};
     hourDistribution = {};
-
     repeatOutcomes = {};
     roundSnapshots = [];
-
     smallPredictionTracker = {};
     currentPredictionRound = 0;
-
     bigPredictionTracker = {};
     lastBigPairSignature = "";
     layerAccuracyScores = {};
     lastLayerSnapshot = null;
-
     return true;
 }
 
@@ -1594,13 +1540,9 @@ function debugPrintAllProbabilities(slots, previousSelection) {
     let calc = calculateAllProbabilities(slots, previousSelection);
     let probs = calc.probabilities;
 
-    let out = {
-        small: {},
-        big: {},
-        adaptiveLayerScores: { ...layerAccuracyScores }
-    };
-
+    let out = { small: {}, big: {}, adaptiveLayerScores: { ...layerAccuracyScores } };
     let smallTotal = 0, bigTotal = 0;
+
     for (let gid of SMALL_FRUIT_IDS) smallTotal += (probs[gid] || 0);
     for (let gid of BIG_FRUIT_IDS) bigTotal += (probs[gid] || 0);
 
@@ -1608,12 +1550,8 @@ function debugPrintAllProbabilities(slots, previousSelection) {
         let lastPred = smallPredictionTracker[gid];
         out.small[gid] = {
             nameAr: FRUIT_NAMES_AR[gid],
-            probability: smallTotal > 0
-                ? Math.round((probs[gid] / smallTotal) * 1000) / 10
-                : 25,
-            roundsSincePredicted: lastPred === undefined
-                ? 'never'
-                : Math.max(0, currentPredictionRound - lastPred - 1)
+            probability: smallTotal > 0 ? Math.round((probs[gid] / smallTotal) * 1000) / 10 : 25,
+            roundsSincePredicted: lastPred === undefined ? 'never' : Math.max(0, currentPredictionRound - lastPred - 1)
         };
     }
 
@@ -1621,12 +1559,8 @@ function debugPrintAllProbabilities(slots, previousSelection) {
         let lastPred = bigPredictionTracker[gid];
         out.big[gid] = {
             nameAr: FRUIT_NAMES_AR[gid],
-            probability: bigTotal > 0
-                ? Math.round((probs[gid] / bigTotal) * 1000) / 10
-                : 25,
-            roundsSincePredicted: lastPred === undefined
-                ? 'never'
-                : Math.max(0, currentPredictionRound - lastPred - 1)
+            probability: bigTotal > 0 ? Math.round((probs[gid] / bigTotal) * 1000) / 10 : 25,
+            roundsSincePredicted: lastPred === undefined ? 'never' : Math.max(0, currentPredictionRound - lastPred - 1)
         };
     }
 
