@@ -3,34 +3,11 @@
  * YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
  * SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
  * [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
+ * + LIVE FIREBASE AUTO-SYNC (LAST 10 FRUITS FEEDER)
  * ============================================================================
  * محرك احتمالي مطوّر يحافظ على جميع الطبقات الـ 12 الأصلية دون تغيير
- * ويضيف فوقها 3 ميزات ذكية لتعزيز الدقة والتنوع:
- *
- * 🆕 الميزات الـ 3 المضافة فوق المحرك الأصلي:
- *  1. [M1 - Adaptive Layer Weighting (L13)]:
- *     تتبع دقة كل طبقة من الطبقات الـ 12 في التنبؤ بالنتائج الفعلية، وتعديل
- *     تأثيرها ديناميكياً لصالح الطبقات الأكثر إصابة في الجلسة الحالية.
- *  2. [M2 - Big Fruit Diversity & Anti-Stagnation]:
- *     تتبع توقعات الفواكه الكبيرة (كرز، بطيخ، مانجو، فراولة) لمنع جمود
- *     نفس التشكيلة الكبيرة في جولات متتالية وإعطاء تنوع ذكي مدروس.
- *  3. [M3 - Momentum & Hourly Pattern Analyzer (L14)]:
- *     كشف إيقاع اللعبة اللحظي (وضع التكرار أم وضع التشتت) + تفعيل تحليل
- *     توزيع الساعات (hourDistribution) للتكيف مع نمط السيرفر الزمني.
- *
- * الطبقات الأساسية الـ 12 (محفوظة بالكامل):
- *  L1:  Frequency        — تحليل التكرار
- *  L2:  Recency          — اضمحلال مع أرضية
- *  L3:  Markov 1         — P(next | last)
- *  L4:  Markov 2         — P(next | last-1, last)
- *  L5:  Coverage         — تشجيع التكرار المرن
- *  L6:  Gap              — كشف الفواكه "المستحقة"
- *  L7:  Co-occurrence    — أنماط الظهور المتزامن
- *  L8:  Volatility       — موثوقية التنبؤ
- *  L9:  Streak           — كشف السلاسل
- *  L10: Bayesian         — تمهيد موحّد مضاد للتطرف
- *  L11: RepeatTendency   — ميل الفاكهة للتكرار
- *  L12: LoopCycle        — كشف الدورات القصيرة
+ * ويضيف فوقها 3 ميزات ذكية لتعزيز الدقة والتنوع + ربط مباشر بقاعدة بيانات
+ * Firebase لجلب آخر 10 فواكه تلقائياً وتدريب الخوارزمية وتحديث الواجهة.
  * ============================================================================
  */
 
@@ -73,12 +50,42 @@ const MAX_GAPS_PER_FRUIT = 20;
 const REPEAT_LOOKBACK = 10;
 
 // ============================================================
+// 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 10 فواكه)
+// ============================================================
+const FIREBASE_LIVE_FEED_URL = "https://chatapi-1ca71-default-rtdb.europe-west1.firebasedatabase.app/fawakih_live.json";
+const FIREBASE_SYNC_INTERVAL_MS = 1000;
+const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
+
+const LIVE_FRUIT_CODE_MAP = {
+    Orange:     { id: 1, nameAr: 'برتقال', emoji: '🍊' },
+    Lemon:      { id: 2, nameAr: 'ليمون',  emoji: '🍋' },
+    Grapes:     { id: 3, nameAr: 'عنب',    emoji: '🍇' },
+    Cherry:     { id: 4, nameAr: 'كرز',    emoji: '🍒' },
+    Apple:      { id: 5, nameAr: 'تفاح',   emoji: '🍎' },
+    Watermelon: { id: 6, nameAr: 'بطيخ',   emoji: '🍉' },
+    Mango:      { id: 7, nameAr: 'مانجو',  emoji: '🥭' },
+    Strawberry: { id: 8, nameAr: 'فراولة', emoji: '🍓' }
+};
+
+let liveLastTenFruits = [];
+let liveSeenRoundKeys = new Set();
+let liveSyncTimerHandle = null;
+let isLiveSyncRequestActive = false;
+
+try {
+    const savedKeys = JSON.parse(localStorage.getItem(FIREBASE_SEEN_ROUNDS_STORAGE_KEY) || "[]");
+    if (Array.isArray(savedKeys)) {
+        savedKeys.slice(-80).forEach(k => liveSeenRoundKeys.add(String(k)));
+    }
+} catch (e) {}
+
+// ============================================================
 // 🗂️ 2. قاموس الفواكه
 // ============================================================
 const fruitNameToIdMap = {
     'برتقال': 1, 'ليمون': 2, 'عنب': 3, 'كرز': 4,
     'تفاح': 5, 'بطيخ': 6, 'مانجو': 7, 'فراولة': 8,
-    'orange': 1, 'lemon': 2, 'grape': 3, 'cherry': 4,
+    'orange': 1, 'lemon': 2, 'grape': 3, 'grapes': 3, 'cherry': 4,
     'apple': 5, 'watermelon': 6, 'mango': 7, 'strawberry': 8,
     'برتق': 1, 'لمون': 2, 'عنبة': 3, 'كرزة': 4,
     'تفاحة': 5, 'بطيخة': 6, 'مانجة': 7, 'فراوله': 8
@@ -328,7 +335,7 @@ function trainAlgorithm(fruitName) {
     learningBoost[foundId] = (learningBoost[foundId] || 0) + 1;
     totalTrained++;
     trainedFruitsLog.push({
-        name: fruitName.trim(),
+        name: FRUIT_NAMES_AR[foundId] || fruitName.trim(),
         id: foundId,
         boost: learningBoost[foundId],
         round: roundCounter,
@@ -338,10 +345,241 @@ function trainAlgorithm(fruitName) {
     return {
         success: true,
         id: foundId,
+        nameAr: FRUIT_NAMES_AR[foundId] || fruitName.trim(),
         boost: learningBoost[foundId],
         totalTrained: totalTrained,
         round: roundCounter
     };
+}
+
+// ============================================================
+// 📡 6.5. قاعدة بيانات Firebase المباشرة (جلب آخر 10 فواكه وتدريب المحرك تلقائياً)
+// ============================================================
+function resolveLiveFruitMetadata(rawFruitKey) {
+    if (!rawFruitKey) return null;
+    const rawStr = String(rawFruitKey).trim();
+    if (LIVE_FRUIT_CODE_MAP[rawStr]) {
+        return LIVE_FRUIT_CODE_MAP[rawStr];
+    }
+    const lower = rawStr.toLowerCase();
+    for (const k in LIVE_FRUIT_CODE_MAP) {
+        if (k.toLowerCase() === lower || LIVE_FRUIT_CODE_MAP[k].nameAr === rawStr) {
+            return LIVE_FRUIT_CODE_MAP[k];
+        }
+    }
+    const mappedId = fruitNameToIdMap[lower];
+    if (mappedId && FRUIT_NAMES_AR[mappedId]) {
+        const foundEntry = Object.values(LIVE_FRUIT_CODE_MAP).find(x => x.id === mappedId);
+        return foundEntry || { id: mappedId, nameAr: FRUIT_NAMES_AR[mappedId], emoji: '🍒' };
+    }
+    return null;
+}
+
+function parseFirebaseLiveLastTen(data) {
+    if (!data) return [];
+    let items = [];
+
+    if (data.history !== undefined && data.history !== null) {
+        const raw = data.history;
+        if (Array.isArray(raw)) {
+            items = raw
+                .map((item, idx) => item ? Object.assign({ _idx: idx }, item) : null)
+                .filter(Boolean);
+        } else if (typeof raw === 'object') {
+            const keys = Object.keys(raw);
+            const allDigits = keys.every(k => /^\d+$/.test(k));
+            const sortedKeys = allDigits ? keys.sort((a, b) => Number(a) - Number(b)) : keys;
+            items = sortedKeys
+                .map((k, idx) => raw[k] ? Object.assign({ _key: k, _idx: idx }, raw[k]) : null)
+                .filter(Boolean);
+        }
+    }
+
+    // ترتيب زمني تصاعدي من الأقدم إلى الأحدث
+    items.sort((a, b) => {
+        const idA = Number(a.id);
+        const idB = Number(b.id);
+        const validA = !Number.isNaN(idA) && a.id !== undefined && a.id !== null && a.id !== '';
+        const validB = !Number.isNaN(idB) && b.id !== undefined && b.id !== null && b.id !== '';
+        if (validA && validB && idA !== idB) return idA - idB;
+
+        const tA = Number(a.timestamp || a.time || 0);
+        const tB = Number(b.timestamp || b.time || 0);
+        if (tA && tB && tA !== tB) return tA - tB;
+
+        return (a._idx || 0) - (b._idx || 0);
+    });
+
+    // إذا كان الجذر يحمل نتيجة أحدث من آخر عنصر في history
+    if (data.fruit) {
+        const rootId = data.id ?? data.roundId ?? data.round;
+        const lastItem = items[items.length - 1];
+        const rootIdNum = Number(rootId);
+        const lastIdNum = lastItem ? Number(lastItem.id) : NaN;
+        if (!lastItem || (!Number.isNaN(rootIdNum) && !Number.isNaN(lastIdNum) && rootIdNum > lastIdNum)) {
+            items.push({
+                id: rootId,
+                fruit: data.fruit,
+                time: data.time || data.timestamp || Date.now(),
+                _idx: items.length
+            });
+        }
+    }
+
+    return items.slice(-10).map((entry, orderIndex) => {
+        const meta = resolveLiveFruitMetadata(entry.fruit);
+        const uniqueKey = entry.id !== undefined && entry.id !== null && String(entry.id).trim() !== ''
+            ? `id:${String(entry.id).trim()}`
+            : (entry._key !== undefined ? `key:${entry._key}_${entry.fruit}` : `raw:${entry.fruit}_${orderIndex}`);
+
+        return {
+            uniqueKey: uniqueKey,
+            roundId: entry.id ?? '—',
+            rawFruit: entry.fruit,
+            id: meta ? meta.id : null,
+            nameAr: meta ? meta.nameAr : String(entry.fruit || 'غير معروف'),
+            emoji: meta ? meta.emoji : '❔',
+            time: entry.time || entry.timestamp || null
+        };
+    });
+}
+
+function saveSeenRoundsToStorage() {
+    try {
+        const arr = Array.from(liveSeenRoundKeys).slice(-80);
+        localStorage.setItem(FIREBASE_SEEN_ROUNDS_STORAGE_KEY, JSON.stringify(arr));
+    } catch (e) {}
+}
+
+function updateInterfaceWithLiveFeed(lastTenAscending, newlyTrainedItems) {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    // 1) تحديث عداد التعلم في الواجهة
+    const trainedEl = document.getElementById('trained-count');
+    if (trainedEl) trainedEl.innerText = totalTrained;
+
+    // 2) تحديث شريط آخر 10 فواكه في الواجهة (الأحدث أولاً للعرض)
+    const stripEl = document.getElementById('live-fruit-strip');
+    const statusEl = document.getElementById('live-strip-status');
+
+    if (statusEl) {
+        statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTenAscending.length}/10)</span>`;
+    }
+
+    if (stripEl) {
+        if (!lastTenAscending.length) {
+            stripEl.innerHTML = `<div class="live-strip-empty">بانتظار نتائج شريط الفواكه...</div>`;
+        } else {
+            const displayList = [...lastTenAscending].reverse();
+            stripEl.innerHTML = displayList.map((item, idx) => {
+                const latestClass = idx === 0 ? ' latest-fruit' : '';
+                return `<div class="live-fruit-item${latestClass}" title="جولة #${item.roundId} - ${item.nameAr}">
+                    <span class="emoji">${item.emoji}</span>
+                    <span class="fname">${item.nameAr}</span>
+                    <span class="fround">#${item.roundId}</span>
+                </div>`;
+            }).join('');
+        }
+    }
+
+    // 3) تسجيل كل فاكهة جديدة في سجل النظام وإبلاغ واجهة اللعبة
+    if (newlyTrainedItems && newlyTrainedItems.length > 0) {
+        for (const trained of newlyTrainedItems) {
+            if (typeof window.addSystemLog === 'function') {
+                window.addSystemLog(
+                    `[Firebase-AI] تعلم تلقائي: [${trained.nameAr}] (جولة #${trained.roundId}) • الإجمالي: ${totalTrained}`,
+                    true
+                );
+            }
+            if (typeof window.registerControlFruitTraining === 'function') {
+                window.registerControlFruitTraining();
+            }
+        }
+    }
+}
+
+async function syncFromFirebaseLiveDatabase() {
+    if (isLiveSyncRequestActive) return liveLastTenFruits;
+    isLiveSyncRequestActive = true;
+
+    try {
+        const response = await fetch(FIREBASE_LIVE_FEED_URL + "?_=" + Date.now(), {
+            cache: "no-store",
+            keepalive: true
+        });
+        if (!response.ok) return liveLastTenFruits;
+
+        const data = await response.json();
+        const lastTen = parseFirebaseLiveLastTen(data);
+        liveLastTenFruits = lastTen;
+
+        const newlyTrained = [];
+
+        // تدريب الخوارزمية بالترتيب الزمني الصحيح على آخر 10 فواكه لم تُسجَّل بعد
+        for (const item of lastTen) {
+            if (!item || !item.id || !item.uniqueKey) continue;
+            if (liveSeenRoundKeys.has(item.uniqueKey)) continue;
+
+            const trainRes = trainAlgorithm(item.nameAr);
+            liveSeenRoundKeys.add(item.uniqueKey);
+            if (trainRes && trainRes.success) {
+                newlyTrained.push(item);
+            }
+        }
+
+        if (newlyTrained.length > 0) {
+            saveSeenRoundsToStorage();
+        }
+
+        updateInterfaceWithLiveFeed(lastTen, newlyTrained);
+
+        // إرسال حدث مخصص لأي مستمع في الواجهة
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('fawakihLiveUpdated', {
+                detail: {
+                    lastTen: [...lastTen],
+                    latest: lastTen.length ? lastTen[lastTen.length - 1] : null,
+                    newlyTrained: newlyTrained,
+                    totalTrained: totalTrained
+                }
+            }));
+        }
+
+        return lastTen;
+    } catch (err) {
+        if (typeof document !== 'undefined') {
+            const statusEl = document.getElementById('live-strip-status');
+            if (statusEl) {
+                statusEl.innerHTML = `<span style="color:var(--danger);">إعادة الاتصال...</span>`;
+            }
+        }
+        return liveLastTenFruits;
+    } finally {
+        isLiveSyncRequestActive = false;
+    }
+}
+
+function startFirebaseLiveAutoTrainer(intervalMs = FIREBASE_SYNC_INTERVAL_MS) {
+    syncFromFirebaseLiveDatabase();
+    if (liveSyncTimerHandle) clearInterval(liveSyncTimerHandle);
+    liveSyncTimerHandle = setInterval(syncFromFirebaseLiveDatabase, intervalMs);
+    return true;
+}
+
+function getLiveLastTenFruits() {
+    return [...liveLastTenFruits];
+}
+
+// تشغيل الربط التلقائي مع قاعدة بيانات Firebase فور تحميل ملف الخوارزمية
+if (typeof window !== 'undefined') {
+    startFirebaseLiveAutoTrainer(FIREBASE_SYNC_INTERVAL_MS);
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            syncFromFirebaseLiveDatabase();
+        });
+    }
+    window.addEventListener('focus', () => syncFromFirebaseLiveDatabase(), { passive: true });
+    window.addEventListener('online', () => syncFromFirebaseLiveDatabase(), { passive: true });
 }
 
 // ============================================================
@@ -1260,6 +1498,7 @@ function getDetailedStats() {
         coverageFloor: COVERAGE_FLOOR,
         currentPredictionRound: currentPredictionRound,
         layerAccuracyScores: { ...layerAccuracyScores },
+        liveLastTenCount: liveLastTenFruits.length,
         fruits: fruitStats
     };
 }
@@ -1282,7 +1521,8 @@ function getLearningStats() {
         currentPredictionRound: currentPredictionRound,
         smallPredictionTracker: { ...smallPredictionTracker },
         bigPredictionTracker: { ...bigPredictionTracker },
-        layerAccuracyScores: { ...layerAccuracyScores }
+        layerAccuracyScores: { ...layerAccuracyScores },
+        liveLastTenFruits: [...liveLastTenFruits]
     };
 }
 
