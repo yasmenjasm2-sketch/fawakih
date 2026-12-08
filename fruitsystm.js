@@ -3,14 +3,13 @@
 YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
 SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
 [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
-LIVE FIREBASE AUTO-SYNC (LAST 10 FRUITS FEEDER)
+LIVE FIREBASE AUTO-SYNC (LAST 18 FRUITS FEEDER)  🆕 10 → 18
 ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
 ============================================================================
-🆕 التعديل الوحيد المطلوب:
-   تم تخصيص خانة واحدة من الخانات الثلاث للفواكه الصغيرة بشكل إجباري
-   لتكرار الفاكهة الصغيرة التي ظهرت في الجولة السابقة (حل مشكلة الليمون).
-   الخانتان المتبقيتان يختارهما الذكاء الاصطناعي بحرية كاملة.
-   لم يتم المساس بأي طبقة أخرى أو بأي إعداد آخر.
+🆕 التعديل الوحيد في هذه النسخة:
+   - أصبح محرك المزامنة يجلب آخر 18 فاكهة من فايربيس بدلاً من 10.
+   - يتعلم من كل فاكهة جديدة لم يرها سابقاً (نفس منطق liveSeenRoundKeys).
+   - باقي الخوارزميات والطبقات والإعدادات دون أي تغيير.
 ============================================================================
 */
 
@@ -54,11 +53,12 @@ const MAX_GAPS_PER_FRUIT = 20;
 const REPEAT_LOOKBACK = 10;
 
 // ============================================================
-// 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 10 فواكه)
+// 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 18 فاكهة) 🆕
 // ============================================================
 const FIREBASE_LIVE_FEED_URL = "https://chatapi-1ca71-default-rtdb.europe-west1.firebasedatabase.app/fawakih_live.json";
 const FIREBASE_SYNC_INTERVAL_MS = 1000;
 const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
+const LIVE_FRUIT_LIMIT = 18; // 🆕 عدد الفواكه المجلوبة من فايربيس
 
 const LIVE_FRUIT_CODE_MAP = {
     Orange: { id: 1, nameAr: 'برتقال', emoji: '🍊' },
@@ -71,7 +71,7 @@ const LIVE_FRUIT_CODE_MAP = {
     Strawberry: { id: 8, nameAr: 'فراولة', emoji: '🍓' }
 };
 
-let liveLastTenFruits = [];
+let liveLastTenFruits = []; // يحمل الآن حتى 18 عنصراً (الاسم محفوظ للتوافق)
 let liveSeenRoundKeys = new Set();
 let liveSyncTimerHandle = null;
 let isLiveSyncRequestActive = false;
@@ -415,7 +415,8 @@ function parseFirebaseLiveLastTen(data) {
         }
     }
 
-    return items.slice(-10).map((entry, orderIndex) => {
+    // 🆕 آخر 18 فاكهة بدلاً من 10
+    return items.slice(-LIVE_FRUIT_LIMIT).map((entry, orderIndex) => {
         const meta = resolveLiveFruitMetadata(entry.fruit);
         const uniqueKey = entry.id !== undefined && entry.id !== null && String(entry.id).trim() !== ''
             ? `id:${String(entry.id).trim()}`
@@ -449,7 +450,8 @@ function updateInterfaceWithLiveFeed(lastTenAscending, newlyTrainedItems) {
     const statusEl = document.getElementById('live-strip-status');
 
     if (statusEl) {
-        statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTenAscending.length}/10)</span>`;
+        // 🆕 عرض 18 بدلاً من 10
+        statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTenAscending.length}/${LIVE_FRUIT_LIMIT})</span>`;
     }
 
     if (stripEl) {
@@ -1301,7 +1303,7 @@ function buildPrediction(slot, category, allProbs, breakdown) {
 
 // ============================================================
 // 🎯 27. توليد 5 توقعات
-// 🆕 التعديل: خانة واحدة إجبارية لتكرار الفاكهة الصغيرة الأخيرة
+// 🆕 خانة واحدة إجبارية لتكرار الفاكهة الصغيرة الأخيرة
 // ============================================================
 function generatePrediction(slots, previousSelection) {
     try {
@@ -1309,7 +1311,6 @@ function generatePrediction(slots, previousSelection) {
             throw new Error("بيانات الفواكه مفقودة.");
         }
 
-        // تحديث الذاكرة بالجولة السابقة (إن وجدت) قبل أي حساب
         if (previousSelection && previousSelection.length > 0) {
             updateAIMemory(previousSelection);
         }
@@ -1334,11 +1335,6 @@ function generatePrediction(slots, previousSelection) {
         let result = [];
         let usedIds = new Set();
 
-        // ----------------------------------------------------
-        // 🆕 [التعديل الرئيسي]
-        // خانة واحدة (من أصل 3) مخصصة إجبارياً لتكرار
-        // الفاكهة الصغيرة التي ظهرت في الجولة السابقة.
-        // ----------------------------------------------------
         let smallPicked = [];
         let forcedRepeatSmallId = null;
 
@@ -1346,7 +1342,6 @@ function generatePrediction(slots, previousSelection) {
             let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
             let prevSmall = prevIds.filter(id => SMALL_FRUIT_IDS.includes(id));
             if (prevSmall.length > 0) {
-                // نأخذ آخر فاكهة صغيرة ظهرت (الأحدث)
                 forcedRepeatSmallId = prevSmall[prevSmall.length - 1];
             }
         }
@@ -1359,7 +1354,6 @@ function generatePrediction(slots, previousSelection) {
             }
         }
 
-        // الخانتان (أو الخانات) المتبقيتان يختارهما الذكاء الاصطناعي بحرية
         let remainingSmallCount = 3 - smallPicked.length;
         if (remainingSmallCount > 0) {
             let aiSmallPicked = selectSmallFruitsWithForcedInclusion(
@@ -1373,13 +1367,11 @@ function generatePrediction(slots, previousSelection) {
             }
         }
 
-        // بناء كائنات التوقع للفواكه الصغيرة
         for (let slot of smallPicked) {
             result.push(buildPrediction(slot, 'SMALL', probs, breakdown));
             smallPredictionTracker[slot.id] = currentPredictionRound;
         }
 
-        // الفواكه الكبيرة: اختيار ذكي متنوع
         let bigPicked = selectBigFruitsWithSmartDiversity(bigPool, weights, 2, usedIds);
         for (let slot of bigPicked) {
             result.push(buildPrediction(slot, 'BIG', probs, breakdown));
@@ -1441,6 +1433,7 @@ function getDetailedStats() {
         currentPredictionRound: currentPredictionRound,
         layerAccuracyScores: { ...layerAccuracyScores },
         liveLastTenCount: liveLastTenFruits.length,
+        liveFruitLimit: LIVE_FRUIT_LIMIT,
         fruits: fruitStats
     };
 }
@@ -1464,7 +1457,8 @@ function getLearningStats() {
         smallPredictionTracker: { ...smallPredictionTracker },
         bigPredictionTracker: { ...bigPredictionTracker },
         layerAccuracyScores: { ...layerAccuracyScores },
-        liveLastTenFruits: [...liveLastTenFruits]
+        liveLastTenFruits: [...liveLastTenFruits],
+        liveFruitLimit: LIVE_FRUIT_LIMIT
     };
 }
 
