@@ -3,13 +3,16 @@
 YALLA FRUIT - NEXUS FIRST ALGORITHM ENGINE (AI1)
 SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
 [REPEAT-AWARE + SMALL-FRUIT-ROTATION + BIG-DIVERSITY + ADAPTIVE-WEIGHTS]
-LIVE FIREBASE AUTO-SYNC (LAST 18 FRUITS FEEDER)  🆕 10 → 18
+LIVE FIREBASE AUTO-SYNC (LAST 18 FRUITS FEEDER)
 ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
 ============================================================================
-🆕 التعديل الوحيد في هذه النسخة:
-   - أصبح محرك المزامنة يجلب آخر 18 فاكهة من فايربيس بدلاً من 10.
-   - يتعلم من كل فاكهة جديدة لم يرها سابقاً (نفس منطق liveSeenRoundKeys).
-   - باقي الخوارزميات والطبقات والإعدادات دون أي تغيير.
+🆕 التعديل الأخير في هذه النسخة:
+   - 🎯 خانة التكرار الثابتة: أول خانة صغيرة (position 1) مخصصة دائماً
+     لتكرار آخر فاكهة صغيرة ظهرت في الجولة السابقة. لا تتحرك أبداً.
+   - 🆕 خانتان حرتان: تختار الخوارزمية فواكه جديدة (fresh picks) غير
+     الفاكهة الموجودة في خانة التكرار.
+   - 📊 تتبع دقة التكرار: نسجّل هل تكررت الفاكهة فعلاً أم لا.
+   - 🏷️ علامات على التوقع: isRepeatSlot + repeatSource.
 ============================================================================
 */
 
@@ -40,7 +43,7 @@ const ENSEMBLE_WEIGHTS = {
     momentumHourly: 0.07
 };
 
-// 🆕 إعدادات الميزات الذكية الثلاث (إضافية فوق النظام)
+// إعدادات الميزات الذكية الثلاث (إضافية فوق النظام)
 const ENHANCEMENT_CONFIG = {
     adaptiveLayerBlend: 0.25,
     momentumWeight: 0.12,
@@ -53,12 +56,12 @@ const MAX_GAPS_PER_FRUIT = 20;
 const REPEAT_LOOKBACK = 10;
 
 // ============================================================
-// 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 18 فاكهة) 🆕
+// 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 18 فاكهة)
 // ============================================================
 const FIREBASE_LIVE_FEED_URL = "https://chatapi-1ca71-default-rtdb.europe-west1.firebasedatabase.app/fawakih_live.json";
 const FIREBASE_SYNC_INTERVAL_MS = 1000;
 const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
-const LIVE_FRUIT_LIMIT = 18; // 🆕 عدد الفواكه المجلوبة من فايربيس
+const LIVE_FRUIT_LIMIT = 18;
 
 const LIVE_FRUIT_CODE_MAP = {
     Orange: { id: 1, nameAr: 'برتقال', emoji: '🍊' },
@@ -71,7 +74,7 @@ const LIVE_FRUIT_CODE_MAP = {
     Strawberry: { id: 8, nameAr: 'فراولة', emoji: '🍓' }
 };
 
-let liveLastTenFruits = []; // يحمل الآن حتى 18 عنصراً (الاسم محفوظ للتوافق)
+let liveLastTenFruits = [];
 let liveSeenRoundKeys = new Set();
 let liveSyncTimerHandle = null;
 let isLiveSyncRequestActive = false;
@@ -136,6 +139,10 @@ let bigPredictionTracker = {};
 let lastBigPairSignature = "";
 let layerAccuracyScores = {};
 let lastLayerSnapshot = null;
+
+// 🆕 حالة تتبع خانة التكرار الثابتة
+let lastForcedRepeatSmallId = null;
+let repeatPredictionHistory = []; // { round, predictedId, wasCorrect, fruitName }
 
 // ============================================================
 // 🛠️ 4. أدوات مساعدة
@@ -415,7 +422,6 @@ function parseFirebaseLiveLastTen(data) {
         }
     }
 
-    // 🆕 آخر 18 فاكهة بدلاً من 10
     return items.slice(-LIVE_FRUIT_LIMIT).map((entry, orderIndex) => {
         const meta = resolveLiveFruitMetadata(entry.fruit);
         const uniqueKey = entry.id !== undefined && entry.id !== null && String(entry.id).trim() !== ''
@@ -450,7 +456,6 @@ function updateInterfaceWithLiveFeed(lastTenAscending, newlyTrainedItems) {
     const statusEl = document.getElementById('live-strip-status');
 
     if (statusEl) {
-        // 🆕 عرض 18 بدلاً من 10
         statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTenAscending.length}/${LIVE_FRUIT_LIMIT})</span>`;
     }
 
@@ -1156,9 +1161,13 @@ function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
 }
 
 // ============================================================
-// 25.5. اختيار الفواكه الصغيرة (للخانات الحرة)
+// 🆕 25.5. اختيار الفواكه الصغيرة "الطازجة" (Fresh Picks)
+//        — للخانتين الحرة فقط (لا تشمل خانة التكرار المفروضة)
+//        - تستبعد الفواكه الموجودة في usedIds (خانة التكرار + أي مختارة)
+//        - تفضّل الفواكه التي لم تُتوقع مؤخراً (roundsOut الأعلى)
+//        - عند التعادل، تُرجّح حسب الوزن
 // ============================================================
-function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds) {
+function selectFreshSmallFruits(smallPool, weights, count, usedIds) {
     usedIds = usedIds || new Set();
 
     let items = smallPool
@@ -1167,7 +1176,7 @@ function selectSmallFruitsWithForcedInclusion(smallPool, weights, count, usedIds
             let lastPred = smallPredictionTracker[slot.id];
             let roundsOut;
             if (lastPred === undefined) {
-                roundsOut = 999;
+                roundsOut = 999; // لم تُتوقع أبداً → أولوية قصوى
             } else {
                 roundsOut = currentPredictionRound - lastPred - 1;
                 if (roundsOut < 0) roundsOut = 0;
@@ -1303,12 +1312,25 @@ function buildPrediction(slot, category, allProbs, breakdown) {
 
 // ============================================================
 // 🎯 27. توليد 5 توقعات
-// 🆕 خانة واحدة إجبارية لتكرار الفاكهة الصغيرة الأخيرة
+// 🆕 خانة التكرار الثابتة (position 1) + خانتان حرتان
 // ============================================================
 function generatePrediction(slots, previousSelection) {
     try {
         if (!slots || slots.length === 0) {
             throw new Error("بيانات الفواكه مفقودة.");
+        }
+
+        // 📊 تتبع: هل تكررت الفاكهة التي فرضناها في الجولة السابقة؟
+        if (lastForcedRepeatSmallId !== null && previousSelection && previousSelection.length > 0) {
+            let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
+            let wasCorrect = prevIds.includes(lastForcedRepeatSmallId);
+            repeatPredictionHistory.push({
+                round: currentPredictionRound - 1,
+                predictedId: lastForcedRepeatSmallId,
+                fruitName: FRUIT_NAMES_AR[lastForcedRepeatSmallId],
+                wasCorrect: wasCorrect
+            });
+            if (repeatPredictionHistory.length > 50) repeatPredictionHistory.shift();
         }
 
         if (previousSelection && previousSelection.length > 0) {
@@ -1334,10 +1356,18 @@ function generatePrediction(slots, previousSelection) {
 
         let result = [];
         let usedIds = new Set();
-
         let smallPicked = [];
-        let forcedRepeatSmallId = null;
 
+        // ============================================================
+        // 🎯 الخطوة 1: خانة التكرار الثابتة (position 1 — لا تتحرك أبداً)
+        //    - تحتوي على آخر فاكهة صغيرة ظهرت في الجولة السابقة.
+        //    - إذا لم تتكرر (لم تظهر في الجولة الجديدة)، الجولة القادمة
+        //      ستأخذ الفاكهة الصغيرة الجديدة تلقائياً لأن previousSelection
+        //      سيتغير (لن يحتوي على الفاكهة القديمة).
+        //    - هذا هو "التكرار الذكي": نكرر آخر ظهور، وإذا لم يتكرر
+        //      ننتقل تلقائياً للظهور الجديد.
+        // ============================================================
+        let forcedRepeatSmallId = null;
         if (previousSelection && previousSelection.length > 0) {
             let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
             let prevSmall = prevIds.filter(id => SMALL_FRUIT_IDS.includes(id));
@@ -1348,18 +1378,25 @@ function generatePrediction(slots, previousSelection) {
 
         if (forcedRepeatSmallId !== null) {
             let forcedSlot = smallPool.find(s => s.id === forcedRepeatSmallId);
-            if (forcedSlot && !usedIds.has(forcedSlot.id)) {
+            if (forcedSlot) {
                 smallPicked.push(forcedSlot);
                 usedIds.add(forcedSlot.id);
             }
         }
 
+        // ============================================================
+        // 🎯 الخطوة 2: خانتان حرتان (Fresh Picks — فواكه جديدة)
+        //    - نستبعد فاكهة خانة التكرار تلقائياً عبر usedIds.
+        //    - نفضّل الفواكه التي لم تُتوقع مؤخراً (fresh picks).
+        //    - إذا لم تتكرر فاكهة خانة التكرار، الخانتان الحرتان
+        //      تعطيان "توقعات جديدة" للخوارزمية — كما طلبت.
+        // ============================================================
         let remainingSmallCount = 3 - smallPicked.length;
         if (remainingSmallCount > 0) {
-            let aiSmallPicked = selectSmallFruitsWithForcedInclusion(
+            let freshPicks = selectFreshSmallFruits(
                 smallPool, weights, remainingSmallCount, usedIds
             );
-            for (let s of aiSmallPicked) {
+            for (let s of freshPicks) {
                 if (!usedIds.has(s.id)) {
                     smallPicked.push(s);
                     usedIds.add(s.id);
@@ -1368,10 +1405,24 @@ function generatePrediction(slots, previousSelection) {
         }
 
         for (let slot of smallPicked) {
-            result.push(buildPrediction(slot, 'SMALL', probs, breakdown));
+            let pred = buildPrediction(slot, 'SMALL', probs, breakdown);
+            if (slot.id === forcedRepeatSmallId) {
+                pred.isRepeatSlot = true;
+                pred.repeatSource = 'last_small_winner';
+            } else {
+                pred.isRepeatSlot = false;
+                pred.repeatSource = 'fresh_algorithmic';
+            }
+            result.push(pred);
             smallPredictionTracker[slot.id] = currentPredictionRound;
         }
 
+        // تحديث lastForcedRepeatSmallId للجولة القادمة
+        lastForcedRepeatSmallId = forcedRepeatSmallId;
+
+        // ============================================================
+        // 🎯 الخطوة 3: الفواكه الكبيرة (كما هو دون تغيير)
+        // ============================================================
         let bigPicked = selectBigFruitsWithSmartDiversity(bigPool, weights, 2, usedIds);
         for (let slot of bigPicked) {
             result.push(buildPrediction(slot, 'BIG', probs, breakdown));
@@ -1421,6 +1472,19 @@ function getDetailedStats() {
         };
     }
 
+    // 🆕 إحصائيات خانة التكرار
+    let repeatTotal = repeatPredictionHistory.length;
+    let repeatCorrect = repeatPredictionHistory.filter(x => x.wasCorrect).length;
+    let repeatStats = {
+        totalPredictions: repeatTotal,
+        correctRepeats: repeatCorrect,
+        successRate: repeatTotal > 0 ? Math.round((repeatCorrect / repeatTotal) * 1000) / 10 + '%' : 'N/A',
+        currentForcedId: lastForcedRepeatSmallId,
+        currentForcedName: lastForcedRepeatSmallId !== null
+            ? FRUIT_NAMES_AR[lastForcedRepeatSmallId] : null,
+        recentHistory: repeatPredictionHistory.slice(-10)
+    };
+
     return {
         roundCounter,
         totalTrained,
@@ -1434,6 +1498,7 @@ function getDetailedStats() {
         layerAccuracyScores: { ...layerAccuracyScores },
         liveLastTenCount: liveLastTenFruits.length,
         liveFruitLimit: LIVE_FRUIT_LIMIT,
+        repeatSlotStats: repeatStats,
         fruits: fruitStats
     };
 }
@@ -1458,7 +1523,9 @@ function getLearningStats() {
         bigPredictionTracker: { ...bigPredictionTracker },
         layerAccuracyScores: { ...layerAccuracyScores },
         liveLastTenFruits: [...liveLastTenFruits],
-        liveFruitLimit: LIVE_FRUIT_LIMIT
+        liveFruitLimit: LIVE_FRUIT_LIMIT,
+        lastForcedRepeatSmallId: lastForcedRepeatSmallId,
+        repeatPredictionHistorySize: repeatPredictionHistory.length
     };
 }
 
@@ -1491,6 +1558,8 @@ function resetLearning() {
     lastBigPairSignature = "";
     layerAccuracyScores = {};
     lastLayerSnapshot = null;
+    lastForcedRepeatSmallId = null;
+    repeatPredictionHistory = [];
     return true;
 }
 
@@ -1534,7 +1603,11 @@ function debugPrintAllProbabilities(slots, previousSelection) {
     let calc = calculateAllProbabilities(slots, previousSelection);
     let probs = calc.probabilities;
 
-    let out = { small: {}, big: {}, adaptiveLayerScores: { ...layerAccuracyScores } };
+    let out = {
+        small: {}, big: {},
+        adaptiveLayerScores: { ...layerAccuracyScores },
+        lastForcedRepeatSmallId: lastForcedRepeatSmallId
+    };
     let smallTotal = 0, bigTotal = 0;
 
     for (let gid of SMALL_FRUIT_IDS) smallTotal += (probs[gid] || 0);
