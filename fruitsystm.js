@@ -6,11 +6,13 @@ SMART PROBABILISTIC — 14-LAYER ADAPTIVE LEARNING ENGINE
 LIVE FIREBASE AUTO-SYNC (LAST 18 FRUITS FEEDER)
 ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
 ============================================================================
-🆕 التعديل الأخير في هذه النسخة:
+🆕 التعديل الأخير في هذه النسخة (عشوائية خفيفة):
+   - 🎲 LIGHT_JITTER_RANGE: 0.08 → 0.15  (تنوع أكبر قليلاً في الاحتمالات)
+   - 🎲 selectFreshSmallFruits: أُضيف tie-breaker عشوائي خفيف (±0.7)
+     حتى لا تتكرر نفس الفواكه الحرة في كل جولة عند تساوي الأولوية.
    - 🎯 خانة التكرار الثابتة: أول خانة صغيرة (position 1) مخصصة دائماً
      لتكرار آخر فاكهة صغيرة ظهرت في الجولة السابقة. لا تتحرك أبداً.
-   - 🆕 خانتان حرتان: تختار الخوارزمية فواكه جديدة (fresh picks) غير
-     الفاكهة الموجودة في خانة التكرار.
+   - 🆕 خانتان حرتان: تختار الخوارزمية فواكه جديدة (fresh picks).
    - 📊 تتبع دقة التكرار: نسجّل هل تكررت الفاكهة فعلاً أم لا.
    - 🏷️ علامات على التوقع: isRepeatSlot + repeatSource.
 ============================================================================
@@ -20,7 +22,7 @@ ABSENCE OVERDUE BOOST (4 TO 7 ROUNDS GAPS BOOSTER)
 // ⚙️ 1. الإعدادات (الأصلية + إعدادات التعزيز والتكرار)
 // ============================================================
 const INVERT_PREDICTION_MODE = true;
-const LIGHT_JITTER_RANGE = 0.08;
+const LIGHT_JITTER_RANGE = 0.15;   // 🎲 رُفع من 0.08 → 0.15 (عشوائية خفيفة)
 const MAX_WEIGHT_CAP = 45;
 const MIN_WEIGHT_FLOOR = 1;
 
@@ -1075,7 +1077,7 @@ function normalizeToProbabilities(scores) {
 }
 
 // ============================================================
-// 🎲 21. Jitter
+// 🎲 21. Jitter (عشوائية خفيفة)
 // ============================================================
 function applyLightJitter(probs) {
     let jittered = {};
@@ -1163,9 +1165,10 @@ function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
 // ============================================================
 // 🆕 25.5. اختيار الفواكه الصغيرة "الطازجة" (Fresh Picks)
 //        — للخانتين الحرة فقط (لا تشمل خانة التكرار المفروضة)
-//        - تستبعد الفواكه الموجودة في usedIds (خانة التكرار + أي مختارة)
+//        - تستبعد الفواكه الموجودة في usedIds
 //        - تفضّل الفواكه التي لم تُتوقع مؤخراً (roundsOut الأعلى)
-//        - عند التعادل، تُرجّح حسب الوزن
+//        - 🎲 عشوائية خفيفة: tie-breaker ±0.7 يسمح بتبديل طبيعي
+//           بين الفواكه المتقاربة في الأولوية (شوي مو كثير)
 // ============================================================
 function selectFreshSmallFruits(smallPool, weights, count, usedIds) {
     usedIds = usedIds || new Set();
@@ -1176,16 +1179,18 @@ function selectFreshSmallFruits(smallPool, weights, count, usedIds) {
             let lastPred = smallPredictionTracker[slot.id];
             let roundsOut;
             if (lastPred === undefined) {
-                roundsOut = 999; // لم تُتوقع أبداً → أولوية قصوى
+                roundsOut = 999;
             } else {
                 roundsOut = currentPredictionRound - lastPred - 1;
                 if (roundsOut < 0) roundsOut = 0;
             }
-            return { slot: slot, roundsOut: roundsOut };
+            // 🎲 عشوائية خفيفة: ±0.7 لتبديل طبيعي بين المتقاربين
+            let softRandom = (Math.random() - 0.5) * 1.4;
+            return { slot: slot, roundsOut: roundsOut, sortKey: roundsOut + softRandom };
         });
 
     items.sort((a, b) => {
-        if (b.roundsOut !== a.roundsOut) return b.roundsOut - a.roundsOut;
+        if (b.sortKey !== a.sortKey) return b.sortKey - a.sortKey;
         let wa = weights[a.slot.id] || 1;
         let wb = weights[b.slot.id] || 1;
         return wb - wa;
@@ -1361,11 +1366,8 @@ function generatePrediction(slots, previousSelection) {
         // ============================================================
         // 🎯 الخطوة 1: خانة التكرار الثابتة (position 1 — لا تتحرك أبداً)
         //    - تحتوي على آخر فاكهة صغيرة ظهرت في الجولة السابقة.
-        //    - إذا لم تتكرر (لم تظهر في الجولة الجديدة)، الجولة القادمة
-        //      ستأخذ الفاكهة الصغيرة الجديدة تلقائياً لأن previousSelection
-        //      سيتغير (لن يحتوي على الفاكهة القديمة).
-        //    - هذا هو "التكرار الذكي": نكرر آخر ظهور، وإذا لم يتكرر
-        //      ننتقل تلقائياً للظهور الجديد.
+        //    - إذا لم تتكرر، الجولة القادمة ستأخذ الفاكهة الصغيرة
+        //      الجديدة تلقائياً (لأن previousSelection سيتغير).
         // ============================================================
         let forcedRepeatSmallId = null;
         if (previousSelection && previousSelection.length > 0) {
@@ -1385,11 +1387,10 @@ function generatePrediction(slots, previousSelection) {
         }
 
         // ============================================================
-        // 🎯 الخطوة 2: خانتان حرتان (Fresh Picks — فواكه جديدة)
+        // 🎯 الخطوة 2: خانتان حرتان (Fresh Picks)
         //    - نستبعد فاكهة خانة التكرار تلقائياً عبر usedIds.
-        //    - نفضّل الفواكه التي لم تُتوقع مؤخراً (fresh picks).
-        //    - إذا لم تتكرر فاكهة خانة التكرار، الخانتان الحرتان
-        //      تعطيان "توقعات جديدة" للخوارزمية — كما طلبت.
+        //    - نفضّل الفواكه التي لم تُتوقع مؤخراً.
+        //    - 🎲 عشوائية خفيفة تمنع تكرار نفس الاختيار حرفياً.
         // ============================================================
         let remainingSmallCount = 3 - smallPicked.length;
         if (remainingSmallCount > 0) {
@@ -1472,7 +1473,6 @@ function getDetailedStats() {
         };
     }
 
-    // 🆕 إحصائيات خانة التكرار
     let repeatTotal = repeatPredictionHistory.length;
     let repeatCorrect = repeatPredictionHistory.filter(x => x.wasCorrect).length;
     let repeatStats = {
@@ -1495,6 +1495,7 @@ function getDetailedStats() {
         recencyFloor: RECENCY_FLOOR,
         coverageFloor: COVERAGE_FLOOR,
         currentPredictionRound: currentPredictionRound,
+        lightJitterRange: LIGHT_JITTER_RANGE,
         layerAccuracyScores: { ...layerAccuracyScores },
         liveLastTenCount: liveLastTenFruits.length,
         liveFruitLimit: LIVE_FRUIT_LIMIT,
@@ -1517,6 +1518,7 @@ function getLearningStats() {
         roundCounter: roundCounter,
         recencyFloor: RECENCY_FLOOR,
         coverageFloor: COVERAGE_FLOOR,
+        lightJitterRange: LIGHT_JITTER_RANGE,
         repeatSnapshots: roundSnapshots.length,
         currentPredictionRound: currentPredictionRound,
         smallPredictionTracker: { ...smallPredictionTracker },
@@ -1606,7 +1608,8 @@ function debugPrintAllProbabilities(slots, previousSelection) {
     let out = {
         small: {}, big: {},
         adaptiveLayerScores: { ...layerAccuracyScores },
-        lastForcedRepeatSmallId: lastForcedRepeatSmallId
+        lastForcedRepeatSmallId: lastForcedRepeatSmallId,
+        lightJitterRange: LIGHT_JITTER_RANGE
     };
     let smallTotal = 0, bigTotal = 0;
 
