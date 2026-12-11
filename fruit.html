@@ -3927,18 +3927,15 @@
         }
 
         const deviceId = getDeviceId();
-        let currentSentCode = null;
-        let currentSentCodeExpiresAt = 0;
+        let currentSentCode = localStorage.getItem('nexus_last_code') || null;
         let subscriptionCheckInterval = null;
         let codeTimerInterval = null;
         let currentDeviceData = null;
 
         function clearStoredLoginCode() {
             currentSentCode = null;
-            currentSentCodeExpiresAt = 0;
             try {
                 localStorage.removeItem('nexus_last_code');
-                localStorage.removeItem('nexus_last_code_exp');
             } catch (e) {}
             db.ref('login_codes/' + deviceId).remove().catch(() => {});
         }
@@ -3949,65 +3946,8 @@
             sendBtn.innerHTML = `<svg class="zodiac-icon-btn" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M12 6 L14 10 L18 10 L15 13 L16 17 L12 14.5 L8 17 L9 13 L6 10 L10 10 Z"/></svg><span>طلب رمز</span>`;
         }
 
-        function startLoginCodeCountdown(expiresAt) {
-            const sendBtn = document.querySelector('.vip-btn-send');
-            const msgEl = document.getElementById('login-msg');
-            if (codeTimerInterval) clearInterval(codeTimerInterval);
-
-            function tickLoginCode() {
-                const remMs = Number(expiresAt) - Date.now();
-                if (remMs <= 0) {
-                    clearInterval(codeTimerInterval);
-                    codeTimerInterval = null;
-                    clearStoredLoginCode();
-                    resetSendCodeButton(sendBtn);
-                    if (msgEl) {
-                        msgEl.style.color = "#FF4757";
-                        msgEl.innerText = "انتهت صلاحية رمز التحقق! يرجى طلب رمز جديد.";
-                    }
-                    return;
-                }
-                const secondsLeft = Math.ceil(remMs / 1000);
-                if (sendBtn) {
-                    sendBtn.disabled = true;
-                    sendBtn.innerHTML = `<span>انتظر (${secondsLeft})</span>`;
-                }
-            }
-
-            tickLoginCode();
-            codeTimerInterval = setInterval(tickLoginCode, 250);
-        }
-
-        function restoreActiveLoginCodeOnLoad() {
-            db.ref('login_codes/' + deviceId).once('value').then((snap) => {
-                const val = snap.val();
-                const now = Date.now();
-                if (val && val.code && !val.used && Number(val.expiresAt) > now) {
-                    currentSentCode = String(val.code);
-                    currentSentCodeExpiresAt = Number(val.expiresAt);
-                    try {
-                        localStorage.setItem('nexus_last_code', currentSentCode);
-                        localStorage.setItem('nexus_last_code_exp', String(currentSentCodeExpiresAt));
-                    } catch (e) {}
-                    startLoginCodeCountdown(currentSentCodeExpiresAt);
-                } else {
-                    clearStoredLoginCode();
-                }
-            }).catch(() => {
-                const savedCode = localStorage.getItem('nexus_last_code');
-                const savedExp = Number(localStorage.getItem('nexus_last_code_exp') || 0);
-                if (savedCode && savedExp > Date.now()) {
-                    currentSentCode = savedCode;
-                    currentSentCodeExpiresAt = savedExp;
-                    startLoginCodeCountdown(savedExp);
-                } else {
-                    clearStoredLoginCode();
-                }
-            });
-        }
-
         /* ==========================================
-           منطق الشاشة المنبثقة السفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى ينتهي الوقت)
+           منطق الشاشة المنبثقة السفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى انتهاء الوقت)
            ========================================== */
         let otpSheetInterval = null;
         let currentOtpExpiresAt = 0;
@@ -4508,7 +4448,6 @@
 
         window.onload = function() {
             listenToCurrentDeviceStatus();
-            restoreActiveLoginCodeOnLoad();
             updateTrainedCount();
             checkChannelPopup();
             syncMenuBottomNavVisibility();
@@ -4756,55 +4695,56 @@
             const msgEl = document.getElementById('login-msg');
             const sendBtn = document.querySelector('.vip-btn-send');
 
-            const activeExp = currentSentCodeExpiresAt || Number(localStorage.getItem('nexus_last_code_exp') || 0);
-            if (activeExp > Date.now()) {
-                msgEl.style.color = "#FF4757";
-                msgEl.innerText = "يوجد رمز تحقق نشط بالفعل، يرجى استخدامه أو انتظار انتهاء المهلة.";
-                return;
-            }
-
-            clearStoredLoginCode();
-
             const generatedCode = String(Math.floor(100000 + Math.random() * 900000));
-            const expiresAt = Date.now() + 60000; // صلاحية صارمة لمدة 60 ثانية فقط
-
             currentSentCode = generatedCode;
-            currentSentCodeExpiresAt = expiresAt;
             try {
                 localStorage.setItem('nexus_last_code', generatedCode);
-                localStorage.setItem('nexus_last_code_exp', String(expiresAt));
             } catch (e) {}
 
-            // حفظ الكود ووقت انتهائه في قاعدة البيانات لضمان انتهاء الصلاحية الفعلي
+            // حفظ الكود في قاعدة البيانات بدون أي وقت انتهاء حتى يظل صالحاً عند الإدخال
             db.ref('login_codes/' + deviceId).set({
                 code: generatedCode,
                 createdAt: Date.now(),
-                expiresAt: expiresAt,
                 used: false
-            });
+            }).catch(() => {});
 
-            startLoginCodeCountdown(expiresAt);
+            if (sendBtn) {
+                sendBtn.disabled = true;
+                let secondsLeft = 60;
+                sendBtn.innerHTML = `<span>انتظر (${secondsLeft})</span>`;
+                
+                if (codeTimerInterval) clearInterval(codeTimerInterval);
+                codeTimerInterval = setInterval(() => {
+                    secondsLeft--;
+                    if (secondsLeft <= 0) {
+                        clearInterval(codeTimerInterval);
+                        codeTimerInterval = null;
+                        resetSendCodeButton(sendBtn);
+                    } else {
+                        sendBtn.innerHTML = `<span>انتظر (${secondsLeft})</span>`;
+                    }
+                }, 1000);
+            }
 
             msgEl.style.color = "#38E4FF";
-            msgEl.innerText = "تم إرسال رمز التحقق بنجاح! صالح لمدة 60 ثانية فقط.";
+            msgEl.innerText = "تم إرسال رمز التحقق بنجاح!";
 
             const textMessage = `طلب اشتراك جديد في FawakihAI\n\n` +
                                 `معرف الجهاز:\n${deviceId}\n\n` +
-                                `كود التحقق:\n${generatedCode}\n\n` +
-                                `صالح لمدة 60 ثانية فقط.`;
+                                `كود التحقق:\n${generatedCode}`;
 
             const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_ID}&text=${encodeURIComponent(textMessage)}`;
 
             fetch(url, { mode: 'no-cors' })
                 .then(() => {
                     msgEl.style.color = "#00E676";
-                    msgEl.innerText = "تم إرسال طلبك! أدخل الكود خلال 60 ثانية لتأكيد الدخول.";
+                    msgEl.innerText = "تم إرسال طلبك! أدخل الكود الذي استلمته من الأدمن.";
                 })
                 .catch(() => {
                     const iframe = document.getElementById('hidden-webview-receiver');
                     iframe.src = url;
                     msgEl.style.color = "#00E676";
-                    msgEl.innerText = "تم إرسال رمز التحقق! أدخل الكود خلال 60 ثانية قبل انتهائه.";
+                    msgEl.innerText = "تم إرسال رمز التحقق! أدخل الكود الآن.";
                 });
         }
 
@@ -4822,73 +4762,39 @@
             msgEl.style.color = "#38E4FF";
             msgEl.innerText = "جاري التحقق من الرمز...";
 
-            // التحقق أولاً من كود التحقق المرتبط بالجهاز وصلاحيته الزمنية
+            function completeDeviceActivation(codeUsedValue) {
+                if (codeTimerInterval) {
+                    clearInterval(codeTimerInterval);
+                    codeTimerInterval = null;
+                }
+                clearStoredLoginCode();
+                resetSendCodeButton(sendBtn);
+
+                db.ref('devices/' + deviceId).set({
+                    deviceId: deviceId,
+                    codeUsed: codeUsedValue,
+                    status: 'pending',
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                }).then(() => {
+                    showWaiting("تم إرسال طلبك بنجاح!", "تنتظر موافقة الإدارة على تفعيل اشتراكك...");
+                }).catch(() => {
+                    msgEl.style.color = "#FF4757";
+                    msgEl.innerText = "تعذر إرسال الطلب للسيرفر، تحقق من الاتصال بالإنترنت.";
+                });
+            }
+
+            // التحقق أولاً من الكود المخزن محلياً للجهاز
+            const localCode = currentSentCode || localStorage.getItem('nexus_last_code');
+            if (localCode && String(localCode) === enteredCode) {
+                completeDeviceActivation(enteredCode);
+                return;
+            }
+
+            // التحقق من الكود المحفوظ للجهاز في قاعدة البيانات
             db.ref('login_codes/' + deviceId).once('value').then((codeSnap) => {
                 const codeRecord = codeSnap.val();
-                const now = Date.now();
-
-                if (codeRecord && codeRecord.code) {
-                    const isExpired = now >= Number(codeRecord.expiresAt || 0);
-                    if (isExpired || codeRecord.used) {
-                        clearStoredLoginCode();
-                        if (codeTimerInterval) {
-                            clearInterval(codeTimerInterval);
-                            codeTimerInterval = null;
-                        }
-                        resetSendCodeButton(sendBtn);
-                        msgEl.style.color = "#FF4757";
-                        msgEl.innerText = "انتهت صلاحية رمز التحقق! يرجى طلب رمز جديد.";
-                        return;
-                    }
-
-                    if (String(codeRecord.code) === enteredCode) {
-                        if (codeTimerInterval) {
-                            clearInterval(codeTimerInterval);
-                            codeTimerInterval = null;
-                        }
-                        clearStoredLoginCode();
-                        resetSendCodeButton(sendBtn);
-
-                        db.ref('devices/' + deviceId).set({
-                            deviceId: deviceId,
-                            codeUsed: enteredCode,
-                            status: 'pending',
-                            timestamp: firebase.database.ServerValue.TIMESTAMP
-                        }).then(() => {
-                            showWaiting("تم إرسال طلبك بنجاح!", "تنتظر موافقة الإدارة على تفعيل اشتراكك...");
-                        });
-                        return;
-                    }
-                }
-
-                // التحقق الثانوي من الكود المحلي في حال لم يكتمل الحفظ السحابي بعد
-                const localCode = currentSentCode || localStorage.getItem('nexus_last_code');
-                const localExp = currentSentCodeExpiresAt || Number(localStorage.getItem('nexus_last_code_exp') || 0);
-                if (localCode && localExp > now && enteredCode === localCode) {
-                    if (codeTimerInterval) {
-                        clearInterval(codeTimerInterval);
-                        codeTimerInterval = null;
-                    }
-                    clearStoredLoginCode();
-                    resetSendCodeButton(sendBtn);
-
-                    db.ref('devices/' + deviceId).set({
-                        deviceId: deviceId,
-                        codeUsed: enteredCode,
-                        status: 'pending',
-                        timestamp: firebase.database.ServerValue.TIMESTAMP
-                    }).then(() => {
-                        showWaiting("تم إرسال طلبك بنجاح!", "تنتظر موافقة الإدارة على تفعيل اشتراكك...");
-                    });
-                    return;
-                }
-
-                // إذا انتهى وقت الكود المحلي ولم يعد صالحاً
-                if (localCode && localExp > 0 && now >= localExp && enteredCode === localCode) {
-                    clearStoredLoginCode();
-                    resetSendCodeButton(sendBtn);
-                    msgEl.style.color = "#FF4757";
-                    msgEl.innerText = "انتهت صلاحية رمز التحقق! يرجى طلب رمز جديد.";
+                if (codeRecord && codeRecord.code && String(codeRecord.code) === enteredCode) {
+                    completeDeviceActivation(enteredCode);
                     return;
                 }
 
@@ -4896,33 +4802,19 @@
                 db.ref('vip_codes/' + enteredCode).once('value').then((vipSnap) => {
                     const vipData = vipSnap.val();
                     if (vipData && vipData.active === true) {
-                        if (vipData.expiresAt && now >= Number(vipData.expiresAt)) {
-                            db.ref('vip_codes/' + enteredCode).update({ active: false });
-                            msgEl.style.color = "#FF4757";
-                            msgEl.innerText = "انتهت صلاحية هذا الكود! يرجى طلب رمز جديد.";
-                            return;
-                        }
-
-                        db.ref('vip_codes/' + enteredCode).update({ active: false, usedBy: deviceId, usedAt: now });
-                        if (codeTimerInterval) {
-                            clearInterval(codeTimerInterval);
-                            codeTimerInterval = null;
-                        }
-                        clearStoredLoginCode();
-                        resetSendCodeButton(sendBtn);
-
-                        db.ref('devices/' + deviceId).set({
-                            deviceId: deviceId,
-                            codeUsed: enteredCode,
-                            status: 'pending',
-                            timestamp: firebase.database.ServerValue.TIMESTAMP
-                        }).then(() => {
-                            showWaiting("تم قبول الكود بنجاح!", "تنتظر موافقة الإدارة على تفعيل اشتراكك...");
-                        });
+                        db.ref('vip_codes/' + enteredCode).update({
+                            active: false,
+                            usedBy: deviceId,
+                            usedAt: Date.now()
+                        }).catch(() => {});
+                        completeDeviceActivation(enteredCode);
                     } else {
                         msgEl.style.color = "#FF4757";
-                        msgEl.innerText = "رمز التحقق غير صحيح أو منتهي الصلاحية!";
+                        msgEl.innerText = "رمز التحقق غير صحيح! تأكد من الكود وحاول مرة أخرى.";
                     }
+                }).catch(() => {
+                    msgEl.style.color = "#FF4757";
+                    msgEl.innerText = "رمز التحقق غير صحيح أو تعذر الاتصال بالسيرفر.";
                 });
             }).catch(() => {
                 msgEl.style.color = "#FF4757";
