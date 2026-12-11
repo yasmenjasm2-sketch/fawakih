@@ -8,6 +8,8 @@
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <!-- استدعاء ملف الحماية المستقل -->
+    <script src="secure-transfer.js"></script>
 
     <style>
         :root {
@@ -1093,19 +1095,6 @@
             otpCountdownTimer = setInterval(tick, 500);
         }
 
-        async function clearOtpQuietly(oldId) {
-            if (otpCountdownTimer) {
-                clearInterval(otpCountdownTimer);
-                otpCountdownTimer = null;
-            }
-            activeOtpCode = null;
-            activeOtpExpiresAt = 0;
-            if (!oldId) return;
-            try {
-                await db.ref('requests/' + oldId + '/transferOtp').remove();
-            } catch (e) {}
-        }
-
         async function verifyOldDevice() {
             const oldId = document.getElementById('old-device-id').value.trim();
             const btn = document.getElementById('btn-verify');
@@ -1163,12 +1152,8 @@
                 const otpCode = generateSixDigitOtp();
                 const expiresAt = now + OTP_DURATION_MS;
 
-                await db.ref('requests/' + oldId + '/transferOtp').set({
-                    code: otpCode,
-                    targetDeviceId: newDeviceId,
-                    createdAt: now,
-                    expiresAt: expiresAt
-                });
+                // استدعاء الدالة الآمنة من الملف المستقل
+                await SecureTransferAuth.generateOtp(db, oldId, otpCode, newDeviceId, now, expiresAt);
 
                 verifiedOldId = oldId;
                 verifiedOldData = data;
@@ -1267,7 +1252,6 @@
 
                 const otpRecord = freshData.transferOtp;
                 if (!otpRecord || !otpRecord.code || !otpRecord.expiresAt || now > otpRecord.expiresAt) {
-                    await clearOtpQuietly(verifiedOldId);
                     showMessage('transfer-message', 'error',
                         '⌛ انتهت مدة صلاحية رمز التحقق (دقيقتان). أعد إصدار رمز جديد من الخطوة 2.');
                     btn.disabled = false;
@@ -1306,37 +1290,8 @@
 
                 const remaining = freshData.expiryTimestamp - now;
 
-                await db.ref('requests/' + newDeviceId).set({
-                    deviceId: newDeviceId,
-                    code: 'TRF-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
-                    status: 'approved',
-                    timestamp: now,
-                    startTimestamp: now,
-                    approvedAt: now,
-                    expiryTimestamp: freshData.expiryTimestamp,
-                    durationDays: freshData.durationDays || null,
-                    durationLabel: freshData.durationLabel || 'منقول',
-                    originalStart: freshData.startTimestamp || freshData.timestamp || null,
-                    transferredFrom: verifiedOldId,
-                    transferredAt: now
-                });
-
-                await db.ref('requests/' + verifiedOldId).update({
-                    status: 'expired',
-                    transferredTo: newDeviceId,
-                    transferredAt: now
-                });
-
-                await clearOtpQuietly(verifiedOldId);
-
-                await db.ref('transfers_log').push({
-                    from: verifiedOldId,
-                    to: newDeviceId,
-                    remainingMs: remaining,
-                    oldExpiry: freshData.expiryTimestamp,
-                    oldLabel: freshData.durationLabel || null,
-                    timestamp: now
-                });
+                // استدعاء الدالة الآمنة من الملف المستقل لتنفيذ النقل
+                await SecureTransferAuth.executeTransfer(db, verifiedOldId, newDeviceId, freshData, remaining, now);
 
                 showSuccessScreen(remaining);
 
