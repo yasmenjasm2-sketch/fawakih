@@ -1,23 +1,14 @@
 /**
  * ملف الحماية المستقل (secure-transfer.js)
- * يحتوي على كلمة المرور المشفرة ودوال الكتابة الآمنة لقاعدة البيانات
  */
 (function() {
-    // كلمة المرور مشفرة بـ Base64 (hamzagmail2027k)
     const _encKey = "aGFtemFnbWFpbDIwMjdr";
     
-    // دالة فك التشفير الداخلية
     function _getSecureKey() {
-        try {
-            return atob(_encKey);
-        } catch (e) {
-            return ""; 
-        }
+        try { return atob(_encKey); } catch (e) { return ""; }
     }
 
-    // كائن الدوال الآمنة الذي سيتم استدعاؤه من الملف الرئيسي
     window.SecureTransferAuth = {
-        // 1. دالة إصدار رمز التحقق
         generateOtp: async function(db, oldId, otpCode, newDeviceId, now, expiresAt) {
             const password = _getSecureKey();
             if (!password) throw new Error("خطأ في مصادقة النظام");
@@ -29,11 +20,10 @@
                     createdAt: now,
                     expiresAt: expiresAt
                 },
-                adminPassword: password // مطلوب لتجاوز قواعد Firebase
+                adminPassword: password
             });
         },
 
-        // 2. دالة تنفيذ النقل
         executeTransfer: async function(db, verifiedOldId, newDeviceId, freshData, remaining, now) {
             const password = _getSecureKey();
             if (!password) throw new Error("خطأ في مصادقة النظام");
@@ -61,18 +51,23 @@
                 transferredTo: newDeviceId,
                 transferredAt: now,
                 adminPassword: password,
-                transferOtp: null // حذف الرمز
+                transferOtp: null
             });
 
-            // ج. سجل النقل
-            await db.ref('transfers_log').push({
-                from: verifiedOldId,
-                to: newDeviceId,
-                remainingMs: remaining,
-                oldExpiry: freshData.expiryTimestamp,
-                oldLabel: freshData.durationLabel || null,
-                timestamp: now
-            });
+            // ج. سجل النقل (تم تأمينه لمنع تعطل الواجهة إذا فشل السجل)
+            try {
+                await db.ref('transfers_log').push({
+                    from: verifiedOldId,
+                    to: newDeviceId,
+                    remainingMs: remaining,
+                    oldExpiry: freshData.expiryTimestamp,
+                    oldLabel: freshData.durationLabel || null,
+                    timestamp: now,
+                    adminPassword: password // إرسال كلمة المرور للسجل
+                });
+            } catch (logErr) {
+                console.warn("تم النقل بنجاح، ولكن تعذر حفظ السجل:", logErr.message);
+            }
         }
     };
 })();
