@@ -970,8 +970,6 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        // كلمة المرور السرية للنقل
-        const ADMIN_PASSWORD = 'hamzagmail2027k';
         const OTP_DURATION_MS = 2 * 60 * 1000; // دقيقتان
 
         let newDeviceId = null;
@@ -1104,10 +1102,7 @@
             activeOtpExpiresAt = 0;
             if (!oldId) return;
             try {
-                // نرسل كلمة المرور في الحذف أيضاً لكي يسمح السيرفر بذلك
-                await db.ref('requests/' + oldId + '/transferOtp').update({ adminPassword: ADMIN_PASSWORD }).then(() => {
-                    return db.ref('requests/' + oldId + '/transferOtp').remove();
-                });
+                await db.ref('requests/' + oldId + '/transferOtp').remove();
             } catch (e) {}
         }
 
@@ -1168,13 +1163,11 @@
                 const otpCode = generateSixDigitOtp();
                 const expiresAt = now + OTP_DURATION_MS;
 
-                // تم تأمين هذا الإصدار بكلمة المرور
                 await db.ref('requests/' + oldId + '/transferOtp').set({
                     code: otpCode,
                     targetDeviceId: newDeviceId,
                     createdAt: now,
-                    expiresAt: expiresAt,
-                    adminPassword: ADMIN_PASSWORD 
+                    expiresAt: expiresAt
                 });
 
                 verifiedOldId = oldId;
@@ -1313,7 +1306,6 @@
 
                 const remaining = freshData.expiryTimestamp - now;
 
-                // تأمين إنشاء الجهاز الجديد بكلمة المرور
                 await db.ref('requests/' + newDeviceId).set({
                     deviceId: newDeviceId,
                     code: 'TRF-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
@@ -1326,29 +1318,24 @@
                     durationLabel: freshData.durationLabel || 'منقول',
                     originalStart: freshData.startTimestamp || freshData.timestamp || null,
                     transferredFrom: verifiedOldId,
-                    transferredAt: now,
-                    adminPassword: ADMIN_PASSWORD
+                    transferredAt: now
                 });
 
-                // تأمين تحديث الجهاز القديم بكلمة المرور
                 await db.ref('requests/' + verifiedOldId).update({
                     status: 'expired',
                     transferredTo: newDeviceId,
-                    transferredAt: now,
-                    adminPassword: ADMIN_PASSWORD
+                    transferredAt: now
                 });
 
                 await clearOtpQuietly(verifiedOldId);
 
-                // تأمين السجل بكلمة المرور
                 await db.ref('transfers_log').push({
                     from: verifiedOldId,
                     to: newDeviceId,
                     remainingMs: remaining,
                     oldExpiry: freshData.expiryTimestamp,
                     oldLabel: freshData.durationLabel || null,
-                    timestamp: now,
-                    adminPassword: ADMIN_PASSWORD
+                    timestamp: now
                 });
 
                 showSuccessScreen(remaining);
