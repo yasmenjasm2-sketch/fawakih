@@ -2928,7 +2928,7 @@
                     <svg class="zodiac-icon-btn" viewBox="0 0 24 24">
                         <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/>
                     </svg>
-                    <span>تأكيد الدخول</span>
+                    <span>تأكيد الدخـول</span>
                 </button>
             </div>
         </div>
@@ -3754,6 +3754,8 @@
         let hasBootstrappedStrip = false;
         let liveStripPollTimer = null;
         let isFetchingLiveStrip = false;
+        let lastRenderedStripSignature = "";
+        let lastRenderedStatusSignature = "";
 
         function getStripFruitInfo(key) {
             if (!key) return { emoji: "❔", name: "غير معروف" };
@@ -3852,17 +3854,22 @@
             const lastTen = rows.slice(-10).reverse();
 
             if (!lastTen.length) {
-                if (stripEl) {
+                if (stripEl && lastRenderedStripSignature !== 'empty') {
+                    lastRenderedStripSignature = 'empty';
                     stripEl.innerHTML = `<div class="live-strip-empty">بانتظار نتائج شريط الفواكه...</div>`;
                 }
                 return;
             }
 
-            if (statusEl) {
+            const statusSig = `online:${lastTen.length}`;
+            if (statusEl && lastRenderedStatusSignature !== statusSig) {
+                lastRenderedStatusSignature = statusSig;
                 statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTen.length}/10)</span>`;
             }
 
-            if (stripEl) {
+            const stripSig = lastTen.map(item => `${item.id ?? ''}:${item.fruit ?? ''}`).join('|');
+            if (stripEl && lastRenderedStripSignature !== stripSig) {
+                lastRenderedStripSignature = stripSig;
                 stripEl.innerHTML = lastTen.map((item, idx) => {
                     const f = getStripFruitInfo(item.fruit);
                     const latestClass = idx === 0 ? ' latest-fruit' : '';
@@ -3890,7 +3897,8 @@
                 }
             } catch (e) {
                 const statusEl = document.getElementById('live-strip-status');
-                if (statusEl) {
+                if (statusEl && lastRenderedStatusSignature !== 'reconnecting') {
+                    lastRenderedStatusSignature = 'reconnecting';
                     statusEl.innerHTML = `<span style="color:var(--danger);">إعادة الاتصال...</span>`;
                 }
             } finally {
