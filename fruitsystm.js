@@ -60,7 +60,7 @@ const REPEAT_LOOKBACK = 10;
 // ============================================================
 // 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 18 فاكهة)
 // ============================================================
-const FIREBASE_LIVE_FEED_URL = "https://chatapi-1ca71-default-rtdb.europe-west1.firebasedatabase.app/fawakih_live.json";
+const FIREBASE_LIVE_FEED_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
 const FIREBASE_SYNC_INTERVAL_MS = 1000;
 const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
 const LIVE_FRUIT_LIMIT = 18;
