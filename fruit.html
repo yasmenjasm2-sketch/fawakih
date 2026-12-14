@@ -3757,7 +3757,8 @@
         });
 
         let liveStripPollTimer = null;
-        let isFetchingLiveStrip = false;
+        let lastRenderedStripSignature = "";
+        let activeStripController = null;
 
         function resolveFruit(val) {
             if (val == null) return { id: 0, ar: "—", en: "—", icon: "❓", mult: 1, color: "#64748b" };
@@ -3782,25 +3783,34 @@
             const stripEl = document.getElementById('live-fruit-strip');
             const statusEl = document.getElementById('live-strip-status');
 
-            if (!Array.isArray(history) || history.length === 0) {
-                if (stripEl) {
+            const list = Array.isArray(history)
+                ? history.filter(Boolean)
+                : (history && typeof history === 'object' ? Object.values(history).filter(Boolean) : []);
+
+            if (list.length === 0) {
+                if (stripEl && lastRenderedStripSignature !== "empty") {
+                    lastRenderedStripSignature = "empty";
                     stripEl.innerHTML = `<div class="live-strip-empty">بانتظار نتائج شريط الفواكه...</div>`;
                 }
                 return;
             }
 
-            const sorted = [...history].sort((a, b) => {
+            const sorted = [...list].sort((a, b) => {
                 const idA = Number(a.id ?? a.round_id ?? 0);
                 const idB = Number(b.id ?? b.round_id ?? 0);
                 return idB - idA;
             });
 
+            const topItems = sorted.slice(0, 10);
+            const sig = topItems.map(h => `${h.id ?? h.round_id ?? "?"}:${h.fruit ?? h.fruit_id ?? h.fruitId ?? ""}:${h.mult ?? ""}`).join("|");
+
             if (statusEl) {
-                statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${Math.min(sorted.length, 10)}/10)</span>`;
+                statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${topItems.length}/10)</span>`;
             }
 
-            if (stripEl) {
-                stripEl.innerHTML = sorted.slice(0, 10).map((h, i) => {
+            if (stripEl && sig !== lastRenderedStripSignature) {
+                lastRenderedStripSignature = sig;
+                stripEl.innerHTML = topItems.map((h, i) => {
                     const f = resolveFruit(h.fruit ?? h.fruit_id ?? h.fruitId);
                     const mult = h.mult ?? f.mult;
                     const roundId = h.id ?? h.round_id ?? "?";
@@ -3816,14 +3826,20 @@
         }
 
         async function fetchLiveFruitStrip() {
-            if (isFetchingLiveStrip) return;
-            isFetchingLiveStrip = true;
+            if (activeStripController) {
+                try { activeStripController.abort(); } catch (e) {}
+            }
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            activeStripController = controller;
+            const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+
             try {
                 const url = FIREBASE_URL + "?ts=" + Date.now();
                 const res = await fetch(url, {
                     method: "GET",
                     cache: "no-store",
-                    headers: { "Accept": "application/json" }
+                    headers: { "Accept": "application/json" },
+                    signal: controller ? controller.signal : undefined
                 });
                 if (!res.ok) throw new Error("HTTP " + res.status);
                 const data = await res.json();
@@ -3831,12 +3847,14 @@
                     renderLiveFruitStrip(data.history);
                 }
             } catch (e) {
+                if (e && e.name === 'AbortError') return;
                 const statusEl = document.getElementById('live-strip-status');
                 if (statusEl) {
                     statusEl.innerHTML = `<span style="color:var(--danger);">إعادة الاتصال...</span>`;
                 }
             } finally {
-                isFetchingLiveStrip = false;
+                if (timeoutId) clearTimeout(timeoutId);
+                if (activeStripController === controller) activeStripController = null;
             }
         }
 
