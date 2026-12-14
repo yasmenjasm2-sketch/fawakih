@@ -3738,39 +3738,34 @@
         /* ==========================================
            مسار جلب شريط الفواكه (آخر 10)
            ========================================== */
-        const FIREBASE_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
-        const FRUIT_MAP = {
-            "Orange":     { id: 1, ar: "برتقال", en: "Orange",     icon: "🍊", mult: 5,  color: "#ff9a3c" },
-            "Lemon":      { id: 2, ar: "ليمون",  en: "Lemon",      icon: "🍋", mult: 5,  color: "#ffe14d" },
-            "Grapes":     { id: 3, ar: "عنب",    en: "Grapes",     icon: "🍇", mult: 5,  color: "#a855f7" },
-            "Apple":      { id: 4, ar: "تفاح",   en: "Apple",      icon: "🍎", mult: 5,  color: "#ef4444" },
-            "Strawberry": { id: 5, ar: "فراولة", en: "Strawberry", icon: "🍓", mult: 10, color: "#ec4899" },
-            "Mango":      { id: 6, ar: "مانجو",  en: "Mango",      icon: "🥭", mult: 15, color: "#f59e0b" },
-            "Watermelon": { id: 7, ar: "بطيخ",   en: "Watermelon", icon: "🍉", mult: 25, color: "#10b981" },
-            "Cherry":     { id: 8, ar: "كرز",    en: "Cherry",     icon: "🍒", mult: 45, color: "#dc2626" }
+        const FAWAKIH_LIVE_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
+        const STRIP_FRUITS_MAP = {
+            Orange:     { emoji: "🍊", name: "برتقال" },
+            Lemon:      { emoji: "🍋", name: "ليمون" },
+            Grapes:     { emoji: "🍇", name: "عنب" },
+            Apple:      { emoji: "🍎", name: "تفاح" },
+            Strawberry: { emoji: "🍓", name: "فراولة" },
+            Mango:      { emoji: "🥭", name: "مانجو" },
+            Watermelon: { emoji: "🍉", name: "بطيخ" },
+            Cherry:     { emoji: "🍒", name: "كرز" }
         };
-        const FRUIT_BY_ID = {};
-        const FRUIT_BY_AR = {};
-        Object.values(FRUIT_MAP).forEach(f => {
-            FRUIT_BY_ID[f.id] = f;
-            FRUIT_BY_AR[f.ar] = f;
-        });
-
+        const LAST_TRAINED_ROUND_STORAGE_KEY = 'fawakih_last_auto_trained_round_id';
+        let lastAutoTrainedRoundId = localStorage.getItem(LAST_TRAINED_ROUND_STORAGE_KEY) || null;
+        let hasBootstrappedStrip = false;
         let liveStripPollTimer = null;
-        let lastRenderedStripSignature = "";
-        let activeStripController = null;
+        let isFetchingLiveStrip = false;
 
-        function resolveFruit(val) {
-            if (val == null) return { id: 0, ar: "—", en: "—", icon: "❓", mult: 1, color: "#64748b" };
-            const s = String(val).trim();
-            if (FRUIT_MAP[s]) return FRUIT_MAP[s];
-            const lower = s.toLowerCase();
-            for (const key of Object.keys(FRUIT_MAP)) {
-                if (key.toLowerCase() === lower) return FRUIT_MAP[key];
+        function getStripFruitInfo(key) {
+            if (!key) return { emoji: "❔", name: "غير معروف" };
+            const direct = STRIP_FRUITS_MAP[key];
+            if (direct) return direct;
+            const norm = String(key).trim().toLowerCase();
+            for (const k of Object.keys(STRIP_FRUITS_MAP)) {
+                if (k.toLowerCase() === norm || STRIP_FRUITS_MAP[k].name === String(key).trim()) {
+                    return STRIP_FRUITS_MAP[k];
+                }
             }
-            if (/^\d+$/.test(s) && FRUIT_BY_ID[Number(s)]) return FRUIT_BY_ID[Number(s)];
-            if (FRUIT_BY_AR[s]) return FRUIT_BY_AR[s];
-            return { id: 0, ar: s || "—", en: s || "—", icon: "❓", mult: 1, color: "#64748b" };
+            return { emoji: "❔", name: String(key) };
         }
 
         function escapeStripHtml(val) {
@@ -3779,82 +3774,127 @@
             })[ch]);
         }
 
-        function renderLiveFruitStrip(history) {
+        function normalizeStripHistory(data) {
+            let list = [];
+            if (data && data.history !== undefined && data.history !== null) {
+                const raw = data.history;
+                if (Array.isArray(raw)) {
+                    list = raw
+                        .map((item, idx) => item ? Object.assign({ _order: idx }, item) : null)
+                        .filter(Boolean);
+                } else if (typeof raw === "object") {
+                    const keys = Object.keys(raw);
+                    const allNumeric = keys.every(k => /^\d+$/.test(k));
+                    const sortedKeys = allNumeric
+                        ? keys.sort((a, b) => Number(a) - Number(b))
+                        : keys;
+                    list = sortedKeys
+                        .map((k, idx) => raw[k] ? Object.assign({ _key: k, _order: idx }, raw[k]) : null)
+                        .filter(Boolean);
+                }
+            }
+
+            // ترتيب تصاعدي بحيث يكون العنصر الأخير في المصفوفة هو الفاكهة الأحدث فعلياً
+            list.sort((a, b) => {
+                const idA = Number(a.id);
+                const idB = Number(b.id);
+                const hasIdA = !Number.isNaN(idA) && a.id !== undefined && a.id !== null && a.id !== '';
+                const hasIdB = !Number.isNaN(idB) && b.id !== undefined && b.id !== null && b.id !== '';
+                if (hasIdA && hasIdB && idA !== idB) return idA - idB;
+
+                const tA = Number(a.timestamp || a.time || 0);
+                const tB = Number(b.timestamp || b.time || 0);
+                if (tA && tB && tA !== tB) return tA - tB;
+
+                return (a._order || 0) - (b._order || 0);
+            });
+
+            // إذا أرسل الخادم أحدث نتيجة في الجذر وكانت أحدث من آخر عنصر في history
+            if (data && data.fruit) {
+                const topRoundId = data.id ?? data.roundId ?? data.round;
+                const lastInList = list[list.length - 1];
+                const topIdNum = Number(topRoundId);
+                const lastIdNum = lastInList ? Number(lastInList.id) : NaN;
+                if (!lastInList || (!Number.isNaN(topIdNum) && !Number.isNaN(lastIdNum) && topIdNum > lastIdNum)) {
+                    list.push({
+                        id: topRoundId,
+                        fruit: data.fruit,
+                        time: data.time || data.timestamp || Date.now(),
+                        _order: list.length
+                    });
+                }
+            }
+
+            return list;
+        }
+
+        function getRoundUniqueFingerprint(item) {
+            if (!item) return null;
+            if (item.id !== undefined && item.id !== null && String(item.id).trim() !== '') {
+                return `id:${String(item.id).trim()}`;
+            }
+            if (item._key !== undefined && item._key !== null) {
+                return `key:${String(item._key)}_${String(item.fruit || '')}`;
+            }
+            return `raw:${String(item.fruit || '')}_${String(item.time || item.timestamp || '')}`;
+        }
+
+        function autoFeedFruitToAlgorithm(latestItem) {
+            // تم إيقاف إرسال تسجيل الفاكهة الجديدة إلى ملف الخوارزمية بناءً على الطلب
+            return;
+        }
+
+        function renderLiveFruitStrip(data) {
             const stripEl = document.getElementById('live-fruit-strip');
             const statusEl = document.getElementById('live-strip-status');
 
-            const list = Array.isArray(history)
-                ? history.filter(Boolean)
-                : (history && typeof history === 'object' ? Object.values(history).filter(Boolean) : []);
+            const rows = normalizeStripHistory(data);
+            const lastTen = rows.slice(-10).reverse();
 
-            if (list.length === 0) {
-                if (stripEl && lastRenderedStripSignature !== "empty") {
-                    lastRenderedStripSignature = "empty";
+            if (!lastTen.length) {
+                if (stripEl) {
                     stripEl.innerHTML = `<div class="live-strip-empty">بانتظار نتائج شريط الفواكه...</div>`;
                 }
                 return;
             }
 
-            const sorted = [...list].sort((a, b) => {
-                const idA = Number(a.id ?? a.round_id ?? 0);
-                const idB = Number(b.id ?? b.round_id ?? 0);
-                return idB - idA;
-            });
-
-            const topItems = sorted.slice(0, 10);
-            const sig = topItems.map(h => `${h.id ?? h.round_id ?? "?"}:${h.fruit ?? h.fruit_id ?? h.fruitId ?? ""}:${h.mult ?? ""}`).join("|");
-
             if (statusEl) {
-                statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${topItems.length}/10)</span>`;
+                statusEl.innerHTML = `<span class="live-strip-dot"></span><span>متصل (${lastTen.length}/10)</span>`;
             }
 
-            if (stripEl && sig !== lastRenderedStripSignature) {
-                lastRenderedStripSignature = sig;
-                stripEl.innerHTML = topItems.map((h, i) => {
-                    const f = resolveFruit(h.fruit ?? h.fruit_id ?? h.fruitId);
-                    const mult = h.mult ?? f.mult;
-                    const roundId = h.id ?? h.round_id ?? "?";
-                    const latestClass = i === 0 ? ' latest-fruit' : '';
-                    const border = i === 0 ? '#f59e0b' : (f.color + '66');
-                    return `<div class="live-fruit-item${latestClass}" style="border-color:${border}" title="${escapeStripHtml(h.time || '')}">
-                        <span class="emoji">${f.icon}</span>
-                        <span class="fname">${escapeStripHtml(f.ar)}</span>
-                        <span class="fround">#${escapeStripHtml(roundId)} (${escapeStripHtml(mult)}x)</span>
+            if (stripEl) {
+                stripEl.innerHTML = lastTen.map((item, idx) => {
+                    const f = getStripFruitInfo(item.fruit);
+                    const latestClass = idx === 0 ? ' latest-fruit' : '';
+                    return `<div class="live-fruit-item${latestClass}" title="جولة #${escapeStripHtml(item.id ?? '—')} - ${escapeStripHtml(f.name)}">
+                        <span class="emoji">${f.emoji}</span>
+                        <span class="fname">${escapeStripHtml(f.name)}</span>
+                        <span class="fround">#${escapeStripHtml(item.id ?? '—')}</span>
                     </div>`;
                 }).join('');
             }
         }
 
         async function fetchLiveFruitStrip() {
-            if (activeStripController) {
-                try { activeStripController.abort(); } catch (e) {}
-            }
-            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            activeStripController = controller;
-            const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
-
+            if (isFetchingLiveStrip) return;
+            isFetchingLiveStrip = true;
             try {
-                const url = FIREBASE_URL + "?ts=" + Date.now();
-                const res = await fetch(url, {
-                    method: "GET",
+                const res = await fetch(FAWAKIH_LIVE_URL + "?_=" + Date.now(), {
                     cache: "no-store",
-                    headers: { "Accept": "application/json" },
-                    signal: controller ? controller.signal : undefined
+                    keepalive: true
                 });
-                if (!res.ok) throw new Error("HTTP " + res.status);
+                if (!res.ok) return;
                 const data = await res.json();
                 if (data) {
-                    renderLiveFruitStrip(data.history);
+                    renderLiveFruitStrip(data);
                 }
             } catch (e) {
-                if (e && e.name === 'AbortError') return;
                 const statusEl = document.getElementById('live-strip-status');
                 if (statusEl) {
                     statusEl.innerHTML = `<span style="color:var(--danger);">إعادة الاتصال...</span>`;
                 }
             } finally {
-                if (timeoutId) clearTimeout(timeoutId);
-                if (activeStripController === controller) activeStripController = null;
+                isFetchingLiveStrip = false;
             }
         }
 
