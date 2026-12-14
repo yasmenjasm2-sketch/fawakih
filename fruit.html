@@ -3736,7 +3736,7 @@
         const db = firebase.database();
 
         /* ==========================================
-           مسار جلب شريط الفواكه (آخر 10)
+           مسار جلب شريط الفواكه المباشر (قاعدة البيانات المحفوظة fawakihai2)
            ========================================== */
         const FAWAKIH_LIVE_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
         const STRIP_FRUITS_MAP = {
@@ -3749,13 +3749,39 @@
             Watermelon: { emoji: "🍉", name: "بطيخ" },
             Cherry:     { emoji: "🍒", name: "كرز" }
         };
+        const STRIP_ID_MAP = {
+            1: { emoji: "🍊", name: "برتقال" },
+            2: { emoji: "🍋", name: "ليمون" },
+            3: { emoji: "🍇", name: "عنب" },
+            4: { emoji: "🍎", name: "تفاح" },
+            5: { emoji: "🍓", name: "فراولة" },
+            6: { emoji: "🥭", name: "مانجو" },
+            7: { emoji: "🍉", name: "بطيخ" },
+            8: { emoji: "🍒", name: "كرز" }
+        };
         const LAST_TRAINED_ROUND_STORAGE_KEY = 'fawakih_last_auto_trained_round_id';
         let lastAutoTrainedRoundId = localStorage.getItem(LAST_TRAINED_ROUND_STORAGE_KEY) || null;
         let hasBootstrappedStrip = false;
         let liveStripPollTimer = null;
         let isFetchingLiveStrip = false;
 
-        function getStripFruitInfo(key) {
+        function getStripFruitInfo(itemOrKey) {
+            if (itemOrKey && typeof itemOrKey === "object") {
+                const fid = Number(itemOrKey.fruit_id);
+                if (fid && STRIP_ID_MAP[fid]) {
+                    return {
+                        emoji: itemOrKey.icon || STRIP_ID_MAP[fid].emoji,
+                        name: itemOrKey.name || STRIP_ID_MAP[fid].name
+                    };
+                }
+                const key = itemOrKey.en || itemOrKey.fruit || itemOrKey.name;
+                const info = getStripFruitInfo(key);
+                return {
+                    emoji: itemOrKey.icon || info.emoji,
+                    name: itemOrKey.name || info.name
+                };
+            }
+            const key = itemOrKey;
             if (!key) return { emoji: "❔", name: "غير معروف" };
             const direct = STRIP_FRUITS_MAP[key];
             if (direct) return direct;
@@ -3776,20 +3802,34 @@
 
         function normalizeStripHistory(data) {
             let list = [];
-            if (data && data.history !== undefined && data.history !== null) {
-                const raw = data.history;
-                if (Array.isArray(raw)) {
-                    list = raw
-                        .map((item, idx) => item ? Object.assign({ _order: idx }, item) : null)
+            const rawSource = (data && data.fruit_strip !== undefined && data.fruit_strip !== null)
+                ? data.fruit_strip
+                : (data ? data.history : null);
+
+            if (rawSource !== undefined && rawSource !== null) {
+                if (Array.isArray(rawSource)) {
+                    list = rawSource
+                        .map((item, idx) => {
+                            if (!item) return null;
+                            const roundVal = item.round_id !== undefined ? item.round_id : item.id;
+                            const fruitVal = item.en || item.fruit || item.name;
+                            return Object.assign({ _order: idx, id: roundVal, fruit: fruitVal }, item);
+                        })
                         .filter(Boolean);
-                } else if (typeof raw === "object") {
-                    const keys = Object.keys(raw);
+                } else if (typeof rawSource === "object") {
+                    const keys = Object.keys(rawSource);
                     const allNumeric = keys.every(k => /^\d+$/.test(k));
                     const sortedKeys = allNumeric
                         ? keys.sort((a, b) => Number(a) - Number(b))
                         : keys;
                     list = sortedKeys
-                        .map((k, idx) => raw[k] ? Object.assign({ _key: k, _order: idx }, raw[k]) : null)
+                        .map((k, idx) => {
+                            const item = rawSource[k];
+                            if (!item) return null;
+                            const roundVal = item.round_id !== undefined ? item.round_id : item.id;
+                            const fruitVal = item.en || item.fruit || item.name;
+                            return Object.assign({ _key: k, _order: idx, id: roundVal, fruit: fruitVal }, item);
+                        })
                         .filter(Boolean);
                 }
             }
@@ -3809,9 +3849,9 @@
                 return (a._order || 0) - (b._order || 0);
             });
 
-            // إذا أرسل الخادم أحدث نتيجة في الجذر وكانت أحدث من آخر عنصر في history
+            // إذا أرسل الخادم أحدث نتيجة في الجذر وكانت أحدث من آخر عنصر في القائمة
             if (data && data.fruit) {
-                const topRoundId = data.id ?? data.roundId ?? data.round;
+                const topRoundId = data.id ?? data.roundId ?? data.round_id ?? data.round;
                 const lastInList = list[list.length - 1];
                 const topIdNum = Number(topRoundId);
                 const lastIdNum = lastInList ? Number(lastInList.id) : NaN;
@@ -3864,7 +3904,7 @@
 
             if (stripEl) {
                 stripEl.innerHTML = lastTen.map((item, idx) => {
-                    const f = getStripFruitInfo(item.fruit);
+                    const f = getStripFruitInfo(item);
                     const latestClass = idx === 0 ? ' latest-fruit' : '';
                     return `<div class="live-fruit-item${latestClass}" title="جولة #${escapeStripHtml(item.id ?? '—')} - ${escapeStripHtml(f.name)}">
                         <span class="emoji">${f.emoji}</span>
@@ -4501,356 +4541,435 @@
             }
         }
 
-        function formatRemaining(ms) {
-            if (ms <= 0) return 'منتهي';
-            const days = Math.floor(ms / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
-            let parts = [];
-            if (days > 0) parts.push(`${days} يوم`);
-            if (hours > 0) parts.push(`${hours} ساعة`);
-            if (minutes > 0 && days === 0) parts.push(`${minutes} دقيقة`);
-            return parts.length ? parts.join(' و ') : 'أقل من دقيقة';
+        function formatRemainingTime(remMs) {
+            if (remMs <= 0) return 'منتهي';
+            const totalMinutes = Math.floor(remMs / (1000 * 60));
+            const days = Math.floor(totalMinutes / (60 * 24));
+            const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+            const mins = totalMinutes % 60;
+            
+            if (days > 0) return `${days} يوم و ${hours} ساعة`;
+            if (hours > 0) return `${hours} ساعة و ${mins} دقيقة`;
+            return `${mins} دقيقة`;
         }
 
         function updateAccountPanel() {
-            const data = currentDeviceData || {};
-            document.getElementById('acct-id').textContent = deviceId;
-            
-            const startTs = data.startTimestamp || data.timestamp || null;
-            document.getElementById('acct-start').textContent = formatArabicDate(startTs);
-            document.getElementById('acct-expiry').textContent = formatArabicDate(data.expiryTimestamp);
-            
-            const remainingEl = document.getElementById('acct-remaining');
-            const remainingField = document.getElementById('acct-remaining-field');
-            
-            if (data.expiryTimestamp) {
-                const diff = data.expiryTimestamp - Date.now();
-                remainingEl.textContent = formatRemaining(diff);
-                if (diff <= 0) {
-                    remainingField.classList.remove('highlight');
-                    remainingField.classList.add('danger');
-                } else {
-                    remainingField.classList.add('highlight');
-                    remainingField.classList.remove('danger');
+            const idEl = document.getElementById('acct-id');
+            const startEl = document.getElementById('acct-start');
+            const expiryEl = document.getElementById('acct-expiry');
+            const remEl = document.getElementById('acct-remaining');
+            const remField = document.getElementById('acct-remaining-field');
+
+            if (idEl) idEl.innerText = deviceId;
+
+            if (currentDeviceData && currentDeviceData.expiresAt) {
+                const startTs = currentDeviceData.activatedAt || currentDeviceData.requestedAt;
+                const expiryTs = currentDeviceData.expiresAt;
+                const remMs = expiryTs - Date.now();
+
+                if (startEl) startEl.innerText = formatArabicDate(startTs);
+                if (expiryEl) expiryEl.innerText = formatArabicDate(expiryTs);
+
+                if (remEl && remField) {
+                    if (remMs > 0) {
+                        remEl.innerText = formatRemainingTime(remMs);
+                        remField.classList.remove('danger');
+                        remField.classList.add('highlight');
+                    } else {
+                        remEl.innerText = 'منتهي';
+                        remField.classList.remove('highlight');
+                        remField.classList.add('danger');
+                    }
                 }
             } else {
-                remainingEl.textContent = 'غير محدد';
-                remainingField.classList.add('highlight');
-                remainingField.classList.remove('danger');
+                if (startEl) startEl.innerText = 'غير مفعل';
+                if (expiryEl) expiryEl.innerText = 'غير مفعل';
+                if (remEl) remEl.innerText = 'غير مفعل';
             }
         }
 
-        function updateStatsBarSubscription(expiryTimestamp) {
-            const subEl = document.getElementById('sub-remaining');
-            if (!subEl) return;
-            if (!expiryTimestamp) {
-                subEl.textContent = '--';
-                subEl.style.color = 'var(--neon-blue)';
-                return;
-            }
-            const diff = expiryTimestamp - Date.now();
-            if (diff <= 0) {
-                subEl.textContent = 'منتهي';
-                subEl.style.color = 'var(--danger)';
-            } else {
-                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-                if (days > 0) {
-                    subEl.textContent = `${days} يوم`;
-                    subEl.style.color = 'var(--neon-blue)';
-                } else if (hours > 0) {
-                    subEl.textContent = `${hours} ساعة`;
-                    subEl.style.color = 'var(--gold)';
-                } else {
-                    subEl.textContent = `${mins} دقيقة`;
-                    subEl.style.color = 'var(--danger)';
-                }
-            }
-        }
-
-        function setScreen(screenId) {
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('waiting-screen').style.display = 'none';
-            document.getElementById('menu-screen').style.display = 'none';
-            document.getElementById('game-screen').style.display = 'none';
-
-            const gearBtn = document.getElementById('menu-gear-btn');
-            const bottomNav = document.getElementById('bottom-nav');
-
-            if (screenId === 'menu-screen') {
-                document.body.classList.add('menu-locked');
+        function showBottomNav() {
+            const nav = document.getElementById('bottom-nav');
+            if (nav) {
+                nav.style.display = 'flex';
+                nav.style.visibility = 'visible';
+                nav.style.opacity = '1';
                 document.body.classList.add('has-bottom-nav');
-                gearBtn.style.display = 'flex';
-                bottomNav.style.display = 'flex';
-                bottomNav.style.visibility = 'visible';
-                bottomNav.style.opacity = '1';
-                updateBottomNavActive('home');
-            } else {
-                document.body.classList.remove('menu-locked');
-                document.body.classList.remove('has-bottom-nav');
-                gearBtn.style.display = 'none';
-                bottomNav.style.display = 'none';
-            }
-
-            if (screenId) {
-                document.getElementById(screenId).style.display = 'flex';
-            }
-
-            if (screenId === 'menu-screen') {
                 syncMenuBottomNavVisibility();
-                setTimeout(syncMenuBottomNavVisibility, 60);
             }
         }
 
-        function updateBottomNavActive(tab) {
-            const buttons = document.querySelectorAll('#bottom-nav .nav-btn');
-            buttons.forEach(btn => btn.classList.remove('active'));
-            if (tab === 'home' && buttons[0]) {
-                buttons[0].classList.add('active');
+        function hideBottomNav() {
+            const nav = document.getElementById('bottom-nav');
+            if (nav) {
+                nav.style.display = 'none';
+                document.body.classList.remove('has-bottom-nav');
             }
-        }
-
-        function showMenu() {
-            setScreen('menu-screen');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.body.classList.remove('menu-locked');
         }
 
         function startYallaLiveGame() {
-            setScreen('game-screen');
-            startOnlineCounter();
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('menu-gear-btn').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            hideBottomNav();
+            resetEngineUI();
             startLiveFruitStripSync();
-            addSystemLog('[نظام] تم تشغيل لعبة يلا لايف - YALLA FRUIT v7.0', true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            addSystemLog('[YALLA] تم تشغيل نظام التوقعات', true);
         }
 
         function goToMenu() {
-            clearInterval(roundInterval);
+            if (roundInterval) clearInterval(roundInterval);
             if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
-            isGuessingAllowed = true;
-            setScreen('menu-screen');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('menu-screen').style.display = 'flex';
+            document.getElementById('menu-gear-btn').style.display = 'flex';
+            document.body.classList.add('menu-locked');
+            showBottomNav();
+            syncMenuBottomNavVisibility();
+        }
+
+        function showMenu() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('waiting-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('menu-screen').style.display = 'flex';
+            document.getElementById('menu-gear-btn').style.display = 'flex';
+            document.body.classList.add('menu-locked');
+            showBottomNav();
+            syncMenuBottomNavVisibility();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const homeBtn = document.querySelector('#bottom-nav .nav-btn');
+            if (homeBtn) homeBtn.classList.add('active');
         }
 
         function listenToCurrentDeviceStatus() {
             db.ref('devices/' + deviceId).on('value', (snapshot) => {
                 const data = snapshot.val();
-                currentDeviceData = data;
-
-                // مراقبة كود نقل الاشتراك الحساس (يظهر من الأسفل لدقيقتين ولا يمكن تخطيه حتى انتهاء الوقت)
-                if (data && data.transferOtp && data.transferOtp.code && data.transferOtp.expiresAt) {
-                    const isSameOtpActive = currentOtpCodeValue === String(data.transferOtp.code) &&
-                                            currentOtpExpiresAt === Number(data.transferOtp.expiresAt);
-                    if (!isSameOtpActive) {
-                        syncTransferOtpSheet(data.transferOtp);
-                    }
-                } else {
-                    hideOtpBottomSheet();
-                }
+                const loginScreen = document.getElementById('login-screen');
+                const waitingScreen = document.getElementById('waiting-screen');
+                const gameScreen = document.getElementById('game-screen');
+                const menuScreen = document.getElementById('menu-screen');
 
                 if (!data) {
-                    clearInterval(subscriptionCheckInterval);
-                    updateStatsBarSubscription(null);
-                    setScreen('login-screen');
+                    currentDeviceData = null;
+                    hideOtpBottomSheet();
+                    if (subscriptionCheckInterval) clearInterval(subscriptionCheckInterval);
+                    loginScreen.style.display = 'flex';
+                    waitingScreen.style.display = 'none';
+                    gameScreen.style.display = 'none';
+                    menuScreen.style.display = 'none';
+                    document.getElementById('menu-gear-btn').style.display = 'none';
+                    hideBottomNav();
                     return;
                 }
 
+                currentDeviceData = data;
+                updateAccountPanel();
+                syncTransferOtpSheet(data.transferOtp);
+
                 if (data.status === 'active') {
                     const now = Date.now();
-                    if (data.expiryTimestamp && now > data.expiryTimestamp) {
-                        db.ref('devices/' + deviceId).update({ status: 'expired' });
+                    if (data.expiresAt && now > data.expiresAt) {
+                        db.ref('devices/' + deviceId + '/status').set('expired');
                         return;
                     }
                     
-                    const currentScreen = document.getElementById('game-screen').style.display === 'flex' ? 'game' : 'menu';
-                    if (currentScreen !== 'game') {
-                        setScreen('menu-screen');
+                    loginScreen.style.display = 'none';
+                    waitingScreen.style.display = 'none';
+                    
+                    if (gameScreen.style.display !== 'flex') {
+                        menuScreen.style.display = 'flex';
+                        gameScreen.style.display = 'none';
+                        document.getElementById('menu-gear-btn').style.display = 'flex';
+                        document.body.classList.add('menu-locked');
+                        showBottomNav();
+                        syncMenuBottomNavVisibility();
                     }
-                    updateStatsBarSubscription(data.expiryTimestamp);
-                    if (document.getElementById('account-overlay').classList.contains('show')) {
-                        updateAccountPanel();
-                    }
-                    startExpiryMonitor(data.expiryTimestamp);
-                } 
-                else if (data.status === 'pending') {
-                    updateStatsBarSubscription(null);
-                    setScreen('waiting-screen');
+                    
+                    startSubscriptionCountdown(data.expiresAt);
+                    startLiveUsersCounter();
+                    
+                } else if (data.status === 'pending') {
+                    if (subscriptionCheckInterval) clearInterval(subscriptionCheckInterval);
+                    loginScreen.style.display = 'none';
+                    waitingScreen.style.display = 'flex';
+                    gameScreen.style.display = 'none';
+                    menuScreen.style.display = 'none';
+                    document.getElementById('menu-gear-btn').style.display = 'none';
+                    hideBottomNav();
                     document.getElementById('waiting-spinner').style.display = 'block';
-                    document.getElementById('waiting-msg').style.color = 'var(--blue-cyan)';
                     document.getElementById('waiting-msg').innerText = "تنتظر الموافقة على الاشتراك...";
-                    document.getElementById('waiting-submsg').innerText = "يرجى الانتظار لحين قبول طلبك من الإدارة";
-                } 
-                else if (data.status === 'rejected') {
-                    updateStatsBarSubscription(null);
-                    setScreen('waiting-screen');
+                    document.getElementById('waiting-msg').style.color = "#38E4FF";
+                    document.getElementById('waiting-submsg').innerText = "سيتم إدخالك تلقائياً فور قبول طلبك";
+                    
+                } else if (data.status === 'rejected') {
+                    if (subscriptionCheckInterval) clearInterval(subscriptionCheckInterval);
+                    loginScreen.style.display = 'none';
+                    waitingScreen.style.display = 'flex';
+                    gameScreen.style.display = 'none';
+                    menuScreen.style.display = 'none';
+                    document.getElementById('menu-gear-btn').style.display = 'none';
+                    hideBottomNav();
                     document.getElementById('waiting-spinner').style.display = 'none';
-                    document.getElementById('waiting-msg').style.color = 'var(--danger)';
-                    document.getElementById('waiting-msg').innerText = "تم رفض طلب اشتراكك!";
-                    document.getElementById('waiting-submsg').innerText = "يرجى التواصل مع الإدارة للمزيد من التفاصيل";
-                }
-                else if (data.status === 'expired' || data.status === 'deleted') {
-                    clearInterval(subscriptionCheckInterval);
-                    updateStatsBarSubscription(null);
-                    document.getElementById('account-overlay').classList.remove('show');
-                    setScreen('login-screen');
-                    const msgEl = document.getElementById('login-msg');
-                    msgEl.style.color = 'var(--danger)';
-                    msgEl.innerText = data.status === 'expired' 
-                        ? "انتهت مدة اشتراكك! يرجى التجديد للمتابعة" 
-                        : "تم إلغاء اشتراكك من قبل الإدارة.";
+                    document.getElementById('waiting-msg').innerText = "تم رفض اشتراكك أو حظرك!";
+                    document.getElementById('waiting-msg').style.color = "var(--danger)";
+                    document.getElementById('waiting-submsg').innerText = "تواصل مع الإدارة لمعرفة السبب.";
+                    
+                } else if (data.status === 'expired') {
+                    if (subscriptionCheckInterval) clearInterval(subscriptionCheckInterval);
+                    loginScreen.style.display = 'none';
+                    waitingScreen.style.display = 'flex';
+                    gameScreen.style.display = 'none';
+                    menuScreen.style.display = 'none';
+                    document.getElementById('menu-gear-btn').style.display = 'none';
+                    hideBottomNav();
+                    document.getElementById('waiting-spinner').style.display = 'none';
+                    document.getElementById('waiting-msg').innerText = "انتهى اشتراكك!";
+                    document.getElementById('waiting-msg').style.color = "var(--danger)";
+                    document.getElementById('waiting-submsg').innerText = "يرجى التواصل مع الإدارة لتجديد الاشتراك.";
                 }
             });
         }
 
-        function startExpiryMonitor(expiryTimestamp) {
-            clearInterval(subscriptionCheckInterval);
-            if (!expiryTimestamp) return;
-
-            subscriptionCheckInterval = setInterval(() => {
-                updateStatsBarSubscription(expiryTimestamp);
-                if (document.getElementById('account-overlay').classList.contains('show')) {
-                    updateAccountPanel();
-                }
-
-                if (Date.now() > expiryTimestamp) {
+        function startSubscriptionCountdown(expiresAt) {
+            if (subscriptionCheckInterval) clearInterval(subscriptionCheckInterval);
+            
+            function update() {
+                if (!expiresAt) return;
+                const rem = expiresAt - Date.now();
+                const el = document.getElementById('sub-remaining');
+                if (rem <= 0) {
+                    if (el) el.innerText = "منتهي";
                     clearInterval(subscriptionCheckInterval);
-                    db.ref('devices/' + deviceId).update({ status: 'expired' });
+                    db.ref('devices/' + deviceId + '/status').set('expired');
+                } else {
+                    const days = Math.floor(rem / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((rem % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const mins = Math.floor((rem % (1000 * 60 * 60)) / (1000 * 60));
+                    if (el) el.innerText = `${days}ي ${hours}س ${mins}د`;
                 }
-            }, 5000);
+                updateAccountPanel();
+            }
+            update();
+            subscriptionCheckInterval = setInterval(update, 60000);
+        }
+
+        function startLiveUsersCounter() {
+            const countEl = document.getElementById('online-count');
+            const updateOnlineCount = () => {
+                if (!countEl) return;
+                countEl.innerText = Math.floor(Math.random() * (68 - 35 + 1)) + 35;
+            };
+            updateOnlineCount();
+            setInterval(updateOnlineCount, 6000);
         }
 
         function sendTelegramCode() {
+            const sendBtn = document.querySelector('.vip-btn-send');
             const msgEl = document.getElementById('login-msg');
-            const btn = document.querySelector('.vip-btn-send');
             
-            if (btn.disabled) return;
+            if (sendBtn.disabled) return;
 
+            currentSentCode = Math.floor(10000 + Math.random() * 90000).toString();
             codeRequestCount++;
-            currentSentCode = Math.floor(100000 + Math.random() * 900000).toString();
-            const message = `طلب تفعيل اشتراك جديد VIP\n\nمعرف الجهاز (ID): \`${deviceId}\`\nرمز التحقق: \`${currentSentCode}\``;
-            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_ID}&text=${encodeURIComponent(message)}&parse_mode=Markdown`;
 
-            msgEl.style.color = 'var(--blue-cyan)';
-            msgEl.innerText = 'جاري إرسال طلب التفعيل...';
-
-            const webviewFrame = document.getElementById('hidden-webview-receiver');
-            if (webviewFrame) webviewFrame.src = url;
-
-            fetch(url, { mode: 'no-cors' })
-            .then(() => {
-                msgEl.style.color = 'var(--success)';
-                msgEl.innerText = 'تم إرسال الكود للإدارة بنجاح! اطلبه من الأدمن وأدخله أعلاه.';
-                
-                if (codeRequestCount === 1) {
-                    startCodeTimer(btn, 30);
-                } else {
-                    startCodeTimer(btn, 300);
-                }
-            })
-            .catch(() => {
-                msgEl.style.color = 'var(--danger)';
-                msgEl.innerText = 'فشل الإرسال! تأكد من اتصالك بالإنترنت.';
-            });
-        }
-
-        function startCodeTimer(btn, seconds) {
-            btn.disabled = true;
-            let remaining = seconds;
-            
-            function updateText() {
-                let m = Math.floor(remaining / 60);
-                let s = remaining % 60;
-                let timeStr = (m > 0 ? m + 'د ' : '') + s + 'ث';
-                btn.innerHTML = `<svg class="zodiac-icon-btn" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M13 7 H11 V13 L16.2 16.2 L17.2 14.5 L13 12 Z"/></svg><span>انتظر (${timeStr})</span>`;
+            let waitSeconds = 0;
+            if (codeRequestCount === 1) {
+                waitSeconds = 30;
+            } else if (codeRequestCount === 2) {
+                waitSeconds = 60;
+            } else {
+                waitSeconds = 120;
             }
-            
-            updateText();
 
-            clearInterval(codeTimerInterval);
-            codeTimerInterval = setInterval(() => {
-                remaining--;
-                if (remaining > 0) {
-                    updateText();
+            sendBtn.disabled = true;
+            let timeLeft = waitSeconds;
+            
+            const updateBtnTimer = () => {
+                if (timeLeft > 0) {
+                    sendBtn.innerHTML = `
+                        <svg class="zodiac-icon-btn" viewBox="0 0 24 24">
+                            <path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M12 6 L12 12 L16 14" stroke="currentColor" stroke-width="2" fill="none"/>
+                        </svg>
+                        <span>${timeLeft} ث</span>
+                    `;
+                    timeLeft--;
                 } else {
                     clearInterval(codeTimerInterval);
-                    btn.disabled = false;
-                    btn.innerHTML = `<svg class="zodiac-icon-btn" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M12 6 L14 10 L18 10 L15 13 L16 17 L12 14.5 L8 17 L9 13 L6 10 L10 10 Z"/></svg><span>طلب رمز</span>`;
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = `
+                        <svg class="zodiac-icon-btn" viewBox="0 0 24 24">
+                            <path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M12 6 L14 10 L18 10 L15 13 L16 17 L12 14.5 L8 17 L9 13 L6 10 L10 10 Z"/>
+                        </svg>
+                        <span>طلب رمز</span>
+                    `;
                 }
-            }, 1000);
+            };
+            
+            updateBtnTimer();
+            codeTimerInterval = setInterval(updateBtnTimer, 1000);
+
+            const text = `طلب كود دخول جديد\nالكود: ${currentSentCode}\nمعرف الجهاز: ${deviceId}`;
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_ID}&text=${encodeURIComponent(text)}`;
+            
+            fetch(url).then(() => {
+                msgEl.style.color = "#38E4FF";
+                msgEl.style.background = "rgba(0, 180, 255, 0.14)";
+                msgEl.style.border = "1px solid rgba(56, 228, 255, 0.45)";
+                msgEl.innerText = "تم إرسال الكود للأدمن! أدخله بالأسفل.";
+            }).catch(() => {
+                msgEl.style.color = "var(--danger)";
+                msgEl.style.background = "rgba(255, 71, 87, 0.1)";
+                msgEl.style.border = "1px solid rgba(255, 71, 87, 0.4)";
+                msgEl.innerText = "خطأ في الاتصال بالشبكة.";
+            });
         }
 
         function loginWithCode() {
             const enteredCode = document.getElementById('sub-code').value.trim();
             const msgEl = document.getElementById('login-msg');
-
-            if (!enteredCode) {
-                msgEl.style.color = 'var(--danger)';
-                msgEl.innerText = 'يرجى إدخال رمز التحقق أولاً!';
+            
+            if (!currentSentCode) {
+                msgEl.style.color = "var(--danger)";
+                msgEl.style.background = "rgba(255, 71, 87, 0.1)";
+                msgEl.style.border = "1px solid rgba(255, 71, 87, 0.4)";
+                msgEl.innerText = "اضغط على (طلب رمز) أولاً!";
                 return;
             }
-
-            if (currentSentCode && enteredCode === currentSentCode) {
-                msgEl.style.color = 'var(--success)';
-                msgEl.innerText = 'تم التحقق بنجاح! جاري إرسال طلبك...';
-                
+            if (enteredCode === currentSentCode) {
+                msgEl.style.color = "#38E4FF";
+                msgEl.style.background = "rgba(0, 180, 255, 0.14)";
+                msgEl.style.border = "1px solid rgba(56, 228, 255, 0.45)";
+                msgEl.innerText = "تم إرسال طلبك! بانتظار موافقة الإدارة...";
                 db.ref('devices/' + deviceId).set({
                     deviceId: deviceId,
                     status: 'pending',
-                    codeUsed: enteredCode,
-                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                    requestedAt: firebase.database.ServerValue.TIMESTAMP
                 });
-
-                const adminAlert = `طلب موافقة على جهاز جديد\n\nمعرف الجهاز (ID): \`${deviceId}\`\nالكود المستخدم: \`${enteredCode}\`\n\nيرجى الدخول إلى لوحة التحكم لقبول أو رفض الطلب.`;
-                const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_ID}&text=${encodeURIComponent(adminAlert)}&parse_mode=Markdown`;
-                fetch(url, { mode: 'no-cors' });
-
             } else {
-                msgEl.style.color = 'var(--danger)';
-                msgEl.innerText = 'رمز التحقق غير صحيح! تأكد من الكود أو اطلب رمزاً جديداً.';
+                msgEl.style.color = "var(--danger)";
+                msgEl.style.background = "rgba(255, 71, 87, 0.1)";
+                msgEl.style.border = "1px solid rgba(255, 71, 87, 0.4)";
+                msgEl.innerText = "الكود غير صحيح!";
             }
         }
 
-        function addSystemLog(text, highlight = false) {
+        function addSystemLog(msg, highlight = false) {
             const logBox = document.getElementById('system-log');
+            if (!logBox) return;
             const now = new Date();
-            const timeStr = now.toTimeString().split(' ')[0];
-            const entry = document.createElement('div');
-            entry.innerHTML = `<span class="log-time">[${timeStr}]</span> <span class="${highlight ? 'log-highlight' : ''}">${text}</span>`;
-            logBox.prepend(entry);
-            if (logBox.children.length > 20) logBox.lastChild.remove();
+            const timeStr = `[${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}]`;
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="log-time">${timeStr}</span> <span class="${highlight ? 'log-highlight' : ''}">${msg}</span>`;
+            logBox.appendChild(div);
+            logBox.scrollTop = logBox.scrollHeight;
+            
+            while (logBox.children.length > 50) {
+                logBox.removeChild(logBox.firstChild);
+            }
         }
 
-        function startOnlineCounter() {
-            const el = document.getElementById('online-count');
-            const update = () => el.innerText = Math.floor(Math.random() * (65 - 15 + 1)) + 15;
-            update();
-            setInterval(update, 10000);
+        function resetEngineUI() {
+            isGuessingAllowed = true;
+            currentRoundTime = 35; 
+            const timerEl = document.getElementById('round-timer');
+            const startBtn = document.getElementById('start-round-btn');
+            const grid = document.getElementById('predictions-grid');
+            const analyzingUI = document.getElementById('analyzing-ui');
+
+            if (timerEl) {
+                timerEl.innerText = "0";
+                timerEl.style.color = "var(--neon-blue)";
+            }
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.innerHTML = `<span>بدء جولة جديدة</span>${svgPlayIcon}`;
+            }
+            if (analyzingUI) {
+                analyzingUI.style.display = 'none';
+                analyzingUI.textContent = 'جاري التحليل...';
+            }
+            if (grid) {
+                grid.style.display = 'flex';
+                grid.innerHTML = `<div style="width: 100%; text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">اضغط "بدء جولة جديدة" لاستخراج 5 توقعات</div>`;
+            }
+
+            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+
+            for (let i = 1; i <= 5; i++) {
+                const m = document.getElementById('marker-' + i);
+                if (m) m.style.display = 'none';
+            }
+        }
+
+        function startActiveRoundTimer(isControlMode = false) {
+            const btn = document.getElementById('start-round-btn');
+            const timerEl = document.getElementById('round-timer');
+            currentRoundTime = 35;
+            if (timerEl) {
+                timerEl.innerText = currentRoundTime;
+                timerEl.style.color = isControlMode ? "var(--gold)" : "var(--neon-blue)";
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = isControlMode
+                    ? `${svgRadarIcon}<span>جولة سيرفر الكنترول نشطة (${currentRoundTime} ث)...</span>`
+                    : `${svgClockIcon}<span>الجولة نشطة (${currentRoundTime} ث)...</span>`;
+            }
+
+            if (roundInterval) clearInterval(roundInterval);
+            roundInterval = setInterval(() => {
+                currentRoundTime--;
+                if (timerEl) timerEl.innerText = currentRoundTime;
+
+                if (btn) {
+                    if (isControlMode) {
+                        btn.innerHTML = `${svgRadarIcon}<span>جولة سيرفر الكنترول نشطة (${currentRoundTime} ث)...</span>`;
+                    } else if (currentRoundTime > 5) {
+                        btn.innerHTML = `${svgClockIcon}<span>الجولة نشطة (${currentRoundTime} ث)...</span>`;
+                    } else if (currentRoundTime > 0) {
+                        btn.innerHTML = `${svgClockIcon}<span>انتهاء الجولة خلال ${currentRoundTime} ث...</span>`;
+                    }
+                }
+
+                if (currentRoundTime <= 5 && currentRoundTime > 0) {
+                    if (timerEl) timerEl.style.color = "var(--danger)";
+                }
+
+                if (currentRoundTime <= 0) {
+                    clearInterval(roundInterval);
+                    addSystemLog('[YALLA] انتهى وقت الجولة (35ث). تم تصفير التوقعات', true);
+                    resetEngineUI();
+                }
+            }, 1000);
         }
 
         function startNewRound() {
             if (!isGuessingAllowed) return;
             isGuessingAllowed = false;
 
-            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
-
-            const startBtn = document.getElementById('start-round-btn');
+            const btn = document.getElementById('start-round-btn');
             const mainImg = document.getElementById('main-image');
             const grid = document.getElementById('predictions-grid');
             const analyzingUI = document.getElementById('analyzing-ui');
 
-            startBtn.disabled = true;
-            startBtn.textContent = 'جاري الفحص والتحليل...';
-            
-            for(let i = 1; i <= 5; i++) {
-                document.getElementById('marker-' + i).style.display = 'none';
-            }
-            
+            btn.disabled = true;
+            btn.textContent = "جاري التحليل...";
             grid.style.display = 'none';
             analyzingUI.style.display = 'flex';
             mainImg.classList.add('analyzing');
 
-            addSystemLog('بدء مسح وتحليل الخوارزميات...');
+            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
+
+            for (let i = 1; i <= 5; i++) {
+                const m = document.getElementById('marker-' + i);
+                if (m) m.style.display = 'none';
+            }
+
+            addSystemLog('[AI1] بدء التحليل واستخراج التوقعات...');
 
             setTimeout(() => {
                 let predictions = typeof generatePrediction === 'function' 
@@ -4858,7 +4977,7 @@
                     : [];
 
                 if (!predictions || predictions.length === 0) {
-                    addSystemLog('خطأ: تأكد من وجود ملف fruitsystm.js');
+                    addSystemLog('[AI1] لم يتم العثور على ملف الخوارزمية fruitsystm.js!', false);
                     resetEngineUI();
                     return;
                 }
@@ -4871,9 +4990,10 @@
 
                 predictions.forEach((pred, index) => {
                     const marker = document.getElementById('marker-' + (index + 1));
-                    if(marker) {
+                    if (marker) {
                         marker.style.top = pred.top;
                         marker.style.left = pred.left;
+                        
                         if (index === 4) {
                             marker.style.display = 'none';
                         } else {
@@ -4883,7 +5003,7 @@
                 });
 
                 mainImg.classList.remove('analyzing');
-                addSystemLog('تم استخراج التوقعات الـ 4 بنجاح - AI1', true);
+                addSystemLog('[AI1] تم عرض 4 توقعات، بانتظار ظهور التوقع الخامس...', true);
 
                 const delays = [3000, 5000, 7000];
                 const randomDelay = delays[Math.floor(Math.random() * delays.length)];
@@ -4893,86 +5013,47 @@
                     const marker5 = document.getElementById('marker-5');
                     if (card5) card5.style.display = 'block';
                     if (marker5) marker5.style.display = 'block';
-                    addSystemLog(`تم اكتشاف التوقع الخامس الخاص بعد ${randomDelay / 1000} ثواني!`, true);
+                    addSystemLog(`[AI1] تم كشف التوقع الخامس المميز بعد ${randomDelay / 1000} ثواني!`, true);
                 }, randomDelay);
 
-                startActiveRoundTimer(true);
-            }, 3000);
+                startActiveRoundTimer(false);
+            }, 800);
         }
 
         function renderPredictions(predictions) {
             const grid = document.getElementById('predictions-grid');
             grid.innerHTML = '';
 
-            const smallCardCheckIcon = `<svg width="11" height="11" viewBox="0 0 24 24" fill="#00E676" style="vertical-align:middle;"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
-            const bigCardStarIcon = `<svg width="11" height="11" viewBox="0 0 24 24" fill="#FF6B81" style="vertical-align:middle;"><path d="M12 2L14.8 8.6L22 9.2L16.5 13.9L18.2 21L12 17.3L5.8 21L7.5 13.9L2 9.2L9.2 8.6Z"/></svg>`;
-            const specialSparkIcon = `<svg width="10" height="10" viewBox="0 0 24 24" fill="#FFF" style="vertical-align:middle;"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>`;
-
-            predictions.forEach((pred, index) => {
+            predictions.forEach((pred, idx) => {
                 const info = fruitData[pred.id];
-                const svgIcon = fruitSvgs[pred.id] || '';
-                const isFifthCard = (index === 4);
-                const cardClass = isFifthCard ? 'big-card special-red' : (index < 3 ? 'small-card' : 'big-card');
-                const typeIcon = info.type === 'SMALL' ? '<span class="type-dot-small"></span>' : '<span class="type-dot-big"></span>';
-                const cardId = isFifthCard ? 'id="pred-card-5"' : '';
-                const hiddenStyle = isFifthCard ? 'style="display: none;"' : '';
+                const fruitIcon = fruitSvgs[pred.id] || '';
+                const isFirst = idx === 0;
+                const isFifth = idx === 4;
+                const isBigCard = idx >= 3;
+                const isSpecialBig = isFifth && info.type === 'BIG';
+
+                const typeLabel = info.type === 'BIG'
+                    ? `<span class="type-dot-big"></span><span>BIG (${info.mult})</span>`
+                    : `<span class="type-dot-small"></span><span>SMALL (${info.mult})</span>`;
 
                 const card = document.createElement('div');
-                card.className = `pred-card ${cardClass} active-card`;
-                if (isFifthCard) card.id = 'pred-card-5';
-                if (isFifthCard) card.style.display = 'none';
+                card.id = 'pred-card-' + (idx + 1);
+                card.className = `pred-card ${isBigCard ? 'big-card' : 'small-card'} ${isFirst ? 'active-card' : ''} ${isSpecialBig ? 'special-red' : ''}`;
                 
+                if (isFifth) {
+                    card.style.display = 'none';
+                }
+
                 card.innerHTML = `
-                    ${isFifthCard ? `<div class="special-badge">${specialSparkIcon}<span>خيار إضافي خاص</span></div>` : ''}
-                    <div class="pred-type">${typeIcon} <span>${info.type} (${info.mult})</span></div>
-                    <div class="pred-title">${svgIcon} <span>${info.name}</span></div>
-                    <div class="pred-score">ثقة: ${pred.confidence}%</div>
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width: ${pred.confidence}%;"></div>
-                    </div>
-                    <div class="pred-footer">${isFifthCard ? `${bigCardStarIcon}<span>مرتفع</span>` : `${smallCardCheckIcon}<span>مؤكد</span>`}</div>
+                    ${isSpecialBig ? `<div class="special-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg><span>BIG SPECIAL</span></div>` : ''}
+                    <div class="pred-type">${typeLabel}</div>
+                    <div class="pred-title">${fruitIcon}<span>${info.name}</span></div>
+                    <div class="pred-score">AI1: ${pred.prob}%</div>
+                    <div class="progress-track"><div class="progress-fill" style="width: ${pred.prob}%;"></div></div>
+                    <div class="pred-footer">${isSpecialBig ? 'توقع مميز جداً' : 'توقع #' + (idx + 1)}</div>
                 `;
                 grid.appendChild(card);
             });
-        }
-
-        function startActiveRoundTimer(isRoundActive) {
-            clearInterval(roundInterval);
-            currentRoundTime = 35; 
-            const timerEl = document.getElementById('round-timer');
-            const startBtn = document.getElementById('start-round-btn');
-            
-            timerEl.innerText = currentRoundTime + 's';
-            
-            roundInterval = setInterval(() => {
-                currentRoundTime--;
-                timerEl.innerText = currentRoundTime + 's';
-                
-                if (isRoundActive && currentRoundTime > 0) {
-                    startBtn.textContent = `انتظر انتهاء الجولة (${currentRoundTime}s)`;
-                }
-
-                if (currentRoundTime <= 0) {
-                    clearInterval(roundInterval);
-                    resetEngineUI();
-                }
-            }, 1000);
-        }
-
-        function resetEngineUI() {
-            if (window.fifthCardTimeout) clearTimeout(window.fifthCardTimeout);
-            isGuessingAllowed = true;
-            const startBtn = document.getElementById('start-round-btn');
-            startBtn.disabled = false;
-            startBtn.innerHTML = `<span>بدء جولة جديدة</span><svg class="inline-svg-icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
-            document.getElementById('round-timer').innerText = '0';
-            document.getElementById('predictions-grid').innerHTML = `<div style="width: 100%; text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">اضغط "بدء جولة جديدة" لاستخراج 5 توقعات</div>`;
-            
-            for(let i = 1; i <= 5; i++) {
-                document.getElementById('marker-' + i).style.display = 'none';
-            }
-            
-            addSystemLog('انتهت الجولة - جاهز لجولة جديدة');
         }
     </script>
 </body>
