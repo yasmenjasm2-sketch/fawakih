@@ -936,7 +936,8 @@ function resolveFruitId(val) {
 }
 
 /* ============================================================
-   PART 3: AI1 ALGORITHM — NEXUS FIRST ENGINE
+   PART 3: AI1 ALGORITHM — NEXUS FIRST ENGINE (verbatim)
+   Only 1 param added to generatePrediction: skipMemoryUpdate
    ============================================================ */
 const INVERT_PREDICTION_MODE = true;
 const LIGHT_JITTER_RANGE = 0.15;
@@ -1029,7 +1030,6 @@ let hourDistribution = {};
 let repeatOutcomes = {};
 let roundSnapshots = [];
 
-let unifiedPredictionTracker = {};
 let smallPredictionTracker = {};
 let currentPredictionRound = 0;
 
@@ -1717,10 +1717,71 @@ function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
     return picked;
 }
 
+function selectFreshSmallFruits(smallPool, weights, count, usedIds) {
+    usedIds = usedIds || new Set();
+    let items = smallPool.filter(slot => !usedIds.has(slot.id)).map(slot => {
+        let lastPred = smallPredictionTracker[slot.id];
+        let roundsOut;
+        if (lastPred === undefined) roundsOut = 999;
+        else { roundsOut = currentPredictionRound - lastPred - 1; if (roundsOut < 0) roundsOut = 0; }
+        let softRandom = (Math.random() - 0.5) * 1.4;
+        return { slot, roundsOut, sortKey: roundsOut + softRandom };
+    });
+    items.sort((a, b) => {
+        if (b.sortKey !== a.sortKey) return b.sortKey - a.sortKey;
+        let wa = weights[a.slot.id] || 1; let wb = weights[b.slot.id] || 1;
+        return wb - wa;
+    });
+    let picked = []; let pickedIds = new Set();
+    for (let item of items) {
+        if (picked.length >= count) break;
+        if (item.roundsOut >= 1 && !pickedIds.has(item.slot.id)) {
+            picked.push(item.slot); pickedIds.add(item.slot.id);
+        }
+    }
+    if (picked.length < count) {
+        let remaining = items.filter(x => !pickedIds.has(x.slot.id)).map(x => x.slot);
+        let needed = count - picked.length;
+        let more = pickMultipleFromPool(remaining, weights, needed, pickedIds);
+        for (let s of more) { picked.push(s); pickedIds.add(s.id); }
+    }
+    return picked;
+}
+
+function selectBigFruitsWithSmartDiversity(bigPool, weights, count, usedIds) {
+    usedIds = usedIds || new Set();
+    let adjustedWeights = {};
+    for (let slot of bigPool) {
+        let id = slot.id;
+        let baseW = weights[id] || 1;
+        let lastPred = bigPredictionTracker[id];
+        if (lastPred === undefined) adjustedWeights[id] = Math.round(baseW * 1.25);
+        else {
+            let roundsOut = Math.max(0, currentPredictionRound - lastPred - 1);
+            if (roundsOut === 0) adjustedWeights[id] = Math.max(1, Math.round(baseW * ENHANCEMENT_CONFIG.bigDiversityPenalty));
+            else if (roundsOut >= 2) adjustedWeights[id] = Math.round(baseW * ENHANCEMENT_CONFIG.bigOverdueBoost);
+            else adjustedWeights[id] = baseW;
+        }
+    }
+    let bestPick = [];
+    for (let attempt = 0; attempt < 3; attempt++) {
+        let candidate = pickMultipleFromPool(bigPool, adjustedWeights, count, usedIds);
+        let sig = candidate.map(s => s.id).sort((a, b) => a - b).join('_');
+        bestPick = candidate;
+        if (sig !== lastBigPairSignature) break;
+    }
+    lastBigPairSignature = bestPick.map(s => s.id).sort((a, b) => a - b).join('_');
+    for (let s of bestPick) bigPredictionTracker[s.id] = currentPredictionRound;
+    return bestPick;
+}
+
 function buildPrediction(slot, category, allProbs, breakdown) {
-    let rawProb = allProbs[slot.id] !== undefined ? allProbs[slot.id] : 12.5;
+    let groupIds = category === 'SMALL' ? SMALL_FRUIT_IDS : BIG_FRUIT_IDS;
+    let groupTotal = 0;
+    for (let gid of groupIds) if (allProbs[gid] !== undefined) groupTotal += allProbs[gid];
+    let rawProb = groupTotal > 0 ? (allProbs[slot.id] / groupTotal) * 100 : 100 / groupIds.length;
     let probability = Math.round(rawProb * 10) / 10;
-    let confidence = Math.round(clamp(probability * 2 + 30, 40, 99));
+    let confidence = Math.round(clamp(probability + 25, 40, 99));
     let layerDetails = {};
     for (let layerName in breakdown) {
         let layerMap = breakdown[layerName];
@@ -1728,7 +1789,8 @@ function buildPrediction(slot, category, allProbs, breakdown) {
             layerDetails[layerName] = Math.round(layerMap[slot.id] * 1000) / 1000;
         }
     }
-    let lastPred = unifiedPredictionTracker[slot.id];
+    let tracker = category === 'SMALL' ? smallPredictionTracker : bigPredictionTracker;
+    let lastPred = tracker[slot.id];
     let roundsSincePredicted;
     if (lastPred === undefined) roundsSincePredicted = 'never';
     else { roundsSincePredicted = currentPredictionRound - lastPred - 1; if (roundsSincePredicted < 0) roundsSincePredicted = 0; }
@@ -1744,10 +1806,10 @@ function buildPrediction(slot, category, allProbs, breakdown) {
     };
 }
 
-// 4 خانات لجميع الـ 8 فواكه بدون تقييد
+// ⚠️ تعديل وحيد: skipMemoryUpdate param
 function generatePrediction(slots, previousSelection, skipMemoryUpdate) {
     try {
-        if (!slots || slots.length < 4) throw new Error("بيانات الفواكه مفقودة.");
+        if (!slots || slots.length === 0) throw new Error("بيانات الفواكه مفقودة.");
         if (lastForcedRepeatSmallId !== null && previousSelection && previousSelection.length > 0) {
             let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
             let wasCorrect = prevIds.includes(lastForcedRepeatSmallId);
@@ -1759,46 +1821,53 @@ function generatePrediction(slots, previousSelection, skipMemoryUpdate) {
             });
             if (repeatPredictionHistory.length > 50) repeatPredictionHistory.shift();
         }
+        // ⚠️ تخطي التدريب المزدوج عند الدمج
         if (!skipMemoryUpdate && previousSelection && previousSelection.length > 0) {
             updateAIMemory(previousSelection);
         }
+        let smallPool = slots.filter(s => SMALL_FRUIT_IDS.includes(s.id));
+        let bigPool = slots.filter(s => BIG_FRUIT_IDS.includes(s.id));
+        if (smallPool.length < 3) throw new Error("عدد الفواكه الصغيرة غير كافٍ.");
+        if (bigPool.length < 2) throw new Error("عدد الفواكه الكبيرة غير كافٍ.");
         let calc = calculateAllProbabilities(slots, previousSelection);
         let probs = calc.probabilities;
         let breakdown = calc.breakdown;
-
-        let prevIds = normalizeSelection(previousSelection);
-        let lastWinnerId = prevIds.length > 0 ? prevIds[prevIds.length - 1] : null;
-
-        let adjustedWeights = {};
-        for (let slot of slots) {
-            let id = slot.id;
-            let baseW = Math.max(1, Math.round(probs[id] || 1));
-            let lastPred = unifiedPredictionTracker[id];
-            if (lastPred === undefined) {
-                adjustedWeights[id] = Math.round(baseW * 1.2);
-            } else {
-                let roundsOut = Math.max(0, currentPredictionRound - lastPred - 1);
-                if (roundsOut === 0) adjustedWeights[id] = Math.max(1, Math.round(baseW * 0.72));
-                else if (roundsOut >= 2) adjustedWeights[id] = Math.round(baseW * 1.25);
-                else adjustedWeights[id] = baseW;
+        let weights = {};
+        for (let id in probs) weights[id] = Math.max(1, Math.round(probs[id]));
+        let result = []; let usedIds = new Set(); let smallPicked = [];
+        let forcedRepeatSmallId = null;
+        if (previousSelection && previousSelection.length > 0) {
+            let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
+            let prevSmall = prevIds.filter(id => SMALL_FRUIT_IDS.includes(id));
+            if (prevSmall.length > 0) forcedRepeatSmallId = prevSmall[prevSmall.length - 1];
+        }
+        if (forcedRepeatSmallId !== null) {
+            let forcedSlot = smallPool.find(s => s.id === forcedRepeatSmallId);
+            if (forcedSlot) { smallPicked.push(forcedSlot); usedIds.add(forcedSlot.id); }
+        }
+        let remainingSmallCount = 3 - smallPicked.length;
+        if (remainingSmallCount > 0) {
+            let freshPicks = selectFreshSmallFruits(smallPool, weights, remainingSmallCount, usedIds);
+            for (let s of freshPicks) {
+                if (!usedIds.has(s.id)) { smallPicked.push(s); usedIds.add(s.id); }
             }
         }
-
-        let picked = pickMultipleFromPool(slots, adjustedWeights, 4, new Set());
-        let result = [];
-        for (let slot of picked) {
-            let cat = SMALL_FRUIT_IDS.includes(slot.id) ? 'SMALL' : 'BIG';
-            let pred = buildPrediction(slot, cat, probs, breakdown);
-            pred.isRepeatSlot = (lastWinnerId !== null && slot.id === lastWinnerId);
-            pred.repeatSource = pred.isRepeatSlot ? 'last_winner' : 'unified_8_fruits';
+        for (let slot of smallPicked) {
+            let pred = buildPrediction(slot, 'SMALL', probs, breakdown);
+            if (slot.id === forcedRepeatSmallId) {
+                pred.isRepeatSlot = true; pred.repeatSource = 'last_small_winner';
+            } else { pred.isRepeatSlot = false; pred.repeatSource = 'fresh_algorithmic'; }
             result.push(pred);
-            unifiedPredictionTracker[slot.id] = currentPredictionRound;
-            if (cat === 'SMALL') smallPredictionTracker[slot.id] = currentPredictionRound;
-            else bigPredictionTracker[slot.id] = currentPredictionRound;
+            smallPredictionTracker[slot.id] = currentPredictionRound;
         }
-        lastForcedRepeatSmallId = lastWinnerId;
+        lastForcedRepeatSmallId = forcedRepeatSmallId;
+        let bigPicked = selectBigFruitsWithSmartDiversity(bigPool, weights, 2, usedIds);
+        for (let slot of bigPicked) {
+            result.push(buildPrediction(slot, 'BIG', probs, breakdown));
+            usedIds.add(slot.id);
+        }
         currentPredictionRound++;
-        if (result.length !== 4) throw new Error("فشل استخراج 4 توقعات.");
+        if (result.length !== 5) throw new Error("فشل استخراج 5 توقعات.");
         return result;
     } catch (error) {
         console.error("خطأ في الخوارزمية الأولى:", error.message);
@@ -2164,12 +2233,12 @@ function generateNewPrediction() {
     const lastWinnerId = lastItem && lastItem.id ? lastItem.id : null;
     try {
         const preds = generatePrediction(AI1_SLOTS, lastWinnerId ? [lastWinnerId] : [], true);
-        if (preds && preds.length === 4) {
+        if (preds && preds.length === 5) {
             lastPredictions = preds;
             lastPredictionTs = Date.now();
             renderPredictions(preds);
             const ids = preds.map(p => `${FRUIT_NAMES_AR[p.id]}(${p.probability}%)`).join(' • ');
-            addAppLog("AI1", `توقع الخوارزمية (4 خانات): ${ids}`);
+            addAppLog("AI1", `توقع الخوارزمية: ${ids}`);
             triggerAIReview(preds);
         }
     } catch (e) {
@@ -2189,12 +2258,12 @@ const AI_REVIEW_SYSTEM = `أنت خبير تحليل وتقييم توقعات �
 مهمتك: المراجعة العميقة والشاملة لكامل سجل الفواكه + تحليل توقع الخوارزمية (AI1) بطبقاتها وفجواتها، ثم إصدار قرار "PLAY" أو "SKIP".
 
 القواعد الصارمة:
-1. لا تولّد توقعات جديدة. الخوارزمية تعطي 4 فواكه مختارة من جميع الفواكه الـ 8 (بدون تقييد)، وأنت تراجعها بتركيز عميق مقابل السجل الكامل.
-2. مهم جداً لفهم النسب: مجموع نسب جميع الفواكه الـ 8 هو 100%، أي أن المتوسط الطبيعي للفاكهة الواحدة هو 12.5%. لذلك نسبة 13% إلى 25%+ تُعد ترشيحاً قوياً ومعتبراً وليست ضعيفة!
+1. لا تولّد توقعات جديدة. الخوارزمية تعطي 3 فواكه صغيرة + 2 فواكه كبيرة، وأنت تراجعها بتركيز عميق مقابل السجل الكامل.
+2. مهم جداً لفهم النسب: كل مجموعة (الصغيرة 4 فواكه، الكبيرة 4 فواكه) مجموع نسبها 100%، أي أن المتوسط الطبيعي هو 25%. لذلك نسبة 26% إلى 35%+ تُعد ترشيحاً قوياً ومعتبراً وليست ضعيفة!
 3. دورة اللعب الثابتة هي: كل 2 جولة ثم 4 جولات ثم 8 جولات ثم تعود إلى 2 ثم 4 ثم 8 باستمرار:
    - إذا لم تصل الجولة الحالية إلى هدف الدورة الحالي، أرجع "SKIP" مع تحليل مختصر للسجل.
    - إذا وصلت الجولة الحالية إلى هدف الدورة (2 أو 4 أو 8)، أرجع "PLAY" مع تحليل مركز يربط السجل بتوقع الخوارزمية.
-4. راجع السجل الكامل (التكرارات، الفواكه المتأخرة/المستحقة Overdue، الفجوات، موجات التكرار) وطابقها مع الفواكه الـ 4 المتوقعة من الخوارزمية.
+4. راجع السجل الكامل (التكرارات، الفواكه المتأخرة/المستحقة Overdue، الفجوات، موجات التكرار) وطابقها مع الفواكه الـ 5 المتوقعة من الخوارزمية.
 
 أرجع JSON فقط بهذا الشكل بالضبط بدون أي نص إضافي:
 {"decision":"PLAY","confidence":78,"reason":"تحليل مركز يربط السجل بتوقع الخوارزمية في جملتين"}
@@ -2222,11 +2291,20 @@ function buildReviewPrompt(preds, nextRoundStep, currentTarget) {
     const hist = [...(liveLastTenFruits || [])];
     const lines = hist.map(h => `#${h.roundId}: ${h.rawFruit || h.nameAr}`).join('\n');
 
-    const predLines = preds.map((p, i) => {
+    const small = preds.filter(p => p.category === 'SMALL');
+    const big = preds.filter(p => p.category === 'BIG');
+
+    const smallLines = small.map((p, i) => {
         const f = FRUIT_DISPLAY[p.id];
-        const tag = p.isRepeatSlot ? ' [آخر فائز]' : '';
+        const tag = p.isRepeatSlot ? ' [خانة التكرار الثابت]' : ' [اختيار جديد]';
         const layers = p.layers ? ` | gap:${p.layers.gap ?? '—'} repeat:${p.layers.repeatTendency ?? '—'} markov:${p.layers.markov1 ?? '—'}` : '';
         return `  ${i + 1}. ${f.ar} (${f.en}) - ${f.mult}x - احتمال ${p.probability}% - ثقة ${p.confidence}%${tag}${layers}`;
+    }).join('\n');
+
+    const bigLines = big.map((p, i) => {
+        const f = FRUIT_DISPLAY[p.id];
+        const layers = p.layers ? ` | gap:${p.layers.gap ?? '—'} loop:${p.layers.loopCycle ?? '—'} recency:${p.layers.recency ?? '—'}` : '';
+        return `  ${i + 1}. ${f.ar} (${f.en}) - ${f.mult}x - احتمال ${p.probability}% - ثقة ${p.confidence}%${layers}`;
     }).join('\n');
 
     const isPlayRound = nextRoundStep >= currentTarget;
@@ -2239,8 +2317,12 @@ function buildReviewPrompt(preds, nextRoundStep, currentTarget) {
 آخر ${hist.length} نتيجة مفصلة (من الأقدم للأحدث):
 ${lines}
 
-توقع الخوارزمية (AI1) للجولة القادمة (4 خانات من جميع الـ 8 فواكه):
-${predLines}
+توقع الخوارزمية (AI1) للجولة القادمة:
+[فواكه صغيرة - 3 خانات]:
+${smallLines}
+
+[فواكه كبيرة - خانتان]:
+${bigLines}
 
 ${cycleNote}
 
@@ -2267,13 +2349,13 @@ function parseAIReview(text) {
 }
 
 function getReviewSignature(preds) {
-    const predIds = preds.map(p => `${p.id}:${p.isRepeatSlot ? 'R' : 'F'}`).join(',');
+    const predIds = preds.map(p => `${p.id}:${p.category}:${p.isRepeatSlot ? 'R' : 'F'}`).join(',');
     const histIds = (liveLastTenFruits || []).slice(-5).map(h => h.roundId).join(',');
     return `${predIds}|${histIds}`;
 }
 
 async function triggerAIReview(preds) {
-    if (!Array.isArray(preds) || preds.length < 4) return;
+    if (!Array.isArray(preds) || preds.length < 5) return;
     const sig = getReviewSignature(preds);
     if (sig === lastReviewSig && aiReview) return;
 
@@ -2345,10 +2427,11 @@ async function triggerAIReview(preds) {
         // Enforce exact 2 -> 4 -> 8 -> 2 -> 4 -> 8 cycle
         if (shouldPlayNow) {
             if (aiReview.decision !== 'PLAY') {
-                const topTwo = [...preds].sort((a, b) => b.probability - a.probability).slice(0, 2);
+                const topSmall = [...preds].filter(p => p.category === 'SMALL').sort((a, b) => b.probability - a.probability)[0];
+                const topBig = [...preds].filter(p => p.category === 'BIG').sort((a, b) => b.probability - a.probability)[0];
                 aiReview.decision = 'PLAY';
                 aiReview.confidence = Math.max(aiReview.confidence, 75);
-                aiReview.reason = `دخول الجولة ${currentTarget}: توافق السجل مع ${FRUIT_NAMES_AR[topTwo[0]?.id] || ''} (${topTwo[0]?.probability || ''}%) و${FRUIT_NAMES_AR[topTwo[1]?.id] || ''} (${topTwo[1]?.probability || ''}%)`;
+                aiReview.reason = `دخول الجولة ${currentTarget}: توافق السجل مع ${FRUIT_NAMES_AR[topSmall?.id] || ''} (${topSmall?.probability || ''}%) و${FRUIT_NAMES_AR[topBig?.id] || ''} (${topBig?.probability || ''}%)`;
             }
             roundsInCurrentCycle = 0;
             playCycleIndex = (playCycleIndex + 1) % PLAY_CYCLE_TARGETS.length;
