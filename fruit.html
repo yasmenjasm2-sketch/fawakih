@@ -3406,7 +3406,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- شاشة منبثقة سفلية لرمز التحقق (دقيقتان - لا يمكن تخطيها حتى ينتهي الوقت) -->
+    <!-- شاشة منبثقة سفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى ينتهي الوقت) -->
     <!-- ========================================== -->
     <div id="otp-sheet-overlay" class="otp-sheet-overlay" aria-live="assertive">
         <div class="otp-sheet-modal" id="otp-sheet-modal" onclick="event.stopPropagation()">
@@ -4728,6 +4728,16 @@
 
         const CODE_VALIDITY_SECONDS = 60;
 
+        function normalizeVerificationCode(raw) {
+            if (!raw) return '';
+            const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+            const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+            return String(raw)
+                .replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d)))
+                .replace(/[۰-۹]/g, d => String(persianDigits.indexOf(d)))
+                .replace(/[^\d]/g, '');
+        }
+
         function startCodeCountdown(expiresAt) {
             const sendBtn = document.querySelector('.vip-btn-send');
             const timerBox = document.getElementById('code-timer-box');
@@ -4858,7 +4868,8 @@
         }
 
         async function loginWithCode() {
-            const enteredCode = document.getElementById('sub-code').value.trim();
+            const rawInput = document.getElementById('sub-code').value;
+            const enteredCode = normalizeVerificationCode(rawInput);
             const msgEl = document.getElementById('login-msg');
             const confirmBtn = document.querySelector('.vip-btn-confirm');
 
@@ -4873,58 +4884,78 @@
             msgEl.innerText = "جاري التحقق من صلاحية الكود...";
 
             try {
-                const snap = await db.ref('verification_codes/' + enteredCode).once('value');
-                const codeData = snap.val();
-
-                if (!codeData) {
-                    msgEl.style.color = "#FF4757";
-                    msgEl.innerText = "كود التحقق غير صحيح! اضغط على (طلب رمز) أولاً.";
-                    if (confirmBtn) confirmBtn.disabled = false;
-                    return;
-                }
-
                 const now = Date.now();
-                if (codeData.used === true) {
-                    msgEl.style.color = "#FF4757";
-                    msgEl.innerText = "تم استخدام هذا الكود مسبقاً! يرجى طلب رمز جديد.";
-                    if (confirmBtn) confirmBtn.disabled = false;
-                    return;
+                const localCode = normalizeVerificationCode(currentSentCode || localStorage.getItem('nexus_last_code'));
+                const localExpires = Number(localStorage.getItem('nexus_last_code_expires') || 0);
+
+                let codeData = null;
+                try {
+                    const snap = await db.ref('verification_codes/' + enteredCode).once('value');
+                    codeData = snap.val();
+                } catch (fbErr) {
+                    codeData = null;
                 }
 
-                if (codeData.expired === true || (codeData.expiresAt && now > Number(codeData.expiresAt))) {
-                    await db.ref('verification_codes/' + enteredCode).update({
-                        expired: true,
-                        expiredAt: now
-                    }).catch(() => {});
+                if (codeData) {
+                    if (codeData.used === true) {
+                        msgEl.style.color = "#FF4757";
+                        msgEl.innerText = "تم استخدام هذا الكود مسبقاً! يرجى طلب رمز جديد.";
+                        if (confirmBtn) confirmBtn.disabled = false;
+                        return;
+                    }
 
-                    if ((currentSentCode || localStorage.getItem('nexus_last_code')) === enteredCode) {
+                    if (codeData.expired === true || (codeData.expiresAt && now > Number(codeData.expiresAt))) {
+                        await db.ref('verification_codes/' + enteredCode).update({
+                            expired: true,
+                            expiredAt: now
+                        }).catch(() => {});
+
+                        if (localCode === enteredCode) {
+                            currentSentCode = null;
+                            localStorage.removeItem('nexus_last_code');
+                            localStorage.removeItem('nexus_last_code_expires');
+                        }
+
+                        msgEl.style.color = "#FF4757";
+                        msgEl.innerText = "انتهت مدة صلاحية هذا الكود! لا يمكن استخدامه حتى من جهاز آخر.";
+                        if (confirmBtn) confirmBtn.disabled = false;
+                        return;
+                    }
+
+                    const txResult = await db.ref('verification_codes/' + enteredCode).transaction((current) => {
+                        if (!current) return;
+                        if (current.used === true || current.expired === true || (current.expiresAt && Date.now() > Number(current.expiresAt))) {
+                            return;
+                        }
+                        current.used = true;
+                        current.usedByDevice = deviceId;
+                        current.usedAt = Date.now();
+                        return current;
+                    });
+
+                    if (!txResult.committed) {
+                        msgEl.style.color = "#FF4757";
+                        msgEl.innerText = "انتهت صلاحية الكود أو تم استخدامه بالفعل!";
+                        if (confirmBtn) confirmBtn.disabled = false;
+                        return;
+                    }
+                } else {
+                    if (!localCode || enteredCode !== localCode) {
+                        msgEl.style.color = "#FF4757";
+                        msgEl.innerText = "كود التحقق غير صحيح! اضغط على (طلب رمز) أولاً.";
+                        if (confirmBtn) confirmBtn.disabled = false;
+                        return;
+                    }
+
+                    if (!localExpires || now > localExpires) {
                         currentSentCode = null;
                         localStorage.removeItem('nexus_last_code');
                         localStorage.removeItem('nexus_last_code_expires');
-                    }
-
-                    msgEl.style.color = "#FF4757";
-                    msgEl.innerText = "انتهت مدة صلاحية هذا الكود! لا يمكن استخدامه حتى من جهاز آخر.";
-                    if (confirmBtn) confirmBtn.disabled = false;
-                    return;
-                }
-
-                const txResult = await db.ref('verification_codes/' + enteredCode).transaction((current) => {
-                    if (!current) return;
-                    if (current.used === true || current.expired === true || (current.expiresAt && Date.now() > Number(current.expiresAt))) {
+                        msgEl.style.color = "#FF4757";
+                        msgEl.innerText = "انتهت مدة صلاحية هذا الكود! يرجى طلب رمز جديد.";
+                        if (confirmBtn) confirmBtn.disabled = false;
                         return;
                     }
-                    current.used = true;
-                    current.usedByDevice = deviceId;
-                    current.usedAt = Date.now();
-                    return current;
-                });
-
-                if (!txResult.committed) {
-                    msgEl.style.color = "#FF4757";
-                    msgEl.innerText = "انتهت صلاحية الكود أو تم استخدامه بالفعل!";
-                    if (confirmBtn) confirmBtn.disabled = false;
-                    return;
                 }
 
                 if (codeTimerInterval) {
