@@ -60,7 +60,15 @@ const REPEAT_LOOKBACK = 10;
 // ============================================================
 // 🌐 1.5. إعدادات قاعدة بيانات Firebase المباشرة (آخر 18 فاكهة)
 // ============================================================
-const FIREBASE_LIVE_FEED_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
+const FIREBASE_LIVE_CONFIG = {
+    apiKey: "AIzaSyBac6Dx92GIcfzpIKy-OGyxlu2yMasxCZ0",
+    databaseURL: "https://fawakihai2-a1e64-default-rtdb.firebaseio.com",
+    projectId: "fawakihai2-a1e64",
+    storageBucket: "fawakihai2-a1e64.firebasestorage.app",
+    messagingSenderId: "251198802274",
+    appId: "1:251198802274:android:60377fd6b3919f5997c43b"
+};
+const FIREBASE_LIVE_FEED_URL = `${FIREBASE_LIVE_CONFIG.databaseURL}/fawakih_live.json`;
 const FIREBASE_SYNC_INTERVAL_MS = 1000;
 const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
 const LIVE_FRUIT_LIMIT = 18;
