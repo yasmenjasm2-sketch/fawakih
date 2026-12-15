@@ -828,6 +828,95 @@
             border-radius: 10px;
         }
 
+        /* ==========================================
+           مؤقت صلاحية رمز التحقق في شاشة تسجيل الدخول
+           ========================================== */
+        .code-timer-box {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(1, 8, 20, 0.85);
+            border: 1.5px solid rgba(56, 228, 255, 0.45);
+            box-shadow: 0 0 18px rgba(0, 180, 255, 0.2), inset 0 0 12px rgba(56, 228, 255, 0.08);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .code-timer-box.show {
+            display: flex;
+            animation: overlayFade 0.25s ease;
+        }
+
+        .code-timer-box.expired {
+            border-color: rgba(255, 71, 87, 0.6);
+            box-shadow: 0 0 18px rgba(255, 71, 87, 0.25);
+        }
+
+        .code-timer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .code-timer-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--blue-cyan);
+        }
+
+        .code-timer-box.expired .code-timer-label {
+            color: #FF6B81;
+        }
+
+        .code-timer-pill {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: 900;
+            color: #FFFFFF;
+            background: rgba(0, 180, 255, 0.18);
+            border: 1px solid rgba(56, 228, 255, 0.55);
+            padding: 3px 10px;
+            border-radius: 12px;
+            direction: ltr;
+            box-shadow: 0 0 10px rgba(56, 228, 255, 0.25);
+        }
+
+        .code-timer-box.expired .code-timer-pill {
+            background: rgba(255, 71, 87, 0.18);
+            border-color: rgba(255, 71, 87, 0.55);
+            color: #FFB4BC;
+            box-shadow: none;
+        }
+
+        .code-timer-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 8px;
+            background: rgba(10, 56, 117, 0.4);
+            overflow: hidden;
+        }
+
+        .code-timer-progress {
+            height: 100%;
+            width: 100%;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #0088FF, #38E4FF);
+            box-shadow: 0 0 10px rgba(56, 228, 255, 0.7);
+            transition: width 0.25s linear;
+        }
+
+        .code-timer-box.expired .code-timer-progress {
+            width: 0% !important;
+            background: var(--danger);
+        }
+
         .action-buttons-row {
             display: flex;
             gap: 10px;
@@ -2933,6 +3022,22 @@
             </div>
         </div>
 
+        <div id="code-timer-box" class="code-timer-box">
+            <div class="code-timer-top">
+                <span class="code-timer-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="13" r="8"/>
+                        <path d="M12 9v4l2.5 1.5M9 2h6" stroke-linecap="round"/>
+                    </svg>
+                    <span id="code-timer-label">صلاحية رمز التحقق</span>
+                </span>
+                <span id="code-timer-value" class="code-timer-pill">01:00</span>
+            </div>
+            <div class="code-timer-track">
+                <div id="code-timer-progress" class="code-timer-progress"></div>
+            </div>
+        </div>
+
         <p id="login-msg" class="login-msg"></p>
 
         <div class="action-buttons-row">
@@ -3382,7 +3487,7 @@
             <div class="wrong-fruit-message">
                 الذكاء الاصطناعي لم يتعرف على الاسم المُدخل
                 <span class="wrong-fruit-entered" id="wrong-fruit-name">"؟"</span>
-                يرجى استخدام أحد الأسماء الصحيحة التالية:
+                يرى استخدام أحد الأسماء الصحيحة التالية:
             </div>
 
             <div class="available-title">
@@ -4443,6 +4548,7 @@
 
         window.onload = function() {
             listenToCurrentDeviceStatus();
+            restoreCodeTimerOnLoad();
             updateTrainedCount();
             checkChannelPopup();
             syncMenuBottomNavVisibility();
@@ -4620,15 +4726,127 @@
             subscriptionCheckInterval = setInterval(updateTimer, 1000);
         }
 
+        const CODE_VALIDITY_SECONDS = 60;
+
+        function startCodeCountdown(expiresAt) {
+            const sendBtn = document.querySelector('.vip-btn-send');
+            const timerBox = document.getElementById('code-timer-box');
+            const timerValueEl = document.getElementById('code-timer-value');
+            const timerLabelEl = document.getElementById('code-timer-label');
+            const timerProgressEl = document.getElementById('code-timer-progress');
+            const msgEl = document.getElementById('login-msg');
+
+            if (codeTimerInterval) clearInterval(codeTimerInterval);
+
+            if (timerBox) {
+                timerBox.classList.remove('expired');
+                timerBox.classList.add('show');
+            }
+            if (timerLabelEl) {
+                timerLabelEl.textContent = 'صلاحية رمز التحقق';
+            }
+
+            function tickCodeTimer() {
+                const remainingMs = expiresAt - Date.now();
+                if (remainingMs <= 0) {
+                    clearInterval(codeTimerInterval);
+                    codeTimerInterval = null;
+
+                    const lastCode = currentSentCode || localStorage.getItem('nexus_last_code');
+                    if (lastCode) {
+                        db.ref('verification_codes/' + lastCode).update({
+                            expired: true,
+                            expiredAt: Date.now()
+                        }).catch(() => {});
+                    }
+
+                    currentSentCode = null;
+                    localStorage.removeItem('nexus_last_code');
+                    localStorage.removeItem('nexus_last_code_expires');
+
+                    if (sendBtn) {
+                        sendBtn.disabled = false;
+                        sendBtn.innerHTML = `<svg class="zodiac-icon-btn" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M12 6 L14 10 L18 10 L15 13 L16 17 L12 14.5 L8 17 L9 13 L6 10 L10 10 Z"/></svg><span>طلب رمز</span>`;
+                    }
+                    if (timerBox) {
+                        timerBox.classList.add('expired');
+                    }
+                    if (timerLabelEl) {
+                        timerLabelEl.textContent = 'انتهت صلاحية الرمز — اطلب رمزاً جديداً';
+                    }
+                    if (timerValueEl) {
+                        timerValueEl.textContent = '00:00';
+                    }
+                    if (timerProgressEl) {
+                        timerProgressEl.style.width = '0%';
+                    }
+                    if (msgEl) {
+                        msgEl.style.color = "#FF4757";
+                        msgEl.innerText = "انتهت مدة صلاحية الكود، يرجى طلب رمز جديد.";
+                    }
+                    return;
+                }
+
+                const secondsLeft = Math.ceil(remainingMs / 1000);
+                const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+                const ss = String(secondsLeft % 60).padStart(2, '0');
+                const pct = Math.max(0, Math.min(100, (remainingMs / (CODE_VALIDITY_SECONDS * 1000)) * 100));
+
+                if (sendBtn) {
+                    sendBtn.disabled = true;
+                    sendBtn.innerHTML = `<span>انتظر (${secondsLeft})</span>`;
+                }
+                if (timerValueEl) {
+                    timerValueEl.textContent = `${mm}:${ss}`;
+                }
+                if (timerProgressEl) {
+                    timerProgressEl.style.width = `${pct}%`;
+                }
+            }
+
+            tickCodeTimer();
+            codeTimerInterval = setInterval(tickCodeTimer, 250);
+        }
+
+        function restoreCodeTimerOnLoad() {
+            const savedCode = localStorage.getItem('nexus_last_code');
+            const savedExpires = Number(localStorage.getItem('nexus_last_code_expires') || 0);
+            if (savedCode && savedExpires > Date.now()) {
+                currentSentCode = savedCode;
+                startCodeCountdown(savedExpires);
+            } else if (savedCode && savedExpires > 0 && savedExpires <= Date.now()) {
+                db.ref('verification_codes/' + savedCode).update({
+                    expired: true,
+                    expiredAt: Date.now()
+                }).catch(() => {});
+                localStorage.removeItem('nexus_last_code');
+                localStorage.removeItem('nexus_last_code_expires');
+            }
+        }
+
         function sendTelegramCode() {
             const msgEl = document.getElementById('login-msg');
             const sendBtn = document.querySelector('.vip-btn-send');
             if (sendBtn.disabled) return;
 
             const randomCode = Math.floor(100000 + Math.random() * 900000).toString();
+            const now = Date.now();
+            const expiresAt = now + (CODE_VALIDITY_SECONDS * 1000);
+
             currentSentCode = randomCode;
             localStorage.setItem('nexus_last_code', randomCode);
-            const message = `🔔 طلب اشتراك جديد (YALLA FRUIT)\n\n👤 معرف الجهاز: \`${deviceId}\`\n🔑 كود التحقق: \`${randomCode}\`\n\nيرجى إرسال هذا الكود للمستخدم ليتمكن من تقديم طلب التفعيل.`;
+            localStorage.setItem('nexus_last_code_expires', String(expiresAt));
+
+            db.ref('verification_codes/' + randomCode).set({
+                code: randomCode,
+                deviceId: deviceId,
+                createdAt: now,
+                expiresAt: expiresAt,
+                used: false,
+                expired: false
+            }).catch(() => {});
+
+            const message = `🔔 طلب اشتراك جديد (YALLA FRUIT)\n\n👤 معرف الجهاز: \`${deviceId}\`\n🔑 كود التحقق: \`${randomCode}\`\n⏳ صالح لمدة: ${CODE_VALIDITY_SECONDS} ثانية\n\nيرجى إرسال هذا الكود للمستخدم ليتمكن من تقديم طلب التفعيل.`;
             const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${TELEGRAM_ID}&text=${encodeURIComponent(message)}&parse_mode=Markdown`;
             document.getElementById('hidden-webview-receiver').src = url;
             
@@ -4636,51 +4854,104 @@
             msgEl.innerHTML = `<svg class="inline-svg-icon" viewBox="0 0 24 24" fill="#00E676"><path d="M9 16.17 L4.83 12 L3.41 13.41 L9 19 L21 7 L19.59 5.59 Z"/></svg> تم إرسال رمز التحقق للأدمن. تواصل معه لاستلام الكود.`;
 
             codeRequestCount++;
-            if (codeRequestCount >= 2) {
-                let secondsLeft = 60;
-                sendBtn.disabled = true;
-                sendBtn.innerHTML = `انتظر (${secondsLeft})`;
-                if (codeTimerInterval) clearInterval(codeTimerInterval);
-                codeTimerInterval = setInterval(() => {
-                    secondsLeft--;
-                    if (secondsLeft > 0) {
-                        sendBtn.innerHTML = `انتظر (${secondsLeft})`;
-                    } else {
-                        clearInterval(codeTimerInterval);
-                        sendBtn.disabled = false;
-                        sendBtn.innerHTML = `<svg class="zodiac-icon-btn" viewBox="0 0 24 24"><path d="M12 2A10 10 0 1 0 22 12 A10 10 0 0 0 12 2 Z M12 4 A8 8 0 1 1 4 12 A8 8 0 0 1 12 4 Z M12 6 L14 10 L18 10 L15 13 L16 17 L12 14.5 L8 17 L9 13 L6 10 L10 10 Z"/></svg> طلب رمز`;
-                    }
-                }, 1000);
-            }
+            startCodeCountdown(expiresAt);
         }
 
-        function loginWithCode() {
+        async function loginWithCode() {
             const enteredCode = document.getElementById('sub-code').value.trim();
             const msgEl = document.getElementById('login-msg');
-            const validCode = currentSentCode || localStorage.getItem('nexus_last_code');
+            const confirmBtn = document.querySelector('.vip-btn-confirm');
+
             if (!enteredCode) {
                 msgEl.style.color = "#FF4757";
                 msgEl.innerText = "يرجى إدخال الكود أولاً!";
                 return;
             }
-            if (!validCode || enteredCode !== validCode) {
-                msgEl.style.color = "#FF4757";
-                msgEl.innerText = "كود التحقق غير صحيح! اضغط على (طلب رمز) أولاً.";
-                return;
-            }
+
+            if (confirmBtn) confirmBtn.disabled = true;
             msgEl.style.color = "#38E4FF";
-            msgEl.innerText = "جاري إرسال طلب التفعيل للأدمن...";
-            db.ref('requests/' + deviceId).set({
-                deviceId: deviceId,
-                code: enteredCode,
-                status: 'pending',
-                timestamp: Date.now()
-            }).then(() => {
+            msgEl.innerText = "جاري التحقق من صلاحية الكود...";
+
+            try {
+                const snap = await db.ref('verification_codes/' + enteredCode).once('value');
+                const codeData = snap.val();
+
+                if (!codeData) {
+                    msgEl.style.color = "#FF4757";
+                    msgEl.innerText = "كود التحقق غير صحيح! اضغط على (طلب رمز) أولاً.";
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    return;
+                }
+
+                const now = Date.now();
+                if (codeData.used === true) {
+                    msgEl.style.color = "#FF4757";
+                    msgEl.innerText = "تم استخدام هذا الكود مسبقاً! يرجى طلب رمز جديد.";
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    return;
+                }
+
+                if (codeData.expired === true || (codeData.expiresAt && now > Number(codeData.expiresAt))) {
+                    await db.ref('verification_codes/' + enteredCode).update({
+                        expired: true,
+                        expiredAt: now
+                    }).catch(() => {});
+
+                    if ((currentSentCode || localStorage.getItem('nexus_last_code')) === enteredCode) {
+                        currentSentCode = null;
+                        localStorage.removeItem('nexus_last_code');
+                        localStorage.removeItem('nexus_last_code_expires');
+                    }
+
+                    msgEl.style.color = "#FF4757";
+                    msgEl.innerText = "انتهت مدة صلاحية هذا الكود! لا يمكن استخدامه حتى من جهاز آخر.";
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    return;
+                }
+
+                const txResult = await db.ref('verification_codes/' + enteredCode).transaction((current) => {
+                    if (!current) return;
+                    if (current.used === true || current.expired === true || (current.expiresAt && Date.now() > Number(current.expiresAt))) {
+                        return;
+                    }
+                    current.used = true;
+                    current.usedByDevice = deviceId;
+                    current.usedAt = Date.now();
+                    return current;
+                });
+
+                if (!txResult.committed) {
+                    msgEl.style.color = "#FF4757";
+                    msgEl.innerText = "انتهت صلاحية الكود أو تم استخدامه بالفعل!";
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    return;
+                }
+
+                if (codeTimerInterval) {
+                    clearInterval(codeTimerInterval);
+                    codeTimerInterval = null;
+                }
+                currentSentCode = null;
+                localStorage.removeItem('nexus_last_code');
+                localStorage.removeItem('nexus_last_code_expires');
+
+                msgEl.style.color = "#38E4FF";
+                msgEl.innerText = "جاري إرسال طلب التفعيل للأدمن...";
+
+                await db.ref('requests/' + deviceId).set({
+                    deviceId: deviceId,
+                    code: enteredCode,
+                    status: 'pending',
+                    timestamp: Date.now()
+                });
+
                 showWaiting("تنتظر الموافقة على الاشتراك...", "تم إرسال طلبك للأدمن، يرجى الانتظار...");
-            }).catch((error) => {
+            } catch (error) {
                 msgEl.style.color = "#FF4757";
                 msgEl.innerText = "حدث خطأ في الاتصال: " + error.message;
-            });
+            } finally {
+                if (confirmBtn) confirmBtn.disabled = false;
+            }
         }
 
         function setBottomNavVisibility(visible) {
