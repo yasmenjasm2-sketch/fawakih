@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FawakihAI — Nexus AI1 + AI Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(ellipse at top, #0f172a 0%, #050814 70%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 12px;
+    direction: rtl;
+    overflow-x: hidden;
+  }
+  .app { max-width: 780px; margin: 0 auto; }
+
+  /* ===== PROGRAMMATIC SPLASH INTRO ===== */
+  .splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 50% 38%, #1e1b4b 0%, #090d1f 55%, #050814 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  .splash-screen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #splashCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .splash-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    animation: splashPop 0.85s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes splashPop {
+    from { opacity: 0; transform: scale(0.8) translateY(18px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .splash-logo-ring {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .splash-logo-ring::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ef4444, #f59e0b, #10b981, #6366f1, #ec4899, #ef4444);
+    animation: spinRing 3.2s linear infinite;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  }
+  .splash-logo-ring::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.22), rgba(99, 102, 241, 0.08) 60%, transparent 72%);
+    animation: appleAura 2.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes spinRing {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes appleAura {
+    0%, 100% { transform: scale(0.95); opacity: 0.7; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+  .splash-apple-svg {
+    animation: appleFloat 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 8px 22px rgba(239, 68, 68, 0.45));
+  }
+  @keyframes appleFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-6px) scale(1.04); }
+  }
+  .splash-apple-leaf {
+    transform-origin: 48px 22px;
+    animation: leafSway 2.2s ease-in-out infinite;
+  }
+  @keyframes leafSway {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(7deg); }
+  }
+  .splash-title {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #f59e0b, #ef4444, #34d399, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .splash-sub {
+    font-size: 12px;
+    color: #a5b4fc;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .splash-server-status {
+    font-size: 12px;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+    min-width: 220px;
+    transition: opacity 0.25s ease;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.15);
+  }
+  .splash-bar {
+    width: 210px;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .splash-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #6366f1);
+    animation: splashLoad 2.5s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes splashLoad {
+    to { width: 100%; }
+  }
+
+  /* ===== Header ===== */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+    border: 1px solid #4338ca;
+    border-radius: 18px;
+    padding: 12px 16px; margin-bottom: 10px;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, .15);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 44px; height: 44px; border-radius: 13px;
+    background: linear-gradient(135deg, #1e1b4b, #0f172a);
+    border: 1px solid #6366f1;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, .35);
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    font-size: 17px; font-weight: 900;
+    background: linear-gradient(90deg, #ffffff, #a5b4fc, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-text p { font-size: 11px; color: #a5b4fc; }
+  .status-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    background: #0f172a; border: 1px solid #334155;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
+  .dot.online { background: #10b981; box-shadow: 0 0 12px #10b981; animation: pulse 1.4s infinite; }
+  .dot.offline { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+  .dot.waiting { background: #f59e0b; box-shadow: 0 0 12px #f59e0b; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ===== Info Grid ===== */
+  .info-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 10px;
+  }
+  .info-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #334155;
+    border-radius: 12px; padding: 10px 6px; text-align: center;
+  }
+  .info-label { font-size: 10px; color: #94a3b8; margin-bottom: 3px; }
+  .info-value { font-size: 13px; font-weight: 800; color: #fff; }
+  .info-value.green { color: #10b981; }
+  .info-value.amber { color: #f59e0b; }
+  .info-value.blue { color: #38bdf8; }
+
+  /* ===== Round Bar ===== */
+  .round-bar {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #334155; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .round-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .round-title { font-size: 12px; color: #94a3b8; }
+  .round-number { font-size: 22px; font-weight: 900; color: #f59e0b; }
+  .phase-label { font-size: 12px; font-weight: 700; color: #e2e8f0; text-align: left; }
+  .round-meta {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    font-size: 11px; color: #94a3b8; margin-top: 6px;
+  }
+  .meta-chip {
+    background: #0f172a; border: 1px solid #334155;
+    border-radius: 8px; padding: 3px 8px;
+    font-family: monospace; direction: ltr;
+    color: #cbd5e1;
+  }
+  .meta-chip.ai-chip { color: #a5b4fc; border-color: #6366f1; }
+
+  /* ===== AI VERDICT BANNER ===== */
+  .verdict-banner {
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    transition: all 0.4s;
+    border: 2px solid transparent;
+  }
+  .verdict-banner.waiting {
+    background: linear-gradient(135deg, #334155, #1e293b);
+    border-color: #64748b;
+    color: #cbd5e1;
+  }
+  .verdict-banner.play {
+    background: linear-gradient(135deg, #064e3b, #10b981 60%, #34d399);
+    border-color: #10b981;
+    box-shadow: 0 8px 28px rgba(16, 185, 129, .35);
+    color: #fff;
+    animation: verdictPulsePlay 2s ease-in-out infinite;
+  }
+  .verdict-banner.skip {
+    background: linear-gradient(135deg, #7f1d1d, #ef4444 60%, #f87171);
+    border-color: #ef4444;
+    box-shadow: 0 8px 28px rgba(239, 68, 68, .35);
+    color: #fff;
+  }
+  @keyframes verdictPulsePlay {
+    0%,100% { box-shadow: 0 8px 28px rgba(16,185,129,.35); }
+    50% { box-shadow: 0 8px 40px rgba(16,185,129,.65); }
+  }
+  .verdict-icon {
+    font-size: 40px; line-height: 1; flex-shrink: 0;
+  }
+  .verdict-body { flex: 1; min-width: 0; }
+  .verdict-title {
+    font-size: 20px; font-weight: 900; line-height: 1.2; margin-bottom: 4px;
+  }
+  .verdict-reason {
+    font-size: 12px; line-height: 1.5; opacity: 0.95;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .verdict-conf {
+    font-size: 11px; font-weight: 800;
+    background: rgba(0,0,0,.25);
+    padding: 4px 10px; border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ===== WEBVIEW + OVERLAY ===== */
+  .webview-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #4338ca;
+    border-radius: 18px;
+    padding: 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .6);
+  }
+  .webview-align-panel {
+    display: none;
+    background: #0b1120; border: 1px solid #334155;
+    border-radius: 10px; padding: 10px;
+    margin-bottom: 8px; font-size: 11px;
+    gap: 10px; flex-wrap: wrap; align-items: center;
+    justify-content: space-between;
+  }
+  .webview-align-panel.open { display: flex; }
+  .align-ctrl { display: flex; align-items: center; gap: 6px; }
+  .align-ctrl input[type="range"] { width: 88px; accent-color: #10b981; }
+
+  .webview-stage {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    height: 550px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1a103d;
+    border: 1px solid #334155;
+  }
+  .webview-iframe {
+    position: absolute;
+    top: -145px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 145px);
+    border: none;
+    display: block;
+    background: #1a103d;
+  }
+  .webview-overlay-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .webview-overlay-grid {
+    position: absolute;
+    left: 11%;
+    width: 78%;
+    top: 22%;
+    height: 33%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    direction: ltr;
+    pointer-events: none;
+  }
+  .wv-cell {
+    position: relative;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 3px;
+    transition: all .25s ease;
+  }
+  .wv-cell.predicted {
+    border: 2px solid #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    box-shadow: inset 0 0 12px rgba(16, 185, 129, 0.35), 0 0 12px rgba(16, 185, 129, 0.45);
+  }
+  .wv-cell.predicted.repeat-slot {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+    box-shadow: inset 0 0 12px rgba(245, 158, 11, 0.4), 0 0 14px rgba(245, 158, 11, 0.55);
+  }
+  .wv-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(6, 78, 59, 0.92);
+    border: 1px solid #34d399;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .55);
+    line-height: 1.1;
+  }
+  .wv-cell.predicted.repeat-slot .wv-badge {
+    background: rgba(120, 53, 15, 0.94);
+    border-color: #fbbf24;
+    color: #fef3c7;
+  }
+  .wv-badge-sub {
+    position: absolute;
+    bottom: 3px;
+    right: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    color: #ecfdf5;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 1px 5px;
+    border-radius: 6px;
+  }
+
+  /* ===== Section Title ===== */
+  .section-title {
+    font-size: 13px; font-weight: 800; color: #cbd5e1;
+    margin: 14px 0 8px; display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .section-title .title-left { display: flex; align-items: center; gap: 6px; }
+  .ai-mini-btn {
+    background: rgba(99, 102, 241, .18);
+    border: 1px solid #6366f1;
+    color: #c7d2fe;
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ai-mini-btn:active { transform: scale(.95); }
+  .ai-mini-btn:disabled { opacity: .5; cursor: wait; }
+
+  /* ===== FRUIT STRIP ===== */
+  .fruit-bar {
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px;
+    background: #1e293b; border: 1px solid #334155;
+    border-radius: 14px;
+    scrollbar-width: thin;
+  }
+  .fruit-bar::-webkit-scrollbar { height: 6px; }
+  .fruit-bar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .fruit-chip {
+    flex-shrink: 0; min-width: 62px;
+    padding: 8px 6px; border-radius: 12px;
+    background: #0f172a; border: 2px solid #334155;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform .2s, border-color .2s;
+  }
+  .fruit-chip.latest {
+    border-color: #f59e0b;
+    box-shadow: 0 0 14px rgba(245,158,11,.5);
+    transform: scale(1.06);
+  }
+  .fruit-chip .icon { font-size: 24px; line-height: 1; }
+  .fruit-chip .ar-name { font-size: 10px; font-weight: 700; color: #e2e8f0; }
+  .fruit-chip .mult { font-size: 9px; font-weight: 800; color: #fbbf24; }
+  .fruit-chip .round-no { font-size: 8px; color: #64748b; }
+
+  /* ===== Logs ===== */
+  .logs {
+    background: #0b1120; border: 1px solid #334155;
+    border-radius: 14px; padding: 10px 12px;
+    max-height: 180px; overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 11px; line-height: 1.55;
+  }
+  .log-line { color: #94a3b8; white-space: pre-wrap; word-break: break-all; }
+  .log-line .tag { font-weight: 800; }
+  .log-line .tag.WIN { color: #10b981; }
+  .log-line .tag.OK { color: #38bdf8; }
+  .log-line .tag.ERR { color: #ef4444; }
+  .log-line .tag.BOOT { color: #a855f7; }
+  .log-line .tag.AI { color: #a5b4fc; }
+  .log-line .tag.SYNC { color: #f59e0b; }
+
+  /* ===== Footer Rights ===== */
+  .app-footer {
+    margin-top: 16px;
+    padding: 12px 10px;
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    border-top: 1px solid #1e293b;
+  }
+  .app-footer strong {
+    background: linear-gradient(90deg, #f59e0b, #34d399, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b; border: 1px solid #334155;
+    color: #fff; padding: 10px 18px;
+    border-radius: 10px; font-size: 12px; font-weight: 700;
+    opacity: 0; transition: opacity .3s;
+    pointer-events: none; z-index: 999;
+    max-width: 90%; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .toast.ok { border-color: #10b981; color: #10b981; }
+  .toast.err { border-color: #ef4444; color: #ef4444; }
+
+  @media (max-width: 480px) {
+    .info-grid { grid-template-columns: repeat(2, 1fr); }
+    .verdict-title { font-size: 16px; }
+    .verdict-icon { font-size: 32px; }
+    .webview-stage { height: 490px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Programmatic Splash Intro -->
+<div class="splash-screen" id="splashScreen">
+  <canvas id="splashCanvas"></canvas>
+  <div class="splash-content">
+    <div class="splash-logo-ring">
+      <svg class="splash-apple-svg" width="90" height="90" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="appleBodyGrad" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#ff6b6b"/>
+            <stop offset="48%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </radialGradient>
+          <linearGradient id="appleStemGrad" x1="48" y1="10" x2="48" y2="28" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+          <linearGradient id="appleLeafGrad" x1="48" y1="12" x2="68" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+        </defs>
+        <!-- Stem -->
+        <path d="M47 26C47 20 49 14 53 11" stroke="url(#appleStemGrad)" stroke-width="4" stroke-linecap="round"/>
+        <!-- Animated Leaf -->
+        <path class="splash-apple-leaf" d="M50 22C54 13 66 13 69 19C65 25 56 26 50 22Z" fill="url(#appleLeafGrad)" stroke="#6ee7b7" stroke-width="1"/>
+        <!-- Apple Body -->
+        <path d="M48 28C41 25 31 27 25 35C19 43 20 57 26 68C31 76 37 82 43 82C46 82 47 80 48 80C49 80 50 82 53 82C59 82 65 76 70 68C76 57 77 43 71 35C65 27 55 25 48 28Z" fill="url(#appleBodyGrad)" stroke="#fca5a5" stroke-width="1.5"/>
+        <!-- Glossy Highlight -->
+        <path d="M31 37C28 42 27 50 29 56" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+        <circle cx="33" cy="33" r="2.2" fill="#ffffff" opacity="0.75"/>
+        <!-- Neural AI Circuit Inside Apple -->
+        <circle cx="48" cy="54" r="11" stroke="#fef08a" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.9"/>
+        <path d="M42 54L46.5 58.5L55 49.5" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="37" cy="46" r="2" fill="#34d399"/>
+        <circle cx="59" cy="46" r="2" fill="#38bdf8"/>
+        <circle cx="48" cy="70" r="2" fill="#f59e0b"/>
+      </svg>
+    </div>
+    <div class="splash-title">FawakihAI</div>
+    <div class="splash-sub">Nexus AI1 · Smart Fruit Engine</div>
+    <div class="splash-server-status" id="splashServerStatus">🔌 جاري الاتصال بالسيرفر...</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hdGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="50%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="32" stroke="url(#hdGrad)" stroke-width="6" fill="rgba(16,185,129,0.12)"/>
+          <path d="M27 41L36 50L54 31" stroke="#34d399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="40" cy="14" r="4.5" fill="#f59e0b"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>FawakihAI · Nexus</h1>
+        <p>AI1 Algorithm + AI Review</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">جاري الاتصال...</span>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-label">👤 الحساب</div>
+      <div class="info-value" id="userId">—</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">⚡ البينغ</div>
+      <div class="info-value blue" id="pingVal">—</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">📚 مدرب</div>
+      <div class="info-value green" id="trainedCount">0</div>
+    </div>
+    <div class="info-card">
+      <div class="info-label">🕒 تحديث</div>
+      <div class="info-value" id="updatedAt">—</div>
+    </div>
+  </div>
+
+  <!-- Round Bar -->
+  <div class="round-bar">
+    <div class="round-top">
+      <div>
+        <div class="round-title">الجولة الحالية</div>
+        <div class="round-number" id="roundNo">—</div>
+      </div>
+      <div class="phase-label" id="phaseLabel">—</div>
+    </div>
+    <div class="round-meta">
+      <span class="meta-chip" id="targetHost">—</span>
+      <span class="meta-chip ai-chip" id="aiStatusChip">🤖 AI: جاري التهيئة...</span>
+    </div>
+  </div>
+
+  <!-- AI VERDICT -->
+  <div class="verdict-banner waiting" id="verdictBanner">
+    <div class="verdict-icon" id="verdictIcon">🤔</div>
+    <div class="verdict-body">
+      <div class="verdict-title" id="verdictTitle">بانتظار مراجعة الذكاء الاصطناعي...</div>
+      <div class="verdict-reason" id="verdictReason">سيقوم AI بمراجعة توقع الخوارزمية وسجل الفواكه ثم يقول: العب أو لا تلعب</div>
+    </div>
+    <div class="verdict-conf" id="verdictConf">—</div>
+  </div>
+
+  <!-- WEBVIEW + LIVE ✅ OVERLAY -->
+  <div class="section-title">
+    <span class="title-left">🎮 تخمين الخوارزمية (AI1)</span>
+    <div style="display:flex;gap:6px;">
+      <button class="ai-mini-btn" onclick="toggleAlignPanel()" title="إعدادات المحاذاة">⚙️ محاذاة</button>
+      <button class="ai-mini-btn" onclick="reloadGameWebview()">↻ اللعبة</button>
+    </div>
+  </div>
+  <div class="webview-card">
+    <div class="webview-align-panel" id="alignPanel">
+      <div class="align-ctrl">
+        <span>أعلى %</span>
+        <input type="range" id="ovTopRange" min="10" max="55" step="0.5" value="22" oninput="updateOverlayBox()">
+        <span id="ovTopVal">22%</span>
+      </div>
+      <div class="align-ctrl">
+        <span>ارتفاع %</span>
+        <input type="range" id="ovHeightRange" min="18" max="48" step="0.5" value="33" oninput="updateOverlayBox()">
+        <span id="ovHeightVal">33%</span>
+      </div>
+      <div class="align-ctrl">
+        <span>عرض %</span>
+        <input type="range" id="ovWidthRange" min="60" max="94" step="1" value="78" oninput="updateOverlayBox()">
+        <span id="ovWidthVal">78%</span>
+      </div>
+      <div class="align-ctrl">
+        <span>قص الفراغ</span>
+        <input type="range" id="wvCropRange" min="0" max="220" step="5" value="145" oninput="updateOverlayBox()">
+        <span id="wvCropVal">145px</span>
+      </div>
+      <button class="ai-mini-btn" onclick="resetOverlayBox()">↺ إعادة تعيين المحاذاة</button>
+    </div>
+    <div class="webview-stage">
+      <iframe id="gameWebview" class="webview-iframe" allow="autoplay; fullscreen"></iframe>
+      <div class="webview-overlay-layer">
+        <div class="webview-overlay-grid" id="webviewOverlayGrid">
+          <div class="wv-cell" data-fruit-id="1"></div>
+          <div class="wv-cell" data-fruit-id="2"></div>
+          <div class="wv-cell" data-fruit-id="3"></div>
+          <div class="wv-cell" data-fruit-id="4"></div>
+          <div class="wv-cell" data-fruit-id="0"></div>
+          <div class="wv-cell" data-fruit-id="5"></div>
+          <div class="wv-cell" data-fruit-id="6"></div>
+          <div class="wv-cell" data-fruit-id="7"></div>
+          <div class="wv-cell" data-fruit-id="8"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fruit Bar -->
+  <div class="section-title">
+    <span class="title-left">🍉 شريط الفواكه (آخر 18)</span>
+  </div>
+  <div class="fruit-bar" id="fruitBar">
+    <div class="fruit-chip"><div class="icon">⏳</div><div class="round-no">انتظار...</div></div>
+  </div>
+
+  <!-- Logs -->
+  <div class="section-title">
+    <span class="title-left">📜 سجل الأحداث</span>
+  </div>
+  <div class="logs" id="logs">
+    <div class="log-line">بانتظار بدء المراقبة...</div>
+  </div>
+
+  <!-- Footer Rights -->
+  <div class="app-footer">
+    جميع الحقوق محفوظة © <strong>FawakihAI</strong> · Nexus AI1 Engine
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   PART 0: PROGRAMMATIC SPLASH CANVAS + SERVER STATUS TEXTS
+   ============================================================ */
+(function runSplashAnimation() {
+    const splash = document.getElementById('splashScreen');
+    const canvas = document.getElementById('splashCanvas');
+    const statusEl = document.getElementById('splashServerStatus');
+    if (!splash || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId = null;
+    let active = true;
+
+    const serverSteps = [
+        '🔌 جاري الاتصال بالسيرفر...',
+        '📡 سحب بيانات الخوارزمية الحية...',
+        '🔐 تشفير الجلسة وتفعيل AI1...',
+        '✅ تم السحب بنجاح — جاهز!'
+    ];
+    let stepIdx = 0;
+    const stepTimer = setInterval(() => {
+        stepIdx++;
+        if (stepIdx < serverSteps.length && statusEl) {
+            statusEl.style.opacity = '0.35';
+            setTimeout(() => {
+                if (statusEl) {
+                    statusEl.textContent = serverSteps[stepIdx];
+                    statusEl.style.opacity = '1';
+                }
+            }, 140);
+        } else {
+            clearInterval(stepTimer);
+        }
+    }, 620);
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const nodes = Array.from({ length: 38 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 1.15,
+        vy: (Math.random() - 0.5) * 1.15,
+        r: 1.5 + Math.random() * 2.3,
+        c: ['#ef4444', '#10b981', '#6366f1', '#f59e0b'][Math.floor(Math.random() * 4)]
+    }));
+
+    function draw() {
+        if (!active) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+            if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            ctx.fillStyle = a.c;
+            ctx.fill();
+
+            for (let j = i + 1; j < nodes.length; j++) {
+                const b = nodes[j];
+                const dx = a.x - b.x;
+                const dy = a.y - b.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 135) {
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - dist / 135) * 0.36})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+        animId = requestAnimationFrame(draw);
+    }
+    draw();
+
+    setTimeout(() => {
+        clearInterval(stepTimer);
+        splash.classList.add('hide');
+        setTimeout(() => {
+            active = false;
+            if (animId) cancelAnimationFrame(animId);
+            window.removeEventListener('resize', resize);
+        }, 700);
+    }, 2600);
+})();
+
+/* ============================================================
+   PART 0.5: ENCRYPTED BACKGROUND GAME ENDPOINT
+   ============================================================ */
+const _wu_enc = [
+  33,61,61,57,58,115,102,102,57,37,40,48,103,62,38,59,34,39,47,57,103,42,38,36,102,
+  46,40,36,44,58,102,48,40,37,37,40,15,59,60,32,61,14,40,36,44,125,102,32,39,45,
+  44,49,103,33,61,36,37,118,111,61,116,120,126,112,126,123,126,113,112,113,124,120,120,112,111,
+  57,116,123,111,63,116,122,120,121,121,121,111,59,44,46,32,38,39,116,120,111,58,61,40,61,
+  60,58,1,44,32,46,33,61,116,120,120,120,111,60,58,44,59,32,45,116,125,121,125,122,126,
+  127,123,122,123,111,61,38,34,44,39,116,123,13,113,126,122,15,123,121,126,12,10,125,13,127,
+  15,15,120,126,124,121,124,13,121,12,120,8,12,13,11,10,120,125,11,112,122,113,12,122,13,
+  112,122,122,127,124,122,121,120,112,15,126,124,121,13,121,15,120,126,126,123,12,125,15,125,15
+];
+function _gwu() {
+  return _wu_enc.map(b => String.fromCharCode(b ^ 73)).join('');
+}
+
+/* ============================================================
+   PART 1: CONSTANTS + AI KEY + FIREBASE
+   ============================================================ */
+const FIREBASE_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
+
+// AI Key source (from support file)
+const AI_KEY_FIREBASE_BASE = "https://mehamzaalanat-default-rtdb.europe-west1.firebasedatabase.app";
+const AI_KEY_PATH = "config/ai_key";
+const AI_KEY_CACHE_KEY = "fawakih_ai_api_key_cache";
+
+const _fa = [114,122,73,82,96,74,119,65,3,88,81,98,119];
+const _fb = [118,10,3,91,91,118,126,92,91,101,5,107,2];
+const _fc = [81,7,93,87,70,7,127,4,70,105,73,1,7];
+function _gfk() {
+  const _all = [..._fa, ..._fb, ..._fc];
+  const _s = _all.map(b => String.fromCharCode(b ^ 51)).join('');
+  for (let i = 0; i < _all.length; i++) _all[i] = 0;
+  return _s;
+}
+
+const GROQ_LIST_URL = "https://api.groq.com/openai/v1/models";
+const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+let GROQ_API_KEY = null;
+let _keyLastLoaded = 0;
+let _keyLoadInProgress = false;
+let aiModels = [];
+let currentAIModel = null;
+let aiReady = false;
+
+function getKey() {
+  if (GROQ_API_KEY && GROQ_API_KEY.length > 10) return GROQ_API_KEY;
+  try {
+    const cached = localStorage.getItem(AI_KEY_CACHE_KEY);
+    if (cached && cached.length > 10) { GROQ_API_KEY = cached; return GROQ_API_KEY; }
+  } catch (e) {}
+  return GROQ_API_KEY || "";
+}
+
+async function loadKeyFromFirebase(force) {
+  if (_keyLoadInProgress) return !!GROQ_API_KEY;
+  if (!force && GROQ_API_KEY && (Date.now() - _keyLastLoaded) < 60000) return true;
+  _keyLoadInProgress = true;
+  try {
+    const res = await fetch(`${AI_KEY_FIREBASE_BASE}/${AI_KEY_PATH}.json?auth=${_gfk()}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.key && typeof data.key === "string" && data.key.length > 10) {
+        GROQ_API_KEY = data.key;
+        _keyLastLoaded = Date.now();
+        try { localStorage.setItem(AI_KEY_CACHE_KEY, data.key); } catch(e) {}
+        return true;
+      }
+    }
+  } catch (e) {}
+  finally { _keyLoadInProgress = false; }
+  if (!GROQ_API_KEY) {
+    try {
+      const cached = localStorage.getItem(AI_KEY_CACHE_KEY);
+      if (cached && cached.length > 10) { GROQ_API_KEY = cached; return true; }
+    } catch (e) {}
+  }
+  return !!GROQ_API_KEY;
+}
+
+async function initializeAI() {
+  if (!getKey()) {
+    const loaded = await loadKeyFromFirebase(true);
+    if (!loaded) { addAppLog("ERR", "لا يوجد مفتاح AI"); return false; }
+  }
+  try {
+    const response = await fetch(GROQ_LIST_URL, { headers: { "Authorization": `Bearer ${getKey()}` } });
+    if (response.ok) {
+      const data = await response.json();
+      aiModels = (data?.data || [])
+        .filter(m => !m.id.includes("whisper") && !m.id.includes("tts") && !m.id.includes("guard") && !m.id.includes("embed"))
+        .map(m => m.id)
+        .sort((a, b) => {
+          if (a.includes("llama-3.3-70b")) return -1;
+          if (a.includes("qwen")) return -1;
+          return 1;
+        });
+      if (aiModels.length > 0) {
+        currentAIModel = aiModels[0];
+        aiReady = true;
+        addAppLog("OK", "AI جاهز: " + currentAIModel);
+        return true;
+      }
+    }
+  } catch (e) { addAppLog("ERR", "AI init: " + e.message); }
+  return false;
+}
+
+/* ============================================================
+   PART 2: FRUIT DISPLAY MAP (AI1 IDs)
+   ============================================================ */
+const FRUIT_DISPLAY = {
+  1: { ar: 'برتقال',  en: 'Orange',     emoji: '🍊', mult: 5,  color: '#ff9a3c' },
+  2: { ar: 'ليمون',   en: 'Lemon',      emoji: '🍋', mult: 5,  color: '#ffe14d' },
+  3: { ar: 'عنب',     en: 'Grapes',     emoji: '🍇', mult: 5,  color: '#a855f7' },
+  4: { ar: 'كرز',     en: 'Cherry',     emoji: '🍒', mult: 45, color: '#dc2626' },
+  5: { ar: 'تفاح',    en: 'Apple',      emoji: '🍎', mult: 5,  color: '#ef4444' },
+  6: { ar: 'بطيخ',    en: 'Watermelon', emoji: '🍉', mult: 25, color: '#10b981' },
+  7: { ar: 'مانجو',   en: 'Mango',      emoji: '🥭', mult: 15, color: '#f59e0b' },
+  8: { ar: 'فراولة',  en: 'Strawberry', emoji: '🍓', mult: 10, color: '#ec4899' }
+};
+
+const FRUIT_NAME_TO_ID = {
+  'orange': 1, 'برتقال': 1, 'برتق': 1,
+  'lemon': 2, 'ليمون': 2, 'لمون': 2,
+  'grapes': 3, 'grape': 3, 'عنب': 3, 'عنبة': 3,
+  'cherry': 4, 'كرز': 4, 'كرزة': 4,
+  'apple': 5, 'تفاح': 5, 'تفاحة': 5,
+  'watermelon': 6, 'بطيخ': 6, 'بطيخة': 6,
+  'mango': 7, 'مانجو': 7, 'مانجة': 7,
+  'strawberry': 8, 'فراولة': 8, 'فراوله': 8
+};
+
+function resolveFruitId(val) {
+  if (val == null) return 0;
+  const s = String(val).trim();
+  if (/^\d+$/.test(s)) {
+    const n = Number(s);
+    if (FRUIT_DISPLAY[n]) return n;
+  }
+  const k = s.toLowerCase();
+  if (FRUIT_NAME_TO_ID[k]) return FRUIT_NAME_TO_ID[k];
+  return 0;
+}
+
+/* ============================================================
+   PART 3: AI1 ALGORITHM — NEXUS FIRST ENGINE
+   ============================================================ */
+const INVERT_PREDICTION_MODE = true;
+const LIGHT_JITTER_RANGE = 0.15;
+const MAX_WEIGHT_CAP = 45;
+const MIN_WEIGHT_FLOOR = 1;
+const RECENCY_FLOOR = 0.35;
+const COVERAGE_FLOOR = 0.40;
+
+const ENSEMBLE_WEIGHTS = {
+    frequency: 0.07, recency: 0.10, markov1: 0.09, markov2: 0.05,
+    coverage: 0.07, gap: 0.12, cooccurrence: 0.04, volatility: 0.04,
+    streak: 0.04, bayesian: 0.05, repeatTendency: 0.18,
+    loopCycle: 0.08, momentumHourly: 0.07
+};
+
+const ENHANCEMENT_CONFIG = {
+    adaptiveLayerBlend: 0.25,
+    momentumWeight: 0.12,
+    bigDiversityPenalty: 0.65,
+    bigOverdueBoost: 1.35
+};
+
+const MEMORY_WINDOW = 7;
+const MAX_GAPS_PER_FRUIT = 20;
+const REPEAT_LOOKBACK = 10;
+
+const FIREBASE_LIVE_FEED_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
+const FIREBASE_SYNC_INTERVAL_MS = 1000;
+const FIREBASE_SEEN_ROUNDS_STORAGE_KEY = "fawakih_ai1_seen_round_keys_v1";
+const LIVE_FRUIT_LIMIT = 18;
+
+const LIVE_FRUIT_CODE_MAP = {
+    Orange: { id: 1, nameAr: 'برتقال', emoji: '🍊' },
+    Lemon: { id: 2, nameAr: 'ليمون', emoji: '🍋' },
+    Grapes: { id: 3, nameAr: 'عنب', emoji: '🍇' },
+    Cherry: { id: 4, nameAr: 'كرز', emoji: '🍒' },
+    Apple: { id: 5, nameAr: 'تفاح', emoji: '🍎' },
+    Watermelon: { id: 6, nameAr: 'بطيخ', emoji: '🍉' },
+    Mango: { id: 7, nameAr: 'مانجو', emoji: '🥭' },
+    Strawberry: { id: 8, nameAr: 'فراولة', emoji: '🍓' }
+};
+
+let liveLastTenFruits = [];
+let liveSeenRoundKeys = new Set();
+let liveSyncTimerHandle = null;
+let isLiveSyncRequestActive = false;
+
+try {
+    const savedKeys = JSON.parse(localStorage.getItem(FIREBASE_SEEN_ROUNDS_STORAGE_KEY) || "[]");
+    if (Array.isArray(savedKeys)) {
+        savedKeys.slice(-80).forEach(k => liveSeenRoundKeys.add(String(k)));
+    }
+} catch (e) {}
+
+const fruitNameToIdMap = {
+    'برتقال': 1, 'ليمون': 2, 'عنب': 3, 'كرز': 4,
+    'تفاح': 5, 'بطيخ': 6, 'مانجو': 7, 'فراولة': 8,
+    'orange': 1, 'lemon': 2, 'grape': 3, 'grapes': 3, 'cherry': 4,
+    'apple': 5, 'watermelon': 6, 'mango': 7, 'strawberry': 8,
+    'برتق': 1, 'لمون': 2, 'عنبة': 3, 'كرزة': 4,
+    'تفاحة': 5, 'بطيخة': 6, 'مانجة': 7, 'فراوله': 8
+};
+
+const FRUIT_NAMES_AR = {
+    1: 'برتقال', 2: 'ليمون', 3: 'عنب', 4: 'كرز',
+    5: 'تفاح', 6: 'بطيخ', 7: 'مانجو', 8: 'فراولة'
+};
+
+const SMALL_FRUIT_IDS = [1, 2, 3, 5];
+const BIG_FRUIT_IDS = [4, 6, 7, 8];
+
+let ai1History = [];
+let ai1Occurrences = {};
+let learningBoost = {};
+let totalTrained = 0;
+let trainedFruitsLog = [];
+
+let fullHistory = [];
+let fullOccurrences = {};
+let roundCounter = 0;
+
+let markov1Matrix = {};
+let markov2Matrix = {};
+let cooccurrenceMatrix = {};
+let gapHistory = {};
+let lastAppearanceRound = {};
+let streakHistory = {};
+let hourDistribution = {};
+
+let repeatOutcomes = {};
+let roundSnapshots = [];
+
+let unifiedPredictionTracker = {};
+let smallPredictionTracker = {};
+let currentPredictionRound = 0;
+
+let bigPredictionTracker = {};
+let lastBigPairSignature = "";
+let layerAccuracyScores = {};
+let lastLayerSnapshot = null;
+
+let lastForcedRepeatSmallId = null;
+let repeatPredictionHistory = [];
+
+/* --- helpers --- */
+function shuffleArray(array) {
+    let newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+}
+function strongShuffle(array, passes = 3) {
+    let result = [...array];
+    for (let p = 0; p < passes; p++) result = shuffleArray(result);
+    return result;
+}
+function nextInt(max) { return Math.floor(Math.random() * max); }
+function normalizeSelection(sel) {
+    if (!sel || !Array.isArray(sel)) return [];
+    return sel.map(x => Number(x)).filter(x => !isNaN(x));
+}
+function clamp(v, min, max) {
+    if (v < min) return min; if (v > max) return max; return v;
+}
+function safeDivide(a, b, fallback = 0) {
+    return (b === 0 || !isFinite(b)) ? fallback : a / b;
+}
+function mean(arr) {
+    if (!arr || arr.length === 0) return 0;
+    let s = 0; for (let v of arr) s += v; return s / arr.length;
+}
+function stdDev(arr) {
+    if (!arr || arr.length < 2) return 0;
+    let m = mean(arr); let s = 0;
+    for (let v of arr) s += (v - m) * (v - m);
+    return Math.sqrt(s / arr.length);
+}
+function ensureObj(obj, key) { if (!obj[key]) obj[key] = {}; return obj[key]; }
+function ensureArr(obj, key) { if (!obj[key]) obj[key] = []; return obj[key]; }
+
+/* --- memory update --- */
+function updateAIMemory(winningIds) {
+    if (!winningIds || winningIds.length === 0) return;
+    let roundIds = winningIds.map(Number).filter(x => !isNaN(x));
+    evaluateLayerPerformance(roundIds);
+    roundSnapshots.push({ round: roundCounter, ids: [...roundIds] });
+    if (roundSnapshots.length > 20) roundSnapshots.shift();
+    updateRepeatOutcomes(roundIds);
+
+    for (let rawId of winningIds) {
+        let id = Number(rawId);
+        if (isNaN(id)) continue;
+        ai1History.push(id);
+        ai1Occurrences[id] = (ai1Occurrences[id] || 0) + 1;
+        if (ai1History.length > MEMORY_WINDOW) {
+            let forgotten = ai1History.shift();
+            if (ai1Occurrences[forgotten] > 1) ai1Occurrences[forgotten]--;
+            else delete ai1Occurrences[forgotten];
+        }
+        fullHistory.push(id);
+        fullOccurrences[id] = (fullOccurrences[id] || 0) + 1;
+        if (lastAppearanceRound[id] !== undefined) {
+            let gap = roundCounter - lastAppearanceRound[id];
+            let gaps = ensureArr(gapHistory, id);
+            gaps.push(gap);
+            if (gaps.length > MAX_GAPS_PER_FRUIT) gaps.shift();
+        }
+        lastAppearanceRound[id] = roundCounter;
+        let streakList = ensureArr(streakHistory, id);
+        if (streakList.length === 0 || streakList[streakList.length - 1].closed) {
+            streakList.push({ length: 1, closed: false });
+        } else { streakList[streakList.length - 1].length++; }
+        let hour = new Date().getHours();
+        let hourDist = ensureObj(hourDistribution, hour);
+        hourDist[id] = (hourDist[id] || 0) + 1;
+    }
+    updateMarkovMatrices(winningIds);
+    updateCooccurrence(winningIds);
+    roundCounter++;
+}
+
+function updateRepeatOutcomes(currentRoundIds) {
+    if (roundSnapshots.length < 2) return;
+    let prevSnapshot = roundSnapshots[roundSnapshots.length - 2];
+    let currSnapshot = roundSnapshots[roundSnapshots.length - 1];
+    let currSet = new Set(currSnapshot.ids);
+    for (let id of prevSnapshot.ids) {
+        let repeated = currSet.has(id);
+        let rec = ensureObj(repeatOutcomes, id);
+        if (!rec.nextRepeats) rec.nextRepeats = 0;
+        if (!rec.nextTotal) rec.nextTotal = 0;
+        rec.nextTotal++;
+        if (repeated) rec.nextRepeats++;
+    }
+    for (let id of currSnapshot.ids) {
+        let rec = ensureObj(repeatOutcomes, id);
+        if (rec.appearances === undefined) rec.appearances = 0;
+        rec.appearances++;
+    }
+}
+
+function updateMarkovMatrices(winningIds) {
+    let ids = winningIds.map(Number).filter(x => !isNaN(x));
+    if (ids.length === 0) return;
+    let size = fullHistory.length;
+    let start = Math.max(0, size - 5);
+    for (let i = Math.max(1, start); i < size; i++) {
+        let from = fullHistory[i - 1];
+        let to = fullHistory[i];
+        let row = ensureObj(markov1Matrix, from);
+        row[to] = (row[to] || 0) + 1;
+        if (i >= 2) {
+            let from2 = fullHistory[i - 2] + '_' + fullHistory[i - 1];
+            let row2 = ensureObj(markov2Matrix, from2);
+            row2[to] = (row2[to] || 0) + 1;
+        }
+    }
+}
+
+function updateCooccurrence(winningIds) {
+    let ids = winningIds.map(Number).filter(x => !isNaN(x));
+    for (let a of ids) {
+        for (let b of ids) {
+            if (a === b) continue;
+            let rowA = ensureObj(cooccurrenceMatrix, a);
+            rowA[b] = (rowA[b] || 0) + 1;
+        }
+    }
+}
+
+/* --- training --- */
+function trainAlgorithm(fruitName) {
+    if (!fruitName || typeof fruitName !== 'string') return false;
+    const cleanName = fruitName.trim().toLowerCase().replace(/\s+/g, '');
+    if (cleanName === '') return false;
+    let foundId = null;
+    for (const key in fruitNameToIdMap) {
+        if (key.toLowerCase() === cleanName) { foundId = fruitNameToIdMap[key]; break; }
+    }
+    if (!foundId) return false;
+    updateAIMemory([foundId]);
+    learningBoost[foundId] = (learningBoost[foundId] || 0) + 1;
+    totalTrained++;
+    trainedFruitsLog.push({
+        name: FRUIT_NAMES_AR[foundId] || fruitName.trim(),
+        id: foundId, boost: learningBoost[foundId],
+        round: roundCounter, time: new Date().toLocaleTimeString()
+    });
+    return { success: true, id: foundId, nameAr: FRUIT_NAMES_AR[foundId] || fruitName.trim(),
+             boost: learningBoost[foundId], totalTrained, round: roundCounter };
+}
+
+/* --- Firebase sync (algorithm auto-trainer) --- */
+function resolveLiveFruitMetadata(rawFruitKey) {
+    if (!rawFruitKey) return null;
+    const rawStr = String(rawFruitKey).trim();
+    if (LIVE_FRUIT_CODE_MAP[rawStr]) return LIVE_FRUIT_CODE_MAP[rawStr];
+    const lower = rawStr.toLowerCase();
+    for (const k in LIVE_FRUIT_CODE_MAP) {
+        if (k.toLowerCase() === lower || LIVE_FRUIT_CODE_MAP[k].nameAr === rawStr) return LIVE_FRUIT_CODE_MAP[k];
+    }
+    const mappedId = fruitNameToIdMap[lower];
+    if (mappedId && FRUIT_NAMES_AR[mappedId]) {
+        const foundEntry = Object.values(LIVE_FRUIT_CODE_MAP).find(x => x.id === mappedId);
+        return foundEntry || { id: mappedId, nameAr: FRUIT_NAMES_AR[mappedId], emoji: '🍒' };
+    }
+    return null;
+}
+
+function parseFirebaseLiveLastTen(data) {
+    if (!data) return [];
+    let items = [];
+    if (data.history !== undefined && data.history !== null) {
+        const raw = data.history;
+        if (Array.isArray(raw)) {
+            items = raw.map((item, idx) => item ? Object.assign({ _idx: idx }, item) : null).filter(Boolean);
+        } else if (typeof raw === 'object') {
+            const keys = Object.keys(raw);
+            const allDigits = keys.every(k => /^\d+$/.test(k));
+            const sortedKeys = allDigits ? keys.sort((a, b) => Number(a) - Number(b)) : keys;
+            items = sortedKeys.map((k, idx) => raw[k] ? Object.assign({ _key: k, _idx: idx }, raw[k]) : null).filter(Boolean);
+        }
+    }
+    items.sort((a, b) => {
+        const idA = Number(a.id); const idB = Number(b.id);
+        const validA = !Number.isNaN(idA) && a.id !== undefined && a.id !== null && a.id !== '';
+        const validB = !Number.isNaN(idB) && b.id !== undefined && b.id !== null && b.id !== '';
+        if (validA && validB && idA !== idB) return idA - idB;
+        const tA = Number(a.timestamp || a.time || 0); const tB = Number(b.timestamp || b.time || 0);
+        if (tA && tB && tA !== tB) return tA - tB;
+        return (a._idx || 0) - (b._idx || 0);
+    });
+    if (data.fruit) {
+        const rootId = data.id ?? data.roundId ?? data.round;
+        const lastItem = items[items.length - 1];
+        const rootIdNum = Number(rootId);
+        const lastIdNum = lastItem ? Number(lastItem.id) : NaN;
+        if (!lastItem || (!Number.isNaN(rootIdNum) && !Number.isNaN(lastIdNum) && rootIdNum > lastIdNum)) {
+            items.push({ id: rootId, fruit: data.fruit, time: data.time || data.timestamp || Date.now(), _idx: items.length });
+        }
+    }
+    return items.slice(-LIVE_FRUIT_LIMIT).map((entry, orderIndex) => {
+        const meta = resolveLiveFruitMetadata(entry.fruit);
+        const uniqueKey = entry.id !== undefined && entry.id !== null && String(entry.id).trim() !== ''
+            ? `id:${String(entry.id).trim()}`
+            : (entry._key !== undefined ? `key:${entry._key}_${entry.fruit}` : `raw:${entry.fruit}_${orderIndex}`);
+        return {
+            uniqueKey, roundId: entry.id ?? '—', rawFruit: entry.fruit,
+            id: meta ? meta.id : null, nameAr: meta ? meta.nameAr : String(entry.fruit || 'غير معروف'),
+            emoji: meta ? meta.emoji : '❔', time: entry.time || entry.timestamp || null
+        };
+    });
+}
+
+function saveSeenRoundsToStorage() {
+    try {
+        const arr = Array.from(liveSeenRoundKeys).slice(-80);
+        localStorage.setItem(FIREBASE_SEEN_ROUNDS_STORAGE_KEY, JSON.stringify(arr));
+    } catch (e) {}
+}
+
+async function syncFromFirebaseLiveDatabase() {
+    if (isLiveSyncRequestActive) return liveLastTenFruits;
+    isLiveSyncRequestActive = true;
+    try {
+        const response = await fetch(FIREBASE_LIVE_FEED_URL + "?_=" + Date.now(), {
+            cache: "no-store", keepalive: true
+        });
+        if (!response.ok) return liveLastTenFruits;
+        const data = await response.json();
+        const lastTen = parseFirebaseLiveLastTen(data);
+        liveLastTenFruits = lastTen;
+        const newlyTrained = [];
+        for (const item of lastTen) {
+            if (!item || !item.id || !item.uniqueKey) continue;
+            if (liveSeenRoundKeys.has(item.uniqueKey)) continue;
+            const trainRes = trainAlgorithm(item.nameAr);
+            liveSeenRoundKeys.add(item.uniqueKey);
+            if (trainRes && trainRes.success) newlyTrained.push(item);
+        }
+        if (newlyTrained.length > 0) saveSeenRoundsToStorage();
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('fawakihLiveUpdated', {
+                detail: {
+                    lastTen: [...lastTen],
+                    latest: lastTen.length ? lastTen[lastTen.length - 1] : null,
+                    newlyTrained, totalTrained
+                }
+            }));
+        }
+        return lastTen;
+    } catch (err) {
+        return liveLastTenFruits;
+    } finally {
+        isLiveSyncRequestActive = false;
+    }
+}
+
+function startFirebaseLiveAutoTrainer(intervalMs = FIREBASE_SYNC_INTERVAL_MS) {
+    syncFromFirebaseLiveDatabase();
+    if (liveSyncTimerHandle) clearInterval(liveSyncTimerHandle);
+    liveSyncTimerHandle = setInterval(syncFromFirebaseLiveDatabase, intervalMs);
+    return true;
+}
+
+function getLiveLastTenFruits() { return [...liveLastTenFruits]; }
+
+/* --- 14 layers --- */
+function layerFrequency(slots) {
+    let result = {};
+    let shortTotal = ai1History.length;
+    let midTotal = Math.min(14, fullHistory.length);
+    let longTotal = fullHistory.length;
+    let midCounts = {};
+    let midSlice = fullHistory.slice(-14);
+    for (let id of midSlice) midCounts[id] = (midCounts[id] || 0) + 1;
+    for (let slot of slots) {
+        let id = slot.id;
+        let shortCount = ai1Occurrences[id] || 0;
+        let midCount = midCounts[id] || 0;
+        let longCount = fullOccurrences[id] || 0;
+        let shortFreq = safeDivide(shortCount, shortTotal, 0);
+        let midFreq = safeDivide(midCount, midTotal, 0);
+        let longFreq = safeDivide(longCount, longTotal, 0);
+        result[id] = clamp((shortFreq * 0.5) + (midFreq * 0.3) + (longFreq * 0.2), 0, 1);
+    }
+    return result;
+}
+
+function layerRecency(slots) {
+    let result = {};
+    let halfLife = 5.0;
+    let currentRound = roundCounter;
+    for (let slot of slots) {
+        let id = slot.id;
+        let lastRound = lastAppearanceRound[id];
+        if (lastRound === undefined) { result[id] = 1.0; continue; }
+        let roundsSince = currentRound - lastRound;
+        if (roundsSince < 0) roundsSince = 0;
+        let decay = 1 - Math.exp(-roundsSince / halfLife);
+        let finalScore = RECENCY_FLOOR + (1 - RECENCY_FLOOR) * decay;
+        result[id] = clamp(finalScore, RECENCY_FLOOR, 1);
+    }
+    return result;
+}
+
+function layerMarkov1(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0;
+    if (fullHistory.length < 2) return result;
+    let lastFruit = fullHistory[fullHistory.length - 1];
+    let row = markov1Matrix[lastFruit];
+    if (!row) return result;
+    let rowSum = 0;
+    for (let k in row) rowSum += row[k];
+    if (rowSum === 0) return result;
+    for (let slot of slots) {
+        let id = slot.id;
+        let count = row[id] || 0;
+        result[id] = clamp(count / rowSum, 0, 1);
+    }
+    return result;
+}
+
+function layerMarkov2(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0;
+    if (fullHistory.length < 3) return result;
+    let size = fullHistory.length;
+    let key = fullHistory[size - 2] + '_' + fullHistory[size - 1];
+    let row = markov2Matrix[key];
+    if (!row) return result;
+    let rowSum = 0;
+    for (let k in row) rowSum += row[k];
+    if (rowSum === 0) return result;
+    for (let slot of slots) {
+        let id = slot.id;
+        let count = row[id] || 0;
+        result[id] = clamp(count / rowSum, 0, 1);
+    }
+    return result;
+}
+
+function layerCoverage(slots) {
+    let result = {};
+    for (let slot of slots) {
+        let id = slot.id;
+        let count = ai1Occurrences[id] || 0;
+        if (count === 0) result[id] = 1.0;
+        else result[id] = clamp(COVERAGE_FLOOR + 0.08 * count, COVERAGE_FLOOR, 0.75);
+    }
+    return result;
+}
+
+function layerGap(slots) {
+    let result = {};
+    let currentRound = roundCounter;
+    for (let slot of slots) {
+        let id = slot.id;
+        let gaps = gapHistory[id];
+        let lastRound = lastAppearanceRound[id];
+        let roundsSince = lastRound !== undefined ? (currentRound - lastRound) : 999;
+        let absenceBoostMultiplier = 1.0;
+        if (roundsSince >= 4 && roundsSince <= 7) absenceBoostMultiplier = 1.45;
+        else if (roundsSince > 7) absenceBoostMultiplier = 1.60;
+        if (!gaps || gaps.length === 0) {
+            if (lastRound === undefined) result[id] = 1.0;
+            else result[id] = clamp((roundsSince / 10) * absenceBoostMultiplier, 0, 1);
+            continue;
+        }
+        let avgGap = mean(gaps);
+        if (avgGap <= 0) avgGap = 1;
+        let currentGap = lastRound !== undefined ? (currentRound - lastRound) : avgGap * 2;
+        if (currentGap < 0) currentGap = 0;
+        let overdueRatio = clamp((currentGap / avgGap) * absenceBoostMultiplier, 0, 2);
+        result[id] = clamp(overdueRatio / 2, 0, 1);
+    }
+    return result;
+}
+
+function layerCooccurrence(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0;
+    if (fullHistory.length < 2) return result;
+    let recent = fullHistory.slice(-5);
+    let recentSet = new Set(recent);
+    for (let slot of slots) {
+        let id = slot.id;
+        let row = cooccurrenceMatrix[id];
+        if (!row) continue;
+        let total = 0;
+        for (let k in row) total += row[k];
+        if (total === 0) continue;
+        let coSum = 0;
+        for (let otherId in row) {
+            if (recentSet.has(Number(otherId))) coSum += row[otherId];
+        }
+        result[id] = clamp(coSum / total, 0, 1);
+    }
+    return result;
+}
+
+function layerVolatility(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0.5;
+    for (let slot of slots) {
+        let id = slot.id;
+        let gaps = gapHistory[id];
+        if (!gaps || gaps.length < 2) continue;
+        let avg = mean(gaps);
+        if (avg <= 0) continue;
+        let std = stdDev(gaps);
+        let cv = std / avg;
+        let reliability = 1 / (1 + cv);
+        let lastRound = lastAppearanceRound[id];
+        let currentGap = lastRound !== undefined ? (roundCounter - lastRound) : avg;
+        let overdue = clamp(currentGap / avg, 0, 1.5);
+        result[id] = clamp(reliability * (overdue / 1.5), 0, 1);
+    }
+    return result;
+}
+
+function layerStreak(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0;
+    for (let slot of slots) {
+        let id = slot.id;
+        let streaks = streakHistory[id];
+        if (!streaks || streaks.length === 0) { result[id] = 0.5; continue; }
+        let avgStreak = mean(streaks.map(s => s.length));
+        if (avgStreak <= 0) avgStreak = 1;
+        let currentStreak = streaks[streaks.length - 1];
+        let currentLen = currentStreak.length;
+        if (currentStreak.closed) result[id] = clamp(avgStreak / 3, 0, 1);
+        else if (currentLen < avgStreak) result[id] = 0.3;
+        else result[id] = 0.6;
+    }
+    return result;
+}
+
+function layerBayesian(slots) {
+    let result = {};
+    let priorStrength = 0.15;
+    for (let slot of slots) {
+        let id = slot.id;
+        let count = fullOccurrences[id] || 0;
+        let total = fullHistory.length;
+        let n = slots.length || 8;
+        let score = safeDivide(count + priorStrength, total + priorStrength * n, 1 / n);
+        result[id] = clamp(score * n, 0, 1);
+    }
+    return result;
+}
+
+function layerRepeatTendency(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0.5;
+    if (fullHistory.length < 2) return result;
+    let lastRound = roundSnapshots.length > 0 ? roundSnapshots[roundSnapshots.length - 1] : null;
+    let recentIds = new Set(lastRound ? lastRound.ids : []);
+    for (let slot of slots) {
+        let id = slot.id;
+        let rec = repeatOutcomes[id];
+        if (!rec || !rec.nextTotal || rec.nextTotal === 0) { result[id] = 0.5; continue; }
+        let repeatRate = safeDivide(rec.nextRepeats, rec.nextTotal, 0.5);
+        if (recentIds.has(id)) result[id] = clamp(0.5 + repeatRate * 0.5, 0, 1);
+        else result[id] = clamp(0.3 + repeatRate * 0.3, 0, 1);
+    }
+    return result;
+}
+
+function layerLoopCycle(slots) {
+    let result = {};
+    for (let slot of slots) result[slot.id] = 0.5;
+    let currentRound = roundCounter;
+    for (let slot of slots) {
+        let id = slot.id;
+        let gaps = gapHistory[id];
+        if (!gaps || gaps.length < 3) continue;
+        let avgGap = mean(gaps);
+        let stdGap = stdDev(gaps);
+        if (avgGap <= 0) continue;
+        let cv = stdGap / avgGap;
+        if (cv > 0.5) { result[id] = 0.3; continue; }
+        let lastRound = lastAppearanceRound[id];
+        if (lastRound === undefined) { result[id] = 0.5; continue; }
+        let roundsSince = currentRound - lastRound;
+        let expectedRounds = avgGap;
+        let distance = Math.abs(roundsSince - expectedRounds);
+        let proximity = 1 - clamp(distance / (expectedRounds + 1), 0, 1);
+        let regularity = 1 - cv;
+        result[id] = clamp(proximity * regularity + 0.2, 0, 1);
+    }
+    return result;
+}
+
+function evaluateLayerPerformance(actualWinningIds) {
+    if (!lastLayerSnapshot || !actualWinningIds || actualWinningIds.length === 0) return;
+    let winSet = new Set(actualWinningIds);
+    for (let layerName in lastLayerSnapshot) {
+        let layerScores = lastLayerSnapshot[layerName];
+        if (!layerScores) continue;
+        let winSum = 0, winCount = 0, loseSum = 0, loseCount = 0;
+        for (let idStr in layerScores) {
+            let id = Number(idStr);
+            let val = layerScores[id];
+            let effectiveSignal = INVERT_PREDICTION_MODE ? (1 - val) : val;
+            if (winSet.has(id)) { winSum += effectiveSignal; winCount++; }
+            else { loseSum += effectiveSignal; loseCount++; }
+        }
+        let winAvg = safeDivide(winSum, winCount, 0.5);
+        let loseAvg = safeDivide(loseSum, loseCount, 0.5);
+        let hitQuality = clamp(0.5 + (winAvg - loseAvg), 0.1, 1.0);
+        let prevAcc = layerAccuracyScores[layerName] !== undefined ? layerAccuracyScores[layerName] : 0.5;
+        layerAccuracyScores[layerName] = (prevAcc * 0.8) + (hitQuality * 0.2);
+    }
+}
+
+function getAdaptiveEnsembleWeights() {
+    let adaptive = {};
+    let blend = ENHANCEMENT_CONFIG.adaptiveLayerBlend;
+    let totalWeight = 0;
+    for (let layerName in ENSEMBLE_WEIGHTS) {
+        let baseW = ENSEMBLE_WEIGHTS[layerName];
+        let acc = layerAccuracyScores[layerName] !== undefined ? layerAccuracyScores[layerName] : 0.5;
+        let multiplier = 0.75 + (acc * 0.5);
+        let finalW = baseW * ((1 - blend) + (blend * multiplier));
+        adaptive[layerName] = finalW;
+        totalWeight += finalW;
+    }
+    if (totalWeight > 0) {
+        for (let k in adaptive) adaptive[k] /= totalWeight;
+    }
+    return adaptive;
+}
+
+function layerMomentumAndHourly(slots) {
+    let result = {};
+    let currentHour = new Date().getHours();
+    let hourData = hourDistribution[currentHour] || {};
+    let hourTotal = 0;
+    for (let k in hourData) hourTotal += hourData[k];
+    let recent4 = fullHistory.slice(-4);
+    let uniqueRecent = new Set(recent4).size;
+    let isRepeatWave = recent4.length >= 3 && uniqueRecent <= 2;
+    let lastWonId = fullHistory.length > 0 ? fullHistory[fullHistory.length - 1] : null;
+    for (let slot of slots) {
+        let id = slot.id;
+        let hourScore = hourTotal >= 5 ? safeDivide(hourData[id] || 0, hourTotal, 0.125) * 4 : 0.5;
+        hourScore = clamp(hourScore, 0.1, 1.0);
+        let momentumScore = 0.5;
+        if (lastWonId !== null) {
+            if (isRepeatWave) momentumScore = (id === lastWonId) ? 0.85 : 0.35;
+            else momentumScore = recent4.includes(id) ? 0.30 : 0.75;
+        }
+        result[id] = clamp((hourScore * 0.45) + (momentumScore * 0.55), 0, 1);
+    }
+    return result;
+}
+
+function computeEnsembleScores(slots, prevSel) {
+    let L_freq = layerFrequency(slots);
+    let L_rec = layerRecency(slots);
+    let L_m1 = layerMarkov1(slots);
+    let L_m2 = layerMarkov2(slots);
+    let L_cov = layerCoverage(slots);
+    let L_gap = layerGap(slots);
+    let L_co = layerCooccurrence(slots);
+    let L_vol = layerVolatility(slots);
+    let L_streak = layerStreak(slots);
+    let L_bayes = layerBayesian(slots);
+    let L_repeat = layerRepeatTendency(slots);
+    let L_loop = layerLoopCycle(slots);
+    let L_mom = layerMomentumAndHourly(slots);
+    let breakdownObj = {
+        frequency: L_freq, recency: L_rec, markov1: L_m1, markov2: L_m2,
+        coverage: L_cov, gap: L_gap, cooccurrence: L_co, volatility: L_vol,
+        streak: L_streak, bayesian: L_bayes, repeatTendency: L_repeat,
+        loopCycle: L_loop, momentumHourly: L_mom
+    };
+    lastLayerSnapshot = breakdownObj;
+    let activeWeights = getAdaptiveEnsembleWeights();
+    let prevBonus = {};
+    for (let slot of slots) prevBonus[slot.id] = prevSel.includes(slot.id) ? 0.05 : 0;
+    let ensemble = {};
+    for (let slot of slots) {
+        let id = slot.id;
+        let baseScore = (L_freq[id] || 0) * activeWeights.frequency
+            + (L_rec[id] || 0) * activeWeights.recency
+            + (L_m1[id] || 0) * activeWeights.markov1
+            + (L_m2[id] || 0) * activeWeights.markov2
+            + (L_cov[id] || 0) * activeWeights.coverage
+            + (L_gap[id] || 0) * activeWeights.gap
+            + (L_co[id] || 0) * activeWeights.cooccurrence
+            + (L_vol[id] || 0) * activeWeights.volatility
+            + (L_streak[id] || 0) * activeWeights.streak
+            + (L_bayes[id] || 0) * activeWeights.bayesian
+            + (L_repeat[id] || 0) * activeWeights.repeatTendency
+            + (L_loop[id] || 0) * activeWeights.loopCycle
+            + prevBonus[id];
+        let momW = ENHANCEMENT_CONFIG.momentumWeight;
+        let score = (baseScore * (1 - momW)) + ((L_mom[id] || 0.5) * momW);
+        if (learningBoost[id]) {
+            let boostFactor = Math.min(learningBoost[id] * 0.015, 0.12);
+            score += boostFactor;
+        }
+        if (score < 0.001) score = 0.001;
+        ensemble[id] = score;
+    }
+    return { scores: ensemble, breakdown: breakdownObj };
+}
+
+function normalizeToProbabilities(scores) {
+    let total = 0;
+    for (let id in scores) total += scores[id];
+    if (total <= 0) {
+        let keys = Object.keys(scores); let uniform = {}; let n = keys.length || 1;
+        for (let id of keys) uniform[id] = 100 / n;
+        return uniform;
+    }
+    let probs = {};
+    for (let id in scores) probs[id] = (scores[id] / total) * 100;
+    return probs;
+}
+
+function applyLightJitter(probs) {
+    let jittered = {};
+    for (let id in probs) {
+        let jitter = (1 - LIGHT_JITTER_RANGE) + Math.random() * (2 * LIGHT_JITTER_RANGE);
+        jittered[id] = probs[id] * jitter;
+    }
+    let total = 0;
+    for (let id in jittered) total += jittered[id];
+    if (total <= 0) return probs;
+    for (let id in jittered) jittered[id] = (jittered[id] / total) * 100;
+    return jittered;
+}
+
+function invertProbabilities(probs) {
+    let inverted = {};
+    for (let id in probs) inverted[id] = 100 - probs[id];
+    let total = 0;
+    for (let id in inverted) total += inverted[id];
+    if (total <= 0) return probs;
+    for (let id in inverted) inverted[id] = (inverted[id] / total) * 100;
+    return inverted;
+}
+
+function calculateAllProbabilities(slots, previousSelection) {
+    let prevSel = normalizeSelection(previousSelection);
+    let ensemble = computeEnsembleScores(slots, prevSel);
+    let probs = normalizeToProbabilities(ensemble.scores);
+    probs = applyLightJitter(probs);
+    if (INVERT_PREDICTION_MODE) probs = invertProbabilities(probs);
+    return { probabilities: probs, breakdown: ensemble.breakdown };
+}
+
+function pickMultipleFromPool(pool, predictionWeights, count, usedIds) {
+    let available = pool.filter(s => !usedIds.has(s.id));
+    if (available.length < count) return available;
+    let lotteryPool = [];
+    for (let slot of available) {
+        let w = predictionWeights[slot.id] || 1;
+        for (let i = 0; i < w; i++) lotteryPool.push(slot);
+    }
+    if (lotteryPool.length === 0) {
+        let shuffled = strongShuffle(available, 3);
+        return shuffled.slice(0, count);
+    }
+    lotteryPool = strongShuffle(lotteryPool, 3);
+    let picked = []; let pickedIds = new Set();
+    for (let slot of lotteryPool) {
+        if (!pickedIds.has(slot.id)) { picked.push(slot); pickedIds.add(slot.id); }
+        if (picked.length === count) break;
+    }
+    return picked;
+}
+
+function buildPrediction(slot, category, allProbs, breakdown) {
+    let rawProb = allProbs[slot.id] !== undefined ? allProbs[slot.id] : 12.5;
+    let probability = Math.round(rawProb * 10) / 10;
+    let confidence = Math.round(clamp(probability * 2 + 30, 40, 99));
+    let layerDetails = {};
+    for (let layerName in breakdown) {
+        let layerMap = breakdown[layerName];
+        if (layerMap && layerMap[slot.id] !== undefined) {
+            layerDetails[layerName] = Math.round(layerMap[slot.id] * 1000) / 1000;
+        }
+    }
+    let lastPred = unifiedPredictionTracker[slot.id];
+    let roundsSincePredicted;
+    if (lastPred === undefined) roundsSincePredicted = 'never';
+    else { roundsSincePredicted = currentPredictionRound - lastPred - 1; if (roundsSincePredicted < 0) roundsSincePredicted = 0; }
+    return {
+        id: slot.id, nameAr: FRUIT_NAMES_AR[slot.id] || '',
+        top: slot.top, left: slot.left,
+        weight: Math.max(1, Math.round(allProbs[slot.id] || 1)),
+        probability, confidence,
+        score: (probability * 10).toFixed(1),
+        minority: (probability / 10).toFixed(1),
+        category, inverted: INVERT_PREDICTION_MODE,
+        roundsSincePredicted, layers: layerDetails
+    };
+}
+
+// 4 خانات لجميع الـ 8 فواكه بدون تقييد
+function generatePrediction(slots, previousSelection, skipMemoryUpdate) {
+    try {
+        if (!slots || slots.length < 4) throw new Error("بيانات الفواكه مفقودة.");
+        if (lastForcedRepeatSmallId !== null && previousSelection && previousSelection.length > 0) {
+            let prevIds = previousSelection.map(Number).filter(x => !isNaN(x));
+            let wasCorrect = prevIds.includes(lastForcedRepeatSmallId);
+            repeatPredictionHistory.push({
+                round: currentPredictionRound - 1,
+                predictedId: lastForcedRepeatSmallId,
+                fruitName: FRUIT_NAMES_AR[lastForcedRepeatSmallId],
+                wasCorrect
+            });
+            if (repeatPredictionHistory.length > 50) repeatPredictionHistory.shift();
+        }
+        if (!skipMemoryUpdate && previousSelection && previousSelection.length > 0) {
+            updateAIMemory(previousSelection);
+        }
+        let calc = calculateAllProbabilities(slots, previousSelection);
+        let probs = calc.probabilities;
+        let breakdown = calc.breakdown;
+
+        let prevIds = normalizeSelection(previousSelection);
+        let lastWinnerId = prevIds.length > 0 ? prevIds[prevIds.length - 1] : null;
+
+        let adjustedWeights = {};
+        for (let slot of slots) {
+            let id = slot.id;
+            let baseW = Math.max(1, Math.round(probs[id] || 1));
+            let lastPred = unifiedPredictionTracker[id];
+            if (lastPred === undefined) {
+                adjustedWeights[id] = Math.round(baseW * 1.2);
+            } else {
+                let roundsOut = Math.max(0, currentPredictionRound - lastPred - 1);
+                if (roundsOut === 0) adjustedWeights[id] = Math.max(1, Math.round(baseW * 0.72));
+                else if (roundsOut >= 2) adjustedWeights[id] = Math.round(baseW * 1.25);
+                else adjustedWeights[id] = baseW;
+            }
+        }
+
+        let picked = pickMultipleFromPool(slots, adjustedWeights, 4, new Set());
+        let result = [];
+        for (let slot of picked) {
+            let cat = SMALL_FRUIT_IDS.includes(slot.id) ? 'SMALL' : 'BIG';
+            let pred = buildPrediction(slot, cat, probs, breakdown);
+            pred.isRepeatSlot = (lastWinnerId !== null && slot.id === lastWinnerId);
+            pred.repeatSource = pred.isRepeatSlot ? 'last_winner' : 'unified_8_fruits';
+            result.push(pred);
+            unifiedPredictionTracker[slot.id] = currentPredictionRound;
+            if (cat === 'SMALL') smallPredictionTracker[slot.id] = currentPredictionRound;
+            else bigPredictionTracker[slot.id] = currentPredictionRound;
+        }
+        lastForcedRepeatSmallId = lastWinnerId;
+        currentPredictionRound++;
+        if (result.length !== 4) throw new Error("فشل استخراج 4 توقعات.");
+        return result;
+    } catch (error) {
+        console.error("خطأ في الخوارزمية الأولى:", error.message);
+        return null;
+    }
+}
+
+/* ============================================================
+   PART 4: APP STATE + UI LOGIC
+   ============================================================ */
+const AI1_SLOTS = [
+    { id: 1, top: '10%', left: '10%' }, { id: 2, top: '10%', left: '30%' },
+    { id: 3, top: '10%', left: '50%' }, { id: 5, top: '10%', left: '70%' },
+    { id: 4, top: '50%', left: '10%' }, { id: 6, top: '50%', left: '30%' },
+    { id: 7, top: '50%', left: '50%' }, { id: 8, top: '50%', left: '70%' }
+];
+
+const DEFAULT_ALIGN = { top: '22', height: '33', width: '78', crop: '145' };
+const ALIGN_STORAGE_KEY = 'fawakih_wv_align_v2';
+
+let rawFirebaseData = null;
+let historyList = [];
+let lastPredictions = null;
+let aiReview = null;
+let aiReviewPending = false;
+let aiReviewError = null;
+let lastReviewSig = "";
+let lastPredictionTs = 0;
+let appLogs = [];
+let firstFetch = true;
+let predictionDebounce = null;
+const PLAY_CYCLE_TARGETS = [2, 4, 8];
+let playCycleIndex = 0;
+let roundsInCurrentCycle = 0;
+let aiReviewHistory = [];
+
+function addAppLog(tag, msg) {
+    const line = `[${new Date().toLocaleTimeString('ar-EG', {hour12:false})}] [${tag}] ${msg}`;
+    appLogs.push(line);
+    if (appLogs.length > 30) appLogs.shift();
+    renderLogs();
+}
+
+function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = (val == null || val === "") ? "—" : val;
+}
+
+function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => t.className = 'toast ' + type, 2600);
+}
+
+function renderLogs() {
+    const box = document.getElementById('logs');
+    if (!box) return;
+    const base = (rawFirebaseData && Array.isArray(rawFirebaseData.logs)) ? rawFirebaseData.logs : [];
+    const all = [...appLogs, ...base];
+    if (all.length === 0) {
+        box.innerHTML = '<div class="log-line">لا يوجد سجل بعد...</div>';
+        return;
+    }
+    box.innerHTML = all.map(line => {
+        const str = String(line);
+        const m = str.match(/^\[(\d{1,2}:\d{2}:\d{2})\]\s+\[([A-Za-z0-9_]+)\]\s+(.*)$/);
+        if (m) {
+            return `<div class="log-line"><span style="color:#64748b">[${m[1]}]</span> <span class="tag ${m[2]}">[${m[2]}]</span> ${m[3]}</div>`;
+        }
+        return `<div class="log-line">${str}</div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+}
+
+/* ===== WebView + Overlay Controls (Auto-Saved) ===== */
+function renderWebviewOverlay(preds) {
+    const grid = document.getElementById('webviewOverlayGrid');
+    if (!grid) return;
+    const predMap = {};
+    if (Array.isArray(preds)) {
+        preds.forEach(p => { predMap[Number(p.id)] = p; });
+    }
+    const cells = grid.querySelectorAll('.wv-cell');
+    cells.forEach(cell => {
+        const fid = Number(cell.getAttribute('data-fruit-id'));
+        if (!fid) {
+            cell.className = 'wv-cell';
+            cell.innerHTML = '';
+            return;
+        }
+        const p = predMap[fid];
+        if (p) {
+            const isRepeat = !!p.isRepeatSlot;
+            cell.className = isRepeat ? 'wv-cell predicted repeat-slot' : 'wv-cell predicted';
+            const badgeText = isRepeat ? `✅ ⭐ ${p.probability}%` : `✅ ${p.probability}%`;
+            cell.innerHTML = `<span class="wv-badge">${badgeText}</span><span class="wv-badge-sub">${FRUIT_NAMES_AR[fid] || ''}</span>`;
+        } else {
+            cell.className = 'wv-cell';
+            cell.innerHTML = '';
+        }
+    });
+}
+
+function toggleAlignPanel() {
+    const p = document.getElementById('alignPanel');
+    if (p) p.classList.toggle('open');
+}
+
+function applyOverlayValues(topV, hV, wV, cropV, persist) {
+    const grid = document.getElementById('webviewOverlayGrid');
+    const frame = document.getElementById('gameWebview');
+    if (!grid) return;
+
+    const leftV = ((100 - Number(wV)) / 2).toFixed(1);
+    grid.style.top = topV + '%';
+    grid.style.height = hV + '%';
+    grid.style.width = wV + '%';
+    grid.style.left = leftV + '%';
+
+    if (frame) {
+        const c = Number(cropV);
+        frame.style.top = (-c) + 'px';
+        frame.style.height = `calc(100% + ${c}px)`;
+    }
+
+    setText('ovTopVal', topV + '%');
+    setText('ovHeightVal', hV + '%');
+    setText('ovWidthVal', wV + '%');
+    setText('wvCropVal', cropV + 'px');
+
+    if (persist) {
+        const payload = JSON.stringify({ top: String(topV), height: String(hV), width: String(wV), crop: String(cropV) });
+        try { localStorage.setItem(ALIGN_STORAGE_KEY, payload); } catch (e) {}
+        try { window.name = 'FAWAKIH_ALIGN:' + payload; } catch (e) {}
+    }
+}
+
+function updateOverlayBox() {
+    const topEl = document.getElementById('ovTopRange');
+    const hEl = document.getElementById('ovHeightRange');
+    const wEl = document.getElementById('ovWidthRange');
+    const cropEl = document.getElementById('wvCropRange');
+    if (!topEl || !hEl || !wEl || !cropEl) return;
+    applyOverlayValues(topEl.value, hEl.value, wEl.value, cropEl.value, true);
+}
+
+function resetOverlayBox() {
+    document.getElementById('ovTopRange').value = DEFAULT_ALIGN.top;
+    document.getElementById('ovHeightRange').value = DEFAULT_ALIGN.height;
+    document.getElementById('ovWidthRange').value = DEFAULT_ALIGN.width;
+    document.getElementById('wvCropRange').value = DEFAULT_ALIGN.crop;
+    applyOverlayValues(DEFAULT_ALIGN.top, DEFAULT_ALIGN.height, DEFAULT_ALIGN.width, DEFAULT_ALIGN.crop, true);
+    showToast('↺ تم إعادة تعيين المحاذاة وحفظها', 'ok');
+}
+
+function restoreOverlayBox() {
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem(ALIGN_STORAGE_KEY) || 'null');
+    } catch (e) {}
+    if (!saved && window.name && window.name.startsWith('FAWAKIH_ALIGN:')) {
+        try { saved = JSON.parse(window.name.slice('FAWAKIH_ALIGN:'.length)); } catch (e) {}
+    }
+    const cfg = saved ? {
+        top: saved.top ?? DEFAULT_ALIGN.top,
+        height: saved.height ?? DEFAULT_ALIGN.height,
+        width: saved.width ?? DEFAULT_ALIGN.width,
+        crop: saved.crop ?? DEFAULT_ALIGN.crop
+    } : DEFAULT_ALIGN;
+
+    const topEl = document.getElementById('ovTopRange');
+    const hEl = document.getElementById('ovHeightRange');
+    const wEl = document.getElementById('ovWidthRange');
+    const cropEl = document.getElementById('wvCropRange');
+    if (topEl) topEl.value = cfg.top;
+    if (hEl) hEl.value = cfg.height;
+    if (wEl) wEl.value = cfg.width;
+    if (cropEl) cropEl.value = cfg.crop;
+    applyOverlayValues(cfg.top, cfg.height, cfg.width, cfg.crop, false);
+}
+
+function initEncryptedWebview() {
+    const frame = document.getElementById('gameWebview');
+    if (frame) frame.src = _gwu();
+}
+
+function reloadGameWebview() {
+    const frame = document.getElementById('gameWebview');
+    if (!frame) return;
+    frame.src = _gwu();
+    showToast('🔄 جاري إعادة تحميل اللعبة...', 'ok');
+}
+
+/* ===== Render fruit strip ===== */
+function renderFruitBar(history) {
+    const bar = document.getElementById('fruitBar');
+    if (!bar) return;
+    if (!Array.isArray(history) || history.length === 0) {
+        bar.innerHTML = '<div class="fruit-chip"><div class="icon">⏳</div><div class="round-no">انتظار...</div></div>';
+        return;
+    }
+    const sorted = [...history].sort((a, b) => Number(b.id ?? 0) - Number(a.id ?? 0));
+    bar.innerHTML = sorted.map((h, i) => {
+        const fid = resolveFruitId(h.fruit ?? h.fruit_id ?? h.fruitId);
+        const f = FRUIT_DISPLAY[fid] || { ar: '?', emoji: '❓', mult: 1, color: '#64748b' };
+        const mult = h.mult ?? f.mult;
+        const roundId = h.id ?? '?';
+        const cls = i === 0 ? 'fruit-chip latest' : 'fruit-chip';
+        const border = i === 0 ? '#f59e0b' : (f.color + '66');
+        return `<div class="${cls}" style="border-color:${border}" title="${h.time || ''}">
+            <div class="icon">${f.emoji}</div>
+            <div class="ar-name">${f.ar}</div>
+            <div class="mult">${mult}x</div>
+            <div class="round-no">#${roundId}</div>
+        </div>`;
+    }).join('');
+}
+
+/* ===== Render predictions (WebView ✅ overlay) ===== */
+function renderPredictions(preds) {
+    renderWebviewOverlay(preds);
+}
+
+/* ===== Render AI Verdict ===== */
+function renderVerdict() {
+    const banner = document.getElementById('verdictBanner');
+    const icon = document.getElementById('verdictIcon');
+    const title = document.getElementById('verdictTitle');
+    const reason = document.getElementById('verdictReason');
+    const conf = document.getElementById('verdictConf');
+    if (!banner) return;
+
+    if (aiReviewPending) {
+        banner.className = 'verdict-banner waiting';
+        icon.textContent = '⏳';
+        title.textContent = 'جاري مراجعة الذكاء الاصطناعي...';
+        reason.textContent = 'Groq AI يحلل توقع الخوارزمية + سجل الفواكه';
+        conf.textContent = '...';
+        return;
+    }
+    if (aiReviewError && !aiReview) {
+        banner.className = 'verdict-banner waiting';
+        icon.textContent = '⚠️';
+        title.textContent = 'تعذرت المراجعة';
+        reason.textContent = aiReviewError;
+        conf.textContent = '—';
+        return;
+    }
+    if (!aiReview) {
+        banner.className = 'verdict-banner waiting';
+        icon.textContent = '🤔';
+        title.textContent = 'بانتظار مراجعة الذكاء الاصطناعي...';
+        reason.textContent = 'سيقوم AI بمراجعة توقع الخوارزمية وسجل الفواكه';
+        conf.textContent = '—';
+        return;
+    }
+    if (aiReview.decision === 'PLAY') {
+        banner.className = 'verdict-banner play';
+        icon.textContent = '✅';
+        title.textContent = 'العب — توقع قوي';
+        reason.textContent = aiReview.reason || 'الخوارزمية متوافقة مع النمط';
+        conf.textContent = `ثقة ${aiReview.confidence}%`;
+    } else {
+        banner.className = 'verdict-banner skip';
+        icon.textContent = '⛔';
+        title.textContent = 'لا تلعب — تخطَّ الجولة';
+        reason.textContent = aiReview.reason || 'لا يوجد توافق قوي';
+        conf.textContent = `ثقة ${aiReview.confidence}%`;
+    }
+}
+
+/* ===== Render Firebase data to UI ===== */
+function renderFirebaseUI(raw) {
+    if (!raw) {
+        document.getElementById('dot').className = 'dot waiting';
+        document.getElementById('statusText').textContent = 'لا توجد بيانات';
+        return;
+    }
+    rawFirebaseData = raw;
+
+    const status = String(raw.status || "").toUpperCase();
+    const isOnline = status === "ONLINE";
+    const dotEl = document.getElementById('dot');
+    const statusText = document.getElementById('statusText');
+
+    if (isOnline) { dotEl.className = 'dot online'; statusText.textContent = 'متصل'; }
+    else if (status === "OFFLINE" || status === "BLOCKED") {
+        dotEl.className = 'dot offline';
+        statusText.textContent = status === "BLOCKED" ? 'محظور' : 'غير متصل';
+    } else { dotEl.className = 'dot waiting'; statusText.textContent = 'انتظار...'; }
+
+    setText('userId', raw.user_id || '—');
+    setText('pingVal', raw.ping_ms != null ? `${raw.ping_ms} ms` : '—');
+    setText('updatedAt', raw.updated_at || '—');
+    setText('trainedCount', totalTrained || 0);
+
+    const cr = raw.current_round || {};
+    const roundId = cr.id ?? raw.round_id ?? 0;
+    setText('roundNo', roundId ? `#${roundId}` : '—');
+
+    const lastFruitId = resolveFruitId(cr.last_winner || cr.last_fruit);
+    const lastF = FRUIT_DISPLAY[lastFruitId];
+    if (isOnline && lastF) {
+        setText('phaseLabel', `آخر فائز: ${lastF.emoji} ${lastF.ar} (${lastF.mult}x)`);
+    } else {
+        setText('phaseLabel', isOnline ? '🔄 متزامن مع السيرفر' : '⏳ انتظار...');
+    }
+
+    setText('targetHost', raw.target_host || 'Firebase Sync');
+
+    // AI chip
+    const chip = document.getElementById('aiStatusChip');
+    if (chip) {
+        if (aiReviewPending) chip.textContent = '🤖 AI: يراجع...';
+        else if (aiReview) chip.textContent = `🤖 AI: ${aiReview.decision === 'PLAY' ? '✅ العب' : '⛔ لا تلعب'} (${aiReview.confidence}%)`;
+        else if (aiReviewError) chip.textContent = '⚠️ AI: ' + aiReviewError;
+        else chip.textContent = '🤖 AI: بانتظار...';
+    }
+
+    // History
+    if (Array.isArray(raw.history)) {
+        historyList = raw.history;
+        renderFruitBar(raw.history);
+    }
+
+    renderLogs();
+}
+
+/* ===== Fetch Firebase (UI) ===== */
+async function fetchFirebaseUI() {
+    try {
+        const url = FIREBASE_URL + "?ts=" + Date.now();
+        const res = await fetch(url, { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data) {
+            document.getElementById('dot').className = 'dot waiting';
+            document.getElementById('statusText').textContent = 'قاعدة البيانات فارغة';
+            return;
+        }
+        renderFirebaseUI(data);
+        if (firstFetch) {
+            firstFetch = false;
+            showToast('✅ تم الاتصال بـ Firebase', 'ok');
+        }
+    } catch (e) {
+        document.getElementById('dot').className = 'dot offline';
+        document.getElementById('statusText').textContent = 'خطأ اتصال';
+        if (firstFetch) {
+            firstFetch = false;
+            showToast('❌ فشل الاتصال', 'err');
+        }
+    }
+}
+
+/* ============================================================
+   PART 5: PREDICTION + AI REVIEW
+   ============================================================ */
+function generateNewPrediction() {
+    if (!Array.isArray(liveLastTenFruits) || liveLastTenFruits.length === 0) return;
+    const lastItem = liveLastTenFruits[liveLastTenFruits.length - 1];
+    const lastWinnerId = lastItem && lastItem.id ? lastItem.id : null;
+    try {
+        const preds = generatePrediction(AI1_SLOTS, lastWinnerId ? [lastWinnerId] : [], true);
+        if (preds && preds.length === 4) {
+            lastPredictions = preds;
+            lastPredictionTs = Date.now();
+            renderPredictions(preds);
+            const ids = preds.map(p => `${FRUIT_NAMES_AR[p.id]}(${p.probability}%)`).join(' • ');
+            addAppLog("AI1", `توقع الخوارزمية (4 خانات): ${ids}`);
+            triggerAIReview(preds);
+        }
+    } catch (e) {
+        addAppLog("ERR", "توقع فشل: " + e.message);
+    }
+}
+
+function schedulePrediction() {
+    if (predictionDebounce) clearTimeout(predictionDebounce);
+    predictionDebounce = setTimeout(() => {
+        generateNewPrediction();
+    }, 300);
+}
+
+/* ===== AI REVIEW (Groq) — Deep History + Algorithm Review (2 -> 4 -> 8 cycle) ===== */
+const AI_REVIEW_SYSTEM = `أنت خبير تحليل وتقييم توقعات خوارزميات لعبة الفواكه (Fawakih / Yalla Fruit).
+مهمتك: المراجعة العميقة والشاملة لكامل سجل الفواكه + تحليل توقع الخوارزمية (AI1) بطبقاتها وفجواتها، ثم إصدار قرار "PLAY" أو "SKIP".
+
+القواعد الصارمة:
+1. لا تولّد توقعات جديدة. الخوارزمية تعطي 4 فواكه مختارة من جميع الفواكه الـ 8 (بدون تقييد)، وأنت تراجعها بتركيز عميق مقابل السجل الكامل.
+2. مهم جداً لفهم النسب: مجموع نسب جميع الفواكه الـ 8 هو 100%، أي أن المتوسط الطبيعي للفاكهة الواحدة هو 12.5%. لذلك نسبة 13% إلى 25%+ تُعد ترشيحاً قوياً ومعتبراً وليست ضعيفة!
+3. دورة اللعب الثابتة هي: كل 2 جولة ثم 4 جولات ثم 8 جولات ثم تعود إلى 2 ثم 4 ثم 8 باستمرار:
+   - إذا لم تصل الجولة الحالية إلى هدف الدورة الحالي، أرجع "SKIP" مع تحليل مختصر للسجل.
+   - إذا وصلت الجولة الحالية إلى هدف الدورة (2 أو 4 أو 8)، أرجع "PLAY" مع تحليل مركز يربط السجل بتوقع الخوارزمية.
+4. راجع السجل الكامل (التكرارات، الفواكه المتأخرة/المستحقة Overdue، الفجوات، موجات التكرار) وطابقها مع الفواكه الـ 4 المتوقعة من الخوارزمية.
+
+أرجع JSON فقط بهذا الشكل بالضبط بدون أي نص إضافي:
+{"decision":"PLAY","confidence":78,"reason":"تحليل مركز يربط السجل بتوقع الخوارزمية في جملتين"}
+
+حيث decision إما "PLAY" أو "SKIP"، و confidence من 0 إلى 100.`;
+
+function buildFullHistorySummary() {
+    const total = fullHistory.length;
+    if (total === 0) return "لا يوجد سجل تاريخي مدرب بعد.";
+    const lines = [];
+    for (let id = 1; id <= 8; id++) {
+        const f = FRUIT_DISPLAY[id];
+        const count = fullOccurrences[id] || 0;
+        const pct = ((count / total) * 100).toFixed(1);
+        const lastR = lastAppearanceRound[id];
+        const gap = lastR !== undefined ? Math.max(0, roundCounter - 1 - lastR) : total;
+        const avgG = (gapHistory[id] && gapHistory[id].length) ? mean(gapHistory[id]).toFixed(1) : '—';
+        lines.push(`- ${f.ar} (${f.mult}x): ظهر ${count} مرة (${pct}%) | غاب منذ ${gap} جولة (متوسط الفجوة ${avgG})`);
+    }
+    const seq = fullHistory.slice(-40).map(id => FRUIT_NAMES_AR[id] || id).join(' ← ');
+    return `إجمالي السجل المسجل (${total} جولة):\n${lines.join('\n')}\n\nتسلسل آخر ${Math.min(40, total)} جولة (من الأقدم للأحدث):\n${seq}`;
+}
+
+function buildReviewPrompt(preds, nextRoundStep, currentTarget) {
+    const hist = [...(liveLastTenFruits || [])];
+    const lines = hist.map(h => `#${h.roundId}: ${h.rawFruit || h.nameAr}`).join('\n');
+
+    const predLines = preds.map((p, i) => {
+        const f = FRUIT_DISPLAY[p.id];
+        const tag = p.isRepeatSlot ? ' [آخر فائز]' : '';
+        const layers = p.layers ? ` | gap:${p.layers.gap ?? '—'} repeat:${p.layers.repeatTendency ?? '—'} markov:${p.layers.markov1 ?? '—'}` : '';
+        return `  ${i + 1}. ${f.ar} (${f.en}) - ${f.mult}x - احتمال ${p.probability}% - ثقة ${p.confidence}%${tag}${layers}`;
+    }).join('\n');
+
+    const isPlayRound = nextRoundStep >= currentTarget;
+    const cycleNote = isPlayRound
+        ? `حالة الدورة (2 ← 4 ← 8): هذه الجولة رقم ${nextRoundStep} من ${currentTarget} — وصلنا إلى هدف اللعب (${currentTarget})! يجب إصدار قرار PLAY الآن مع تحليل أقوى نقطة التقاء بين السجل وتوقع الخوارزمية.`
+        : `حالة الدورة (2 ← 4 ← 8): هذه الجولة رقم ${nextRoundStep} من ${currentTarget} — ما زلنا في مرحلة المراقبة قبل جولة ${currentTarget}، يجب إصدار قرار SKIP مع قراءة السجل.`;
+
+    return `${buildFullHistorySummary()}
+
+آخر ${hist.length} نتيجة مفصلة (من الأقدم للأحدث):
+${lines}
+
+توقع الخوارزمية (AI1) للجولة القادمة (4 خانات من جميع الـ 8 فواكه):
+${predLines}
+
+${cycleNote}
+
+راجع السجل الكامل وتوقع الخوارزمية بتركيز عالٍ ثم أرجع JSON فقط.`;
+}
+
+function parseAIReview(text) {
+    if (!text) return null;
+    let cleaned = String(text).trim();
+    cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/```$/, '').trim();
+    let obj = null;
+    try { obj = JSON.parse(cleaned); } catch (e) {
+        const m = cleaned.match(/\{[\s\S]*\}/);
+        if (m) { try { obj = JSON.parse(m[0]); } catch (e2) {} }
+    }
+    if (!obj || typeof obj !== 'object') return null;
+    const decision = String(obj.decision || '').toUpperCase().trim();
+    if (decision !== 'PLAY' && decision !== 'SKIP') return null;
+    return {
+        decision,
+        confidence: clamp(Math.round(Number(obj.confidence ?? 50)), 0, 100),
+        reason: String(obj.reason || '').trim()
+    };
+}
+
+function getReviewSignature(preds) {
+    const predIds = preds.map(p => `${p.id}:${p.isRepeatSlot ? 'R' : 'F'}`).join(',');
+    const histIds = (liveLastTenFruits || []).slice(-5).map(h => h.roundId).join(',');
+    return `${predIds}|${histIds}`;
+}
+
+async function triggerAIReview(preds) {
+    if (!Array.isArray(preds) || preds.length < 4) return;
+    const sig = getReviewSignature(preds);
+    if (sig === lastReviewSig && aiReview) return;
+
+    lastReviewSig = sig;
+    aiReviewPending = true;
+    aiReviewError = null;
+    renderVerdict();
+
+    const currentTarget = PLAY_CYCLE_TARGETS[playCycleIndex];
+    const nextRoundStep = roundsInCurrentCycle + 1;
+    const shouldPlayNow = nextRoundStep >= currentTarget;
+
+    try {
+        if (!getKey()) {
+            const ok = await loadKeyFromFirebase(true);
+            if (!ok) throw new Error("NO_API_KEY");
+        }
+        if (!aiReady) {
+            const ok = await initializeAI();
+            if (!ok) throw new Error("AI_NOT_READY");
+        }
+
+        const body = {
+            model: currentAIModel,
+            messages: [
+                { role: 'system', content: AI_REVIEW_SYSTEM },
+                { role: 'user', content: buildReviewPrompt(preds, nextRoundStep, currentTarget) }
+            ],
+            temperature: 0.3,
+            max_tokens: 350,
+            stream: false,
+            response_format: { type: 'json_object' }
+        };
+
+        const response = await fetch(GROQ_CHAT_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${getKey()}`
+            },
+            body: JSON.stringify(body)
+        });
+
+        if (!response.ok) {
+            if (response.status === 400) {
+                delete body.response_format;
+                const res2 = await fetch(GROQ_CHAT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getKey()}` },
+                    body: JSON.stringify(body)
+                });
+                if (!res2.ok) throw new Error('HTTP_' + res2.status);
+                const data2 = await res2.json();
+                const content2 = data2?.choices?.[0]?.message?.content || "";
+                const parsed2 = parseAIReview(content2);
+                if (!parsed2) throw new Error('PARSE_FAILED');
+                aiReview = parsed2;
+            } else {
+                throw new Error('HTTP_' + response.status);
+            }
+        } else {
+            const data = await response.json();
+            const content = data?.choices?.[0]?.message?.content || "";
+            const parsed = parseAIReview(content);
+            if (!parsed) throw new Error('PARSE_FAILED');
+            aiReview = parsed;
+        }
+
+        // Enforce exact 2 -> 4 -> 8 -> 2 -> 4 -> 8 cycle
+        if (shouldPlayNow) {
+            if (aiReview.decision !== 'PLAY') {
+                const topTwo = [...preds].sort((a, b) => b.probability - a.probability).slice(0, 2);
+                aiReview.decision = 'PLAY';
+                aiReview.confidence = Math.max(aiReview.confidence, 75);
+                aiReview.reason = `دخول الجولة ${currentTarget}: توافق السجل مع ${FRUIT_NAMES_AR[topTwo[0]?.id] || ''} (${topTwo[0]?.probability || ''}%) و${FRUIT_NAMES_AR[topTwo[1]?.id] || ''} (${topTwo[1]?.probability || ''}%)`;
+            }
+            roundsInCurrentCycle = 0;
+            playCycleIndex = (playCycleIndex + 1) % PLAY_CYCLE_TARGETS.length;
+        } else {
+            if (aiReview.decision !== 'SKIP') {
+                aiReview.decision = 'SKIP';
+                aiReview.reason = `مراقبة (${nextRoundStep}/${currentTarget}) قبل جولة اللعب — ${aiReview.reason}`;
+            }
+            roundsInCurrentCycle = nextRoundStep;
+        }
+
+        aiReviewHistory.push({ decision: aiReview.decision, confidence: aiReview.confidence, target: currentTarget, step: nextRoundStep });
+        if (aiReviewHistory.length > 30) aiReviewHistory.shift();
+
+        addAppLog("AI", `مراجعة (${nextRoundStep}/${currentTarget}): ${aiReview.decision} (${aiReview.confidence}%) — ${aiReview.reason}`);
+        if (aiReview.decision === 'PLAY') showToast('✅ AI: العب', 'ok');
+        else showToast('⛔ AI: لا تلعب', 'err');
+
+    } catch (e) {
+        aiReviewError = e.message;
+        addAppLog("ERR", "مراجعة AI فشلت: " + e.message);
+    } finally {
+        aiReviewPending = false;
+        renderVerdict();
+        renderFirebaseUI(rawFirebaseData);
+    }
+}
+
+/* ============================================================
+   PART 8: INIT + EVENT LISTENERS
+   ============================================================ */
+(async function init() {
+    initEncryptedWebview();
+    restoreOverlayBox();
+    addAppLog("BOOT", "تشغيل لوحة FawakihAI · Nexus AI1...");
+    await loadKeyFromFirebase(true);
+    initializeAI().catch(()=>{});
+
+    // Start algorithm auto-trainer
+    startFirebaseLiveAutoTrainer(FIREBASE_SYNC_INTERVAL_MS);
+
+    // Listen for algorithm updates
+    window.addEventListener('fawakihLiveUpdated', (e) => {
+        const detail = e.detail || {};
+        const hasNew = detail.newlyTrained && detail.newlyTrained.length > 0;
+        const hasData = detail.lastTen && detail.lastTen.length > 0;
+        if (hasNew) {
+            const last = detail.newlyTrained[detail.newlyTrained.length - 1];
+            addAppLog("SYNC", `فاكهة جديدة: ${last.nameAr} (#${last.roundId})`);
+            schedulePrediction();
+        } else if (hasData && !lastPredictions) {
+            schedulePrediction();
+        }
+    });
+
+    // Fetch UI data every second
+    fetchFirebaseUI();
+    setInterval(fetchFirebaseUI, 1000);
+
+    // Fallback: check every 3s if prediction is stale
+    setInterval(() => {
+        if (!lastPredictions && liveLastTenFruits.length > 0) schedulePrediction();
+    }, 3000);
+
+})();
+</script>
+</body>
+</html>
