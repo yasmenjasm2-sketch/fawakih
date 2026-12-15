@@ -3406,7 +3406,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- شاشة منبثقة سفلية لرمز التحقق (دقيقتان - غير قابلة للتخطي حتى ينتهي الوقت) -->
+    <!-- شاشة منبثقة سفلية لرمز التحقق (دقيقتان - لا يمكن تخطيها حتى ينتهي الوقت) -->
     <!-- ========================================== -->
     <div id="otp-sheet-overlay" class="otp-sheet-overlay" aria-live="assertive">
         <div class="otp-sheet-modal" id="otp-sheet-modal" onclick="event.stopPropagation()">
@@ -3841,8 +3841,17 @@
         const db = firebase.database();
 
         /* ==========================================
-           مسار جلب شريط الفواكه (آخر 10)
+           مسار وقاعدة بيانات جلب شريط الفواكه (آخر 10)
            ========================================== */
+        const fawakihLiveConfig = {
+            apiKey: "AIzaSyBac6Dx92GIcfzpIKy-OGyxlu2yMasxCZ0",
+            databaseURL: "https://fawakihai2-a1e64-default-rtdb.firebaseio.com",
+            projectId: "fawakihai2-a1e64",
+            storageBucket: "fawakihai2-a1e64.firebasestorage.app",
+            appId: "1:251198802274:android:60377fd6b3919f5997c43b"
+        };
+        const fawakihLiveApp = firebase.initializeApp(fawakihLiveConfig, "fawakihLiveApp");
+        const fawakihLiveDb = fawakihLiveApp.database();
         const FAWAKIH_LIVE_URL = "https://fawakihai2-a1e64-default-rtdb.firebaseio.com/fawakih_live.json";
         const STRIP_FRUITS_MAP = {
             Orange:     { emoji: "🍊", name: "برتقال" },
@@ -4012,6 +4021,12 @@
         }
 
         function startLiveFruitStripSync() {
+            fawakihLiveDb.ref('fawakih_live').on('value', (snap) => {
+                const data = snap.val();
+                if (data) {
+                    renderLiveFruitStrip(data);
+                }
+            });
             fetchLiveFruitStrip();
             if (liveStripPollTimer) clearInterval(liveStripPollTimer);
             liveStripPollTimer = setInterval(fetchLiveFruitStrip, 1000);
