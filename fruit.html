@@ -919,77 +919,196 @@
 
         .action-buttons-row {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             width: 100%;
             margin-top: 20px;
         }
 
-        .action-btn {
+        /* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/massive-insect-5
+           MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) */
+        .uiverse-login-card {
+            position: relative;
             flex: 1;
+            height: 140px;
+            background: var(--blue-navy);
+            border-radius: 26px;
+            overflow: hidden;
+            border: 1.5px solid rgba(56, 228, 255, 0.45);
+            box-shadow: rgba(0, 180, 255, 0.25) 0px 7px 26px 0px;
+            transition: all 1s ease-in-out;
+            text-decoration: none;
+            display: block;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .uiverse-login-card .uiverse-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 100% 107%, #38E4FF 0%, #00B4FF 30%, #0A3875 62%, #020813 100%);
+        }
+
+        .uiverse-login-card.support-card .uiverse-bg {
+            background: radial-gradient(circle at 100% 107%, #00B4FF 0%, #0A3875 38%, #04132B 70%, #020813 100%);
+        }
+
+        .uiverse-login-card .uiverse-logo {
+            position: absolute;
+            right: 50%;
+            bottom: 50%;
+            transform: translate(50%, 50%);
+            transition: all 0.6s ease-in-out;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 12px 8px;
-            border-radius: 16px;
-            font-weight: 900;
-            font-size: 12px;
-            text-decoration: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            border: 1.5px solid transparent;
-            min-height: 78px;
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
+            z-index: 2;
+            pointer-events: none;
+            width: max-content;
         }
 
-        .action-btn svg {
-            width: 30px;
-            height: 30px;
-            flex-shrink: 0;
-            transition: transform 0.3s ease;
-        }
-
-        .action-btn:active {
-            transform: scale(0.95);
-        }
-
-        .action-btn:active svg {
-            transform: scale(1.15);
-        }
-
-        .whatsapp-btn {
-            background: linear-gradient(135deg, #0088E8 0%, #04295E 100%);
-            color: #FFFFFF;
-            border-color: rgba(56, 228, 255, 0.35);
-            box-shadow: 0 4px 16px rgba(0, 136, 232, 0.45), inset 0 1px 0 rgba(140, 235, 255, 0.25);
-        }
-
-        .whatsapp-btn svg {
+        .uiverse-login-card .uiverse-logo .uiverse-logo-svg {
             fill: #FFFFFF;
-            filter: drop-shadow(0 0 6px rgba(56, 228, 255, 0.6));
+            width: 34px;
+            height: 34px;
+            filter: drop-shadow(0 0 8px rgba(56, 228, 255, 0.75));
         }
 
-        .whatsapp-btn:active {
-            box-shadow: 0 2px 8px rgba(0, 136, 232, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.35);
-        }
-
-        .support-btn {
-            background: linear-gradient(135deg, #0A3875 0%, #020D21 100%);
+        .uiverse-login-card .uiverse-logo .uiverse-logo-label {
             color: #FFFFFF;
-            border-color: rgba(56, 228, 255, 0.35);
-            box-shadow: 0 4px 16px rgba(10, 56, 117, 0.55), inset 0 1px 0 rgba(140, 235, 255, 0.2);
+            font-size: 13px;
+            font-weight: 900;
+            text-shadow: 0 2px 8px rgba(1, 5, 12, 0.9), 0 0 10px rgba(56, 228, 255, 0.65);
+            white-space: nowrap;
         }
 
-        .support-btn svg {
-            fill: var(--blue-cyan);
-            filter: drop-shadow(0 0 6px rgba(56, 228, 255, 0.65));
+        .uiverse-login-card .uiverse-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            position: relative;
+            z-index: 1;
         }
 
-        .support-btn:active {
-            box-shadow: 0 2px 8px rgba(10, 56, 117, 0.7), inset 0 2px 4px rgba(0, 0, 0, 0.35);
+        .uiverse-login-card .uiverse-icon .uiverse-svg {
+            fill: rgba(255, 255, 255, 0.85);
+            width: 100%;
+            height: 100%;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .uiverse-login-card .uiverse-box {
+            position: absolute;
+            padding: 8px;
+            text-align: right;
+            background: rgba(56, 228, 255, 0.22);
+            border-top: 2px solid rgba(255, 255, 255, 0.9);
+            border-right: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 10% 13% 42% 0%/10% 12% 75% 0%;
+            box-shadow: rgba(0, 180, 255, 0.32) -7px 7px 24px 0px;
+            transform-origin: bottom left;
+            transition: all 1s ease-in-out;
+            z-index: 1;
+        }
+
+        .uiverse-login-card .uiverse-box::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            opacity: 0;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .uiverse-login-card .uiverse-box:hover .uiverse-svg {
+            fill: #FFFFFF;
+        }
+
+        .uiverse-login-card .uiverse-box1 {
+            width: 70%;
+            height: 70%;
+            bottom: -70%;
+            left: -70%;
+        }
+
+        .uiverse-login-card .uiverse-box1::before {
+            background: radial-gradient(circle at 30% 107%, #8CEBFF 0%, #38E4FF 25%, #0088FF 65%, #0A3875 95%);
+        }
+
+        .uiverse-login-card .uiverse-box1:hover::before {
+            opacity: 1;
+        }
+
+        .uiverse-login-card .uiverse-box1:hover .uiverse-icon .uiverse-svg {
+            filter: drop-shadow(0 0 5px #FFFFFF);
+        }
+
+        .uiverse-login-card .uiverse-box2 {
+            width: 50%;
+            height: 50%;
+            bottom: -50%;
+            left: -50%;
+            transition-delay: 0.2s;
+        }
+
+        .uiverse-login-card .uiverse-box2::before {
+            background: radial-gradient(circle at 30% 107%, #38E4FF 0%, #00B4FF 90%);
+        }
+
+        .uiverse-login-card .uiverse-box2:hover::before {
+            opacity: 1;
+        }
+
+        .uiverse-login-card .uiverse-box2:hover .uiverse-icon .uiverse-svg {
+            filter: drop-shadow(0 0 5px #FFFFFF);
+        }
+
+        .uiverse-login-card .uiverse-box3 {
+            width: 30%;
+            height: 30%;
+            bottom: -30%;
+            left: -30%;
+            transition-delay: 0.4s;
+        }
+
+        .uiverse-login-card .uiverse-box3::before {
+            background: radial-gradient(circle at 30% 107%, #00B4FF 0%, #0A3875 90%);
+        }
+
+        .uiverse-login-card .uiverse-box3:hover::before {
+            opacity: 1;
+        }
+
+        .uiverse-login-card .uiverse-box3:hover .uiverse-icon .uiverse-svg {
+            filter: drop-shadow(0 0 5px #FFFFFF);
+        }
+
+        .uiverse-login-card .uiverse-box4 {
+            width: 10%;
+            height: 10%;
+            bottom: -10%;
+            left: -10%;
+            transition-delay: 0.6s;
+        }
+
+        .uiverse-login-card:hover,
+        .uiverse-login-card:active {
+            transform: scale(1.06);
+            box-shadow: 0 10px 30px rgba(0, 180, 255, 0.45);
+        }
+
+        .uiverse-login-card:hover .uiverse-box,
+        .uiverse-login-card:active .uiverse-box {
+            bottom: -1px;
+            left: -1px;
+        }
+
+        .uiverse-login-card:hover .uiverse-logo,
+        .uiverse-login-card:active .uiverse-logo {
+            transform: translate(0, 0);
+            bottom: 14px;
+            right: 14px;
         }
 
         /* ==========================================
@@ -3040,18 +3159,71 @@
 
         <p id="login-msg" class="login-msg"></p>
 
+        <!-- From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/massive-insect-5
+             MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) -->
         <div class="action-buttons-row">
-            <a href="https://wa.me/+905424678123?text=مرحباً، أرغب في شراء اشتراك FawakihAI VIP" target="_blank" class="action-btn whatsapp-btn">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
-                </svg>
-                <span>اشتراك VIP</span>
+            <a href="https://wa.me/+905424678123?text=مرحباً، أرغب في شراء اشتراك FawakihAI VIP" target="_blank" class="uiverse-login-card whatsapp-card">
+                <div class="uiverse-bg"></div>
+                <div class="uiverse-logo">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-logo-svg">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                    </svg>
+                    <span class="uiverse-logo-label">واتساب VIP</span>
+                </div>
+                <div class="uiverse-box uiverse-box1">
+                    <span class="uiverse-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-svg">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="uiverse-box uiverse-box2">
+                    <span class="uiverse-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-svg">
+                            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="uiverse-box uiverse-box3">
+                    <span class="uiverse-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-svg">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="uiverse-box uiverse-box4"></div>
             </a>
-            <a href="https://yasmenjasm2-sketch.github.io/fawakihAI2/jmal.html" target="_blank" class="action-btn support-btn">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/>
-                </svg>
-                <span>الدعم الفني</span>
+
+            <a href="https://yasmenjasm2-sketch.github.io/fawakihAI2/jmal.html" target="_blank" class="uiverse-login-card support-card">
+                <div class="uiverse-bg"></div>
+                <div class="uiverse-logo">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-logo-svg">
+                        <path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/>
+                    </svg>
+                    <span class="uiverse-logo-label">الدعم الفني</span>
+                </div>
+                <div class="uiverse-box uiverse-box1">
+                    <span class="uiverse-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-svg">
+                            <path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="uiverse-box uiverse-box2">
+                    <span class="uiverse-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-svg">
+                            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="uiverse-box uiverse-box3">
+                    <span class="uiverse-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="uiverse-svg">
+                            <path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="uiverse-box uiverse-box4"></div>
             </a>
         </div>
     </div>
