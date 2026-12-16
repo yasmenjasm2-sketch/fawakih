@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -3926,6 +3927,553 @@ async function triggerAIReview(preds) {
         if (!lastPredictions && !predictionDebounce && liveLastTenFruits.length > 0) schedulePrediction(300);
     }, 3000);
 
+})();
+</script>
+
+<!-- ============================================================
+     SUBSCRIPTION GATE OVERLAY (ADDED WITHOUT MODIFYING APP)
+     ============================================================ -->
+<div id="sub-gate" aria-hidden="false">
+  <div class="sub-bg-glow sub-glow-1"></div>
+  <div class="sub-bg-glow sub-glow-2"></div>
+  <div class="sub-grid-lines"></div>
+
+  <div class="sub-topbar">
+    <span>FAWAKIHAI <b>®</b></span>
+    <span class="sub-live-tag">● VIP LICENSE</span>
+  </div>
+
+  <div class="sub-card">
+    <div class="sub-badge-ring">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        <circle cx="12" cy="16.5" r="1.2" fill="currentColor"></circle>
+      </svg>
+    </div>
+
+    <div class="sub-kicker">NEXUS AI1 · ACCESS GATE</div>
+    <h2 class="sub-title">تفعيل اشتراك النظام</h2>
+    <p class="sub-desc">
+      أدخل كود الاشتراك الخاص بك للدخول إلى لوحة <strong>FawakihAI</strong>.<br>
+      يتم تفعيل الكود <span>لمرة واحدة فقط</span> وحفظه تلقائياً لمدة <strong>30 يوماً</strong>.
+    </p>
+
+    <div class="sub-input-wrap">
+      <label class="sub-label" for="subCodeInput">كود الاشتراك</label>
+      <div class="sub-input-box">
+        <input
+          type="text"
+          id="subCodeInput"
+          placeholder="أدخل كود التفعيل هنا..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <span class="sub-key-icon">🔑</span>
+      </div>
+    </div>
+
+    <div id="subStatusMsg" class="sub-msg"></div>
+
+    <button id="subSubmitBtn" type="button">
+      <span id="subBtnText">تفعيل الدخول الآن</span>
+      <b>↗</b>
+    </button>
+
+    <div class="sub-meta-row">
+      <span>مدة الصلاحية: 30 يوم</span>
+      <i></i>
+      <span>مربوط بقاعدة البيانات</span>
+    </div>
+  </div>
+
+  <div class="sub-bottombar">
+    <span>SECURE FIREBASE VERIFICATION</span>
+    <span>AUTO-EXPIRE PROTECTION</span>
+  </div>
+</div>
+
+<style>
+#sub-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 42%, #092334 0%, #07111f 45%, #02050c 90%);
+  color: #fff;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  overflow: hidden;
+  transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+}
+#sub-gate.sub-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.04);
+}
+.sub-bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.45;
+}
+.sub-glow-1 {
+  width: 340px; height: 340px;
+  top: -80px; right: -60px;
+  background: rgba(0, 234, 255, 0.28);
+  animation: subFloatGlow 7s ease-in-out infinite;
+}
+.sub-glow-2 {
+  width: 320px; height: 320px;
+  bottom: -90px; left: -60px;
+  background: rgba(255, 49, 88, 0.25);
+  animation: subFloatGlow 8s ease-in-out infinite reverse;
+}
+@keyframes subFloatGlow {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(14px, -18px) scale(1.08); }
+}
+.sub-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 223, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 223, 255, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+  -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+}
+.sub-topbar, .sub-bottombar {
+  position: absolute;
+  left: 6%; right: 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: #71899e;
+  z-index: 2;
+  direction: ltr;
+}
+.sub-topbar { top: 24px; }
+.sub-topbar b { color: #00eaff; }
+.sub-live-tag { color: #00e5ad; font-weight: 700; }
+.sub-bottombar { bottom: 22px; font-size: 8.5px; }
+
+.sub-card {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 410px;
+  padding: 30px 24px 24px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(11, 24, 40, 0.9), rgba(4, 9, 18, 0.94));
+  border: 1px solid rgba(0, 234, 255, 0.28);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.75),
+    0 0 36px rgba(0, 223, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  text-align: center;
+  animation: subCardIn 0.6s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes subCardIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sub-badge-ring {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00eaff;
+  background: radial-gradient(circle, rgba(0, 234, 255, 0.18) 0%, rgba(0, 234, 255, 0.03) 70%);
+  border: 1.5px solid rgba(0, 234, 255, 0.55);
+  box-shadow: 0 0 24px rgba(0, 234, 255, 0.28), inset 0 0 16px rgba(255, 49, 88, 0.18);
+}
+.sub-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #00eaff;
+  margin-bottom: 6px;
+  direction: ltr;
+}
+.sub-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #ffffff, #bdefff, #ffffff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sub-desc {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #9ab2c6;
+  margin-bottom: 20px;
+}
+.sub-desc strong { color: #ffffff; }
+.sub-desc span { color: #00e5ad; font-weight: 700; }
+
+.sub-input-wrap {
+  text-align: right;
+  margin-bottom: 14px;
+}
+.sub-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 7px;
+}
+.sub-input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+#subCodeInput {
+  width: 100%;
+  padding: 14px 42px 14px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(0, 223, 255, 0.3);
+  background: rgba(2, 6, 14, 0.85);
+  color: #ffffff;
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  direction: ltr;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+#subCodeInput::placeholder {
+  font-family: 'Cairo', sans-serif;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  color: #58758a;
+  direction: rtl;
+}
+#subCodeInput:focus {
+  border-color: #00eaff;
+  box-shadow: 0 0 0 3px rgba(0, 234, 255, 0.16), 0 0 20px rgba(0, 234, 255, 0.2);
+}
+.sub-key-icon {
+  position: absolute;
+  right: 13px;
+  font-size: 16px;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.sub-msg {
+  min-height: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  padding: 0 6px;
+  border-radius: 10px;
+  transition: all 0.25s ease;
+}
+.sub-msg.err {
+  color: #ff6b81;
+  background: rgba(255, 49, 88, 0.12);
+  border: 1px solid rgba(255, 49, 88, 0.35);
+  padding: 8px 10px;
+}
+.sub-msg.ok {
+  color: #00e5ad;
+  background: rgba(0, 229, 173, 0.12);
+  border: 1px solid rgba(0, 229, 173, 0.35);
+  padding: 8px 10px;
+}
+
+#subSubmitBtn {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 234, 255, 0.65);
+  background: linear-gradient(120deg, rgba(0, 223, 255, 0.18), rgba(255, 49, 88, 0.16));
+  color: #ffffff;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 8px 26px rgba(0, 223, 255, 0.18);
+  transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+#subSubmitBtn b {
+  font-size: 18px;
+  color: #00eaff;
+}
+#subSubmitBtn:hover:not(:disabled) {
+  background: linear-gradient(120deg, #00eaff, #00b8d4);
+  color: #02101a;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 32px rgba(0, 234, 255, 0.4);
+}
+#subSubmitBtn:hover:not(:disabled) b {
+  color: #02101a;
+}
+#subSubmitBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.sub-meta-row {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #71899e;
+}
+.sub-meta-row i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff3158;
+}
+</style>
+
+<script>
+(() => {
+  const VALID_SUB_CODES = ['hamzazed123123', 'hamzazed34567'];
+  const SUB_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 يوم (شهر واحد)
+  const SUB_STORAGE_KEY = 'fawakih_vip_subscription_v1';
+  const SUB_DEVICE_KEY = 'fawakih_vip_device_id_v1';
+  const SUB_DB_BASE = 'https://fawakihai2-a1e64-default-rtdb.firebaseio.com/subscriptions';
+
+  const gateEl = document.getElementById('sub-gate');
+  const inputEl = document.getElementById('subCodeInput');
+  const btnEl = document.getElementById('subSubmitBtn');
+  const btnTextEl = document.getElementById('subBtnText');
+  const msgEl = document.getElementById('subStatusMsg');
+
+  function getDeviceId() {
+    let did = null;
+    try { did = localStorage.getItem(SUB_DEVICE_KEY); } catch (e) {}
+    if (!did) {
+      did = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      try { localStorage.setItem(SUB_DEVICE_KEY, did); } catch (e) {}
+    }
+    return did;
+  }
+
+  function setMsg(text, type) {
+    if (!msgEl) return;
+    msgEl.textContent = text || '';
+    msgEl.className = 'sub-msg' + (type ? ' ' + type : '');
+  }
+
+  function showGate(reasonText) {
+    if (gateEl) {
+      gateEl.classList.remove('sub-hidden');
+      gateEl.setAttribute('aria-hidden', 'false');
+    }
+    if (reasonText) setMsg(reasonText, 'err');
+  }
+
+  function hideGate() {
+    if (gateEl) {
+      gateEl.classList.add('sub-hidden');
+      gateEl.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function getLocalSub() {
+    try {
+      const raw = localStorage.getItem(SUB_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveLocalSub(subObj) {
+    try {
+      localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify(subObj));
+    } catch (e) {}
+  }
+
+  function clearLocalSub() {
+    try {
+      localStorage.removeItem(SUB_STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function kickUser(reason) {
+    clearLocalSub();
+    if (inputEl) inputEl.value = '';
+    showGate(reason || 'انتهت مدة الاشتراك (شهر واحد). يرجى إدخال كود جديد.');
+  }
+
+  async function verifySubWithDatabase(localSub) {
+    if (!localSub || !localSub.code) return false;
+    const now = Date.now();
+    if (!localSub.expiresAt || now >= Number(localSub.expiresAt)) {
+      kickUser('انتهت مدة اشتراكك! تم تسجيل خروجك تلقائياً.');
+      return false;
+    }
+    try {
+      const res = await fetch(`${SUB_DB_BASE}/${encodeURIComponent(localSub.code)}.json?_=${now}`, {
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const dbData = await res.json();
+        if (dbData) {
+          if (dbData.expiresAt && now >= Number(dbData.expiresAt)) {
+            await fetch(`${SUB_DB_BASE}/${encodeURIComponent(localSub.code)}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ active: false, expired: true })
+            }).catch(() => {});
+            kickUser('انتهت مدة اشتراكك في قاعدة البيانات! يرجى التجديد.');
+            return false;
+          }
+          if (dbData.active === false || dbData.expired === true) {
+            kickUser('تم إيقاف هذا الاشتراك أو انتهت صلاحيته.');
+            return false;
+          }
+          if (dbData.deviceId && dbData.deviceId !== getDeviceId()) {
+            kickUser('هذا الكود مفعّل على جهاز آخر.');
+            return false;
+          }
+        }
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  async function activateCode() {
+    const code = (inputEl ? inputEl.value : '').trim();
+    if (!code) {
+      setMsg('يرجى إدخال كود الاشتراك أولاً.', 'err');
+      return;
+    }
+    if (!VALID_SUB_CODES.includes(code)) {
+      setMsg('كود الاشتراك غير صحيح! تأكد من الكود وحاول مجدداً.', 'err');
+      return;
+    }
+
+    btnEl.disabled = true;
+    btnTextEl.textContent = 'جاري التحقق من قاعدة البيانات...';
+    setMsg('', '');
+
+    const deviceId = getDeviceId();
+    const now = Date.now();
+
+    try {
+      const checkRes = await fetch(`${SUB_DB_BASE}/${encodeURIComponent(code)}.json?_=${now}`, {
+        cache: 'no-store'
+      });
+      if (!checkRes.ok) throw new Error('DB_READ_ERROR');
+      const existing = await checkRes.json();
+
+      let finalSub = null;
+
+      if (existing && existing.activatedAt) {
+        if (now >= Number(existing.expiresAt) || existing.active === false || existing.expired === true) {
+          setMsg('عذراً، انتهت مدة صلاحية هذا الكود ولا يمكن استخدامه مجدداً.', 'err');
+          btnEl.disabled = false;
+          btnTextEl.textContent = 'تفعيل الدخول الآن';
+          return;
+        }
+        if (existing.deviceId && existing.deviceId !== deviceId) {
+          setMsg('هذا الكود تم إدخاله مسبقاً على جهاز آخر (تفعيل لمرة واحدة).', 'err');
+          btnEl.disabled = false;
+          btnTextEl.textContent = 'تفعيل الدخول الآن';
+          return;
+        }
+        finalSub = existing;
+      } else {
+        finalSub = {
+          code: code,
+          deviceId: deviceId,
+          activatedAt: now,
+          expiresAt: now + SUB_DURATION_MS,
+          activatedDate: new Date(now).toISOString(),
+          expiresDate: new Date(now + SUB_DURATION_MS).toISOString(),
+          durationDays: 30,
+          active: true,
+          expired: false
+        };
+
+        const saveRes = await fetch(`${SUB_DB_BASE}/${encodeURIComponent(code)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(finalSub)
+        });
+        if (!saveRes.ok) throw new Error('DB_WRITE_ERROR');
+      }
+
+      saveLocalSub(finalSub);
+      setMsg('تم تفعيل الاشتراك بنجاح لمدة شهر! جاري الدخول...', 'ok');
+      setTimeout(() => {
+        hideGate();
+      }, 650);
+    } catch (err) {
+      setMsg('تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وحاول مجدداً.', 'err');
+    } finally {
+      btnEl.disabled = false;
+      btnTextEl.textContent = 'تفعيل الدخول الآن';
+    }
+  }
+
+  if (btnEl) {
+    btnEl.addEventListener('click', activateCode);
+  }
+  if (inputEl) {
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') activateCode();
+    });
+  }
+
+  // الفحص الأولي عند فتح التطبيق
+  (async function initSubscriptionGate() {
+    const localSub = getLocalSub();
+    if (localSub && localSub.code && localSub.expiresAt && Date.now() < Number(localSub.expiresAt)) {
+      hideGate();
+      await verifySubWithDatabase(localSub);
+    } else {
+      if (localSub) clearLocalSub();
+      showGate(localSub ? 'انتهت مدة اشتراكك! يرجى إدخال كود اشتراك جديد.' : '');
+    }
+
+    // مراقبة مستمرة لطرد المستخدم فور انتهاء المدة
+    setInterval(() => {
+      const currentSub = getLocalSub();
+      if (!currentSub) return;
+      if (!currentSub.expiresAt || Date.now() >= Number(currentSub.expiresAt)) {
+        kickUser('انتهت مدة اشتراكك (شهر واحد)! تم طردك من النظام.');
+      }
+    }, 10000);
+
+    // مزامنة دورية مع قاعدة البيانات كل دقيقة
+    setInterval(() => {
+      const currentSub = getLocalSub();
+      if (currentSub) verifySubWithDatabase(currentSub);
+    }, 60000);
+  })();
 })();
 </script>
 </body>
