@@ -3029,8 +3029,337 @@
             transform: scale(0.97);
         }
     </style>
+
+    <!-- ==========================================================
+         إضافة زينة احتفالية برمجية لعام 2027 (دون تغيير أي شيء أصلي)
+         ========================================================== -->
+    <style id="ny2027-decor-styles">
+        /* خلفية نجوم وشرارات احتفالية خفيفة خلف كل الواجهات */
+        .ny2027-ambient-sky {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ny2027-sky-star {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FFF8D6 0%, #FFD700 45%, transparent 100%);
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.85);
+            animation: ny2027Twinkle var(--dur, 3s) ease-in-out infinite;
+            animation-delay: var(--del, 0s);
+            opacity: 0.35;
+        }
+
+        .ny2027-sky-star.cyan {
+            background: radial-gradient(circle, #FFFFFF 0%, #38E4FF 55%, transparent 100%);
+            box-shadow: 0 0 9px rgba(56, 228, 255, 0.9);
+        }
+
+        @keyframes ny2027Twinkle {
+            0%, 100% { transform: scale(0.65); opacity: 0.25; }
+            50% { transform: scale(1.35); opacity: 1; }
+        }
+
+        /* ومضات الأضواء الاحتفالية */
+        @keyframes ny2027BulbGlowA {
+            0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 2px currentColor); }
+            50% { opacity: 1; filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 14px currentColor); }
+        }
+
+        @keyframes ny2027BulbGlowB {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 9px currentColor) drop-shadow(0 0 14px currentColor); }
+            50% { opacity: 0.5; filter: drop-shadow(0 0 2px currentColor); }
+        }
+
+        @keyframes ny2027FireworkPulse {
+            0%, 100% { transform: scale(0.86) rotate(0deg); opacity: 0.72; }
+            50% { transform: scale(1.1) rotate(12deg); opacity: 1; }
+        }
+
+        @keyframes ny2027FireworkSpinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes ny2027GoldShimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 220% 50%; }
+        }
+
+        @keyframes ny2027FloatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* ---------- زينة شاشة تسجيل الدخول 2027 ---------- */
+        .ny2027-login-garland {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 44px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .ny2027-login-corner {
+            position: absolute;
+            width: 58px;
+            height: 58px;
+            pointer-events: none;
+            z-index: 2;
+            animation: ny2027FireworkPulse 3.6s ease-in-out infinite;
+        }
+
+        .ny2027-login-corner.tl { top: 26px; left: 4px; }
+        .ny2027-login-corner.tr { top: 26px; right: 4px; animation-delay: 1.4s; }
+        .ny2027-login-corner.bl { bottom: 6px; left: 4px; width: 42px; height: 42px; opacity: 0.65; animation-delay: 0.8s; }
+        .ny2027-login-corner.br { bottom: 6px; right: 4px; width: 42px; height: 42px; opacity: 0.65; animation-delay: 2.1s; }
+
+        .ny2027-login-confetti-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .ny2027-badge-2027 {
+            position: relative;
+            z-index: 4;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 5px 16px;
+            margin-bottom: 10px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.16), rgba(56, 228, 255, 0.12), rgba(255, 215, 0, 0.18));
+            border: 1px solid rgba(255, 215, 0, 0.65);
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.28), inset 0 0 12px rgba(255, 238, 170, 0.18);
+            animation: ny2027FloatGentle 3.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .ny2027-badge-year {
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            direction: ltr;
+            background: linear-gradient(90deg, #FFD700, #FFFFFF, #38E4FF, #FFE57F, #FFD700);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: ny2027GoldShimmer 3.4s linear infinite;
+            filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.55));
+        }
+
+        .ny2027-badge-text {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #FFF4C2;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.55);
+            white-space: nowrap;
+        }
+
+        .ny2027-bulb-a { animation: ny2027BulbGlowA 1.8s ease-in-out infinite; }
+        .ny2027-bulb-b { animation: ny2027BulbGlowB 2.1s ease-in-out infinite; }
+
+        /* ---------- زينة شاشة اختيار اللعبة 2027 ---------- */
+        .ny2027-menu-garland {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 30px;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .ny2027-menu-firework {
+            position: absolute;
+            top: 8px;
+            width: 54px;
+            height: 54px;
+            pointer-events: none;
+            z-index: 0;
+            animation: ny2027FireworkPulse 3.4s ease-in-out infinite;
+        }
+
+        .ny2027-menu-firework.left { left: 4px; }
+        .ny2027-menu-firework.right { right: 4px; animation-delay: 1.5s; }
+
+        .ny2027-menu-pill {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 5px;
+            padding: 2px 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.14), rgba(56, 228, 255, 0.16), rgba(255, 215, 0, 0.14));
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.22);
+            pointer-events: none;
+        }
+
+        .ny2027-menu-pill .ny2027-badge-year {
+            font-size: 11px;
+            letter-spacing: 1.8px;
+        }
+
+        .ny2027-menu-pill .ny2027-badge-text {
+            font-size: 9.5px;
+        }
+
+        /* ---------- زينة شاشة لعبة Yalla حول الصورة 2027 ---------- */
+        .ny2027-game-frame-wrap {
+            position: relative;
+            width: 100%;
+            padding: 18px 8px 16px 8px;
+            margin-bottom: 4px;
+        }
+
+        .ny2027-game-frame-wrap .game-container {
+            margin-bottom: 0;
+            z-index: 2;
+            border: 2px solid #FFD700;
+            box-shadow:
+                0 0 18px rgba(255, 215, 0, 0.38),
+                0 0 34px rgba(157, 78, 221, 0.38),
+                0 0 50px rgba(0, 229, 255, 0.18);
+        }
+
+        .ny2027-game-garland-top {
+            position: absolute;
+            top: -4px;
+            left: 0;
+            width: 100%;
+            height: 36px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .ny2027-game-crest-top {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #1b0c34 0%, #091833 50%, #1b0c34 100%);
+            border: 1.5px solid #FFD700;
+            box-shadow:
+                0 0 16px rgba(255, 215, 0, 0.7),
+                0 0 28px rgba(0, 229, 255, 0.35),
+                inset 0 0 8px rgba(255, 215, 0, 0.35);
+            white-space: nowrap;
+        }
+
+        .ny2027-game-crest-top .ny2027-crest-year {
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            direction: ltr;
+            background: linear-gradient(90deg, #FFE57F, #FFFFFF, #00E5FF, #FFD700);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: ny2027GoldShimmer 2.8s linear infinite;
+        }
+
+        .ny2027-game-ribbon-bottom {
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 14px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(19, 9, 34, 0.96), rgba(40, 18, 68, 0.98), rgba(19, 9, 34, 0.96));
+            border: 1px solid rgba(255, 215, 0, 0.75);
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.45), 0 0 22px rgba(255, 0, 229, 0.25);
+            font-size: 9.5px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #FFE57F;
+            direction: ltr;
+            white-space: nowrap;
+        }
+
+        .ny2027-game-side {
+            position: absolute;
+            top: 22px;
+            bottom: 20px;
+            width: 14px;
+            pointer-events: none;
+            z-index: 14;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ny2027-game-side.left { left: 0px; }
+        .ny2027-game-side.right { right: 0px; }
+
+        .ny2027-side-gem {
+            width: 7px;
+            height: 7px;
+            transform: rotate(45deg);
+            border-radius: 1px;
+            animation: ny2027BulbGlowA 1.9s ease-in-out infinite;
+        }
+
+        .ny2027-side-gem.gold { background: #FFD700; color: #FFD700; }
+        .ny2027-side-gem.cyan { background: #00E5FF; color: #00E5FF; animation-name: ny2027BulbGlowB; }
+        .ny2027-side-gem.pink { background: #FF4D94; color: #FF4D94; animation-delay: 0.6s; }
+        .ny2027-side-gem.green { background: #00E676; color: #00E676; animation-name: ny2027BulbGlowB; animation-delay: 0.9s; }
+
+        .ny2027-game-corner {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            pointer-events: none;
+            z-index: 26;
+            animation: ny2027FireworkPulse 3.1s ease-in-out infinite;
+        }
+
+        .ny2027-game-corner.tl { top: -8px; left: -6px; }
+        .ny2027-game-corner.tr { top: -8px; right: -6px; animation-delay: 0.9s; }
+        .ny2027-game-corner.bl { bottom: -8px; left: -6px; animation-delay: 1.7s; }
+        .ny2027-game-corner.br { bottom: -8px; right: -6px; animation-delay: 2.4s; }
+
+        .ny2027-game-burst-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 16;
+            overflow: visible;
+        }
+    </style>
 </head>
 <body>
+
+    <!-- خلفية نجوم احتفالية مضيئة لعام 2027 (ديكورية فقط لا تعيق اللمس) -->
+    <div id="ny2027-ambient-sky" class="ny2027-ambient-sky" aria-hidden="true"></div>
 
     <!-- From Uiverse.io by SelfMadeSystem - https://uiverse.io/SelfMadeSystem/pretty-treefrog-77
          MIT License, Copyright (c) SelfMadeSystem (SelfMadeSystem) -->
@@ -3107,8 +3436,63 @@
     <!-- ========================================== -->
     <div id="menu-screen">
 
+        <!-- زينة شريط مصابيح السنة الجديدة 2027 أعلى شاشة اختيار اللعبة -->
+        <svg class="ny2027-menu-garland" viewBox="0 0 420 34" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 0 6 Q 105 26 210 10 Q 315 26 420 6" fill="none" stroke="rgba(255,215,0,0.65)" stroke-width="1.4"/>
+            <g>
+                <circle class="ny2027-bulb-a" cx="28" cy="14" r="3.4" fill="#FFD700" color="#FFD700"/>
+                <circle class="ny2027-bulb-b" cx="68" cy="19" r="3.2" fill="#38E4FF" color="#38E4FF"/>
+                <circle class="ny2027-bulb-a" cx="110" cy="19" r="3.4" fill="#FF6B9D" color="#FF6B9D"/>
+                <circle class="ny2027-bulb-b" cx="152" cy="16" r="3.2" fill="#FFD700" color="#FFD700"/>
+                <circle class="ny2027-bulb-a" cx="192" cy="11" r="3.3" fill="#00E676" color="#00E676"/>
+                <circle class="ny2027-bulb-b" cx="230" cy="11" r="3.3" fill="#FFFFFF" color="#FFFFFF"/>
+                <circle class="ny2027-bulb-a" cx="268" cy="16" r="3.2" fill="#FFD700" color="#FFD700"/>
+                <circle class="ny2027-bulb-b" cx="310" cy="19" r="3.4" fill="#38E4FF" color="#38E4FF"/>
+                <circle class="ny2027-bulb-a" cx="352" cy="19" r="3.2" fill="#FF6B9D" color="#FF6B9D"/>
+                <circle class="ny2027-bulb-b" cx="392" cy="14" r="3.4" fill="#FFD700" color="#FFD700"/>
+            </g>
+        </svg>
+
         <!-- ترويسة العلامة FawakihAI مع التاج -->
         <div class="brand-header">
+            <!-- ألعاب نارية برمجية على جانبي العنوان لعام 2027 -->
+            <svg class="ny2027-menu-firework left" viewBox="0 0 80 80" aria-hidden="true">
+                <g stroke-linecap="round">
+                    <line x1="40" y1="40" x2="40" y2="10" stroke="#FFD700" stroke-width="2"/>
+                    <line x1="40" y1="40" x2="40" y2="70" stroke="#38E4FF" stroke-width="1.8"/>
+                    <line x1="40" y1="40" x2="10" y2="40" stroke="#38E4FF" stroke-width="1.8"/>
+                    <line x1="40" y1="40" x2="70" y2="40" stroke="#FFD700" stroke-width="2"/>
+                    <line x1="40" y1="40" x2="19" y2="19" stroke="#FFE57F" stroke-width="1.6"/>
+                    <line x1="40" y1="40" x2="61" y2="61" stroke="#FF6B9D" stroke-width="1.6"/>
+                    <line x1="40" y1="40" x2="61" y2="19" stroke="#00E5FF" stroke-width="1.6"/>
+                    <line x1="40" y1="40" x2="19" y2="61" stroke="#FFD700" stroke-width="1.6"/>
+                </g>
+                <circle cx="40" cy="40" r="4.5" fill="#FFFFFF"/>
+                <circle cx="40" cy="10" r="2.2" fill="#FFF"/>
+                <circle cx="70" cy="40" r="2.2" fill="#FFD700"/>
+                <circle cx="19" cy="19" r="2" fill="#38E4FF"/>
+                <circle cx="61" cy="19" r="2" fill="#FFE57F"/>
+                <circle cx="19" cy="61" r="2" fill="#FF6B9D"/>
+            </svg>
+            <svg class="ny2027-menu-firework right" viewBox="0 0 80 80" aria-hidden="true">
+                <g stroke-linecap="round">
+                    <line x1="40" y1="40" x2="40" y2="10" stroke="#38E4FF" stroke-width="2"/>
+                    <line x1="40" y1="40" x2="40" y2="70" stroke="#FFD700" stroke-width="1.8"/>
+                    <line x1="40" y1="40" x2="10" y2="40" stroke="#FFD700" stroke-width="1.8"/>
+                    <line x1="40" y1="40" x2="70" y2="40" stroke="#38E4FF" stroke-width="2"/>
+                    <line x1="40" y1="40" x2="19" y2="19" stroke="#FF6B9D" stroke-width="1.6"/>
+                    <line x1="40" y1="40" x2="61" y2="61" stroke="#FFE57F" stroke-width="1.6"/>
+                    <line x1="40" y1="40" x2="61" y2="19" stroke="#FFD700" stroke-width="1.6"/>
+                    <line x1="40" y1="40" x2="19" y2="61" stroke="#00E5FF" stroke-width="1.6"/>
+                </g>
+                <circle cx="40" cy="40" r="4.5" fill="#FFFFFF"/>
+                <circle cx="40" cy="10" r="2.2" fill="#FFD700"/>
+                <circle cx="10" cy="40" r="2.2" fill="#38E4FF"/>
+                <circle cx="61" cy="19" r="2" fill="#FFFFFF"/>
+                <circle cx="19" cy="19" r="2" fill="#FFE57F"/>
+                <circle cx="61" cy="61" r="2" fill="#FF6B9D"/>
+            </svg>
+
             <h1 class="brand-title">
                 <span class="brand-F">
                     <!-- التاج فوق حرف F (أزرق سماوي وفضي مضيء) -->
@@ -3157,6 +3541,12 @@
                 </span><span class="brand-rest">awakihAI</span>
             </h1>
             <div class="brand-tagline">تخمين • بذكاء • الاصطناعي</div>
+            <div class="ny2027-menu-pill" aria-label="احتفالية عام 2027">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#FFD700"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+                <span class="ny2027-badge-text">سنة جديدة سعيدة</span>
+                <span class="ny2027-badge-year">2027</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#38E4FF"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+            </div>
             <div class="brand-subline">جميع الحقوق محفوضه • Hamza elhuamda</div>
         </div>
 
@@ -3257,6 +3647,77 @@
     <!-- شاشة تسجيل الدخول VIP -->
     <!-- ========================================== -->
     <div id="login-screen">
+        <!-- زينة السنة الجديدة 2027 أعلى بطاقة تسجيل الدخول -->
+        <svg class="ny2027-login-garland" viewBox="0 0 420 44" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M -5 8 Q 105 34 210 14 Q 315 34 425 8" fill="none" stroke="rgba(255,215,0,0.75)" stroke-width="1.6"/>
+            <path d="M 20 15 L 26 26 L 32 17 Z" fill="#FFD700" opacity="0.7"/>
+            <path d="M 388 15 L 394 26 L 400 17 Z" fill="#38E4FF" opacity="0.75"/>
+            <circle class="ny2027-bulb-a" cx="46" cy="20" r="3.8" fill="#FFD700" color="#FFD700"/>
+            <circle class="ny2027-bulb-b" cx="88" cy="24" r="3.6" fill="#38E4FF" color="#38E4FF"/>
+            <circle class="ny2027-bulb-a" cx="132" cy="22" r="3.8" fill="#FF6B9D" color="#FF6B9D"/>
+            <circle class="ny2027-bulb-b" cx="174" cy="17" r="3.6" fill="#FFFFFF" color="#FFFFFF"/>
+            <circle class="ny2027-bulb-a" cx="210" cy="15" r="4.2" fill="#FFD700" color="#FFD700"/>
+            <circle class="ny2027-bulb-b" cx="246" cy="17" r="3.6" fill="#00E676" color="#00E676"/>
+            <circle class="ny2027-bulb-a" cx="288" cy="22" r="3.8" fill="#38E4FF" color="#38E4FF"/>
+            <circle class="ny2027-bulb-b" cx="332" cy="24" r="3.6" fill="#FF6B9D" color="#FF6B9D"/>
+            <circle class="ny2027-bulb-a" cx="374" cy="20" r="3.8" fill="#FFD700" color="#FFD700"/>
+        </svg>
+
+        <!-- ألعاب نارية احتفالية في زوايا شاشة تسجيل الدخول -->
+        <svg class="ny2027-login-corner tl" viewBox="0 0 80 80" aria-hidden="true">
+            <g stroke-linecap="round">
+                <line x1="40" y1="40" x2="40" y2="10" stroke="#FFD700" stroke-width="2.2"/>
+                <line x1="40" y1="40" x2="40" y2="70" stroke="#38E4FF" stroke-width="1.8"/>
+                <line x1="40" y1="40" x2="10" y2="40" stroke="#38E4FF" stroke-width="1.8"/>
+                <line x1="40" y1="40" x2="70" y2="40" stroke="#FFD700" stroke-width="2.2"/>
+                <line x1="40" y1="40" x2="18" y2="18" stroke="#FFE57F" stroke-width="1.6"/>
+                <line x1="40" y1="40" x2="62" y2="62" stroke="#FF6B9D" stroke-width="1.6"/>
+                <line x1="40" y1="40" x2="62" y2="18" stroke="#FFFFFF" stroke-width="1.6"/>
+                <line x1="40" y1="40" x2="18" y2="62" stroke="#FFD700" stroke-width="1.6"/>
+            </g>
+            <circle cx="40" cy="40" r="4" fill="#FFFFFF"/>
+            <circle cx="40" cy="10" r="2.5" fill="#FFD700"/>
+            <circle cx="70" cy="40" r="2.2" fill="#FFFFFF"/>
+            <circle cx="18" cy="18" r="2" fill="#38E4FF"/>
+            <circle cx="62" cy="18" r="2" fill="#FFE57F"/>
+        </svg>
+        <svg class="ny2027-login-corner tr" viewBox="0 0 80 80" aria-hidden="true">
+            <g stroke-linecap="round">
+                <line x1="40" y1="40" x2="40" y2="10" stroke="#38E4FF" stroke-width="2.2"/>
+                <line x1="40" y1="40" x2="40" y2="70" stroke="#FFD700" stroke-width="1.8"/>
+                <line x1="40" y1="40" x2="10" y2="40" stroke="#FFD700" stroke-width="1.8"/>
+                <line x1="40" y1="40" x2="70" y2="40" stroke="#38E4FF" stroke-width="2.2"/>
+                <line x1="40" y1="40" x2="18" y2="18" stroke="#FFFFFF" stroke-width="1.6"/>
+                <line x1="40" y1="40" x2="62" y2="62" stroke="#FFD700" stroke-width="1.6"/>
+                <line x1="40" y1="40" x2="62" y2="18" stroke="#FF6B9D" stroke-width="1.6"/>
+                <line x1="40" y1="40" x2="18" y2="62" stroke="#00E5FF" stroke-width="1.6"/>
+            </g>
+            <circle cx="40" cy="40" r="4" fill="#FFFFFF"/>
+            <circle cx="40" cy="10" r="2.5" fill="#38E4FF"/>
+            <circle cx="10" cy="40" r="2.2" fill="#FFD700"/>
+            <circle cx="62" cy="18" r="2" fill="#FFE57F"/>
+            <circle cx="18" cy="18" r="2" fill="#FFFFFF"/>
+        </svg>
+        <svg class="ny2027-login-corner bl" viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M30 6 L34 26 L54 30 L34 34 L30 54 L26 34 L6 30 L26 26 Z" fill="#FFD700" opacity="0.8"/>
+            <circle cx="30" cy="30" r="4" fill="#FFFFFF"/>
+        </svg>
+        <svg class="ny2027-login-corner br" viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M30 6 L34 26 L54 30 L34 34 L30 54 L26 34 L6 30 L26 26 Z" fill="#38E4FF" opacity="0.8"/>
+            <circle cx="30" cy="30" r="4" fill="#FFFFFF"/>
+        </svg>
+
+        <!-- حاوية نقاط اللمعان الاحتفالية الخفيفة داخل بطاقة الدخول -->
+        <div id="ny2027-login-confetti" class="ny2027-login-confetti-layer" aria-hidden="true"></div>
+
+        <!-- شارة العام الجديد 2027 -->
+        <div class="ny2027-badge-2027" aria-label="سنة جديدة سعيدة 2027">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFD700"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+            <span class="ny2027-badge-text">سنة جديدة سعيدة</span>
+            <span class="ny2027-badge-year">2027</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#38E4FF"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+        </div>
+
         <svg class="shield-header-art" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3428,70 +3889,189 @@
             </h1>
         </div>
 
-        <div class="game-container">
-            <div id="img-wrap">
-                <img src="fefaf.jpg" alt="Fruit Party" class="game-image" id="main-image">
+        <!-- إطار زينة احتفالية لعام 2027 حول صورة لعبة Yalla (دون المساس بمقاس الصورة أو أماكن العلامات) -->
+        <div class="ny2027-game-frame-wrap">
+            <!-- شريط مصابيح احتفالي علوي -->
+            <svg class="ny2027-game-garland-top" viewBox="0 0 460 36" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 6 18 Q 115 34 230 14 Q 345 34 454 18" fill="none" stroke="rgba(255,215,0,0.85)" stroke-width="1.8"/>
+                <circle class="ny2027-bulb-a" cx="44" cy="22" r="3.6" fill="#FFD700" color="#FFD700"/>
+                <circle class="ny2027-bulb-b" cx="84" cy="25" r="3.4" fill="#00E5FF" color="#00E5FF"/>
+                <circle class="ny2027-bulb-a" cx="126" cy="24" r="3.6" fill="#FF4D94" color="#FF4D94"/>
+                <circle class="ny2027-bulb-b" cx="164" cy="20" r="3.4" fill="#00E676" color="#00E676"/>
+                <circle class="ny2027-bulb-a" cx="296" cy="20" r="3.4" fill="#00E676" color="#00E676"/>
+                <circle class="ny2027-bulb-b" cx="334" cy="24" r="3.6" fill="#FF4D94" color="#FF4D94"/>
+                <circle class="ny2027-bulb-a" cx="376" cy="25" r="3.4" fill="#00E5FF" color="#00E5FF"/>
+                <circle class="ny2027-bulb-b" cx="416" cy="22" r="3.6" fill="#FFD700" color="#FFD700"/>
+            </svg>
 
-                <div id="marker-1" class="marker">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
-                    <div class="edge-top"></div>
-                    <div class="edge-bottom"></div>
-                    <div class="edge-left"></div>
-                    <div class="edge-right"></div>
-                    <div class="center-dot"></div>
+            <!-- شارة 2027 الملكية أعلى الصورة -->
+            <div class="ny2027-game-crest-top" aria-label="احتفالية عام 2027">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FFD700"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg>
+                <span class="ny2027-crest-year">★ 2027 ★</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#00E5FF"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg>
+            </div>
+
+            <!-- أربع زوايا ألعاب نارية وزخارف برمجية احتفالية حول الصورة -->
+            <svg class="ny2027-game-corner tl" viewBox="0 0 70 70" aria-hidden="true">
+                <g stroke-linecap="round">
+                    <line x1="35" y1="35" x2="35" y2="7" stroke="#FFD700" stroke-width="2.2"/>
+                    <line x1="35" y1="35" x2="35" y2="63" stroke="#00E5FF" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="7" y2="35" stroke="#00E5FF" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="63" y2="35" stroke="#FFD700" stroke-width="2.2"/>
+                    <line x1="35" y1="35" x2="15" y2="15" stroke="#FF4D94" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="55" y2="55" stroke="#FFE57F" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="55" y2="15" stroke="#00E676" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="15" y2="55" stroke="#FFD700" stroke-width="1.6"/>
+                </g>
+                <circle cx="35" cy="35" r="5" fill="#FFFFFF"/>
+                <circle cx="35" cy="7" r="2.4" fill="#FFD700"/>
+                <circle cx="63" cy="35" r="2.2" fill="#00E5FF"/>
+                <circle cx="15" cy="15" r="2.2" fill="#FF4D94"/>
+                <circle cx="55" cy="15" r="2" fill="#FFFFFF"/>
+            </svg>
+            <svg class="ny2027-game-corner tr" viewBox="0 0 70 70" aria-hidden="true">
+                <g stroke-linecap="round">
+                    <line x1="35" y1="35" x2="35" y2="7" stroke="#00E5FF" stroke-width="2.2"/>
+                    <line x1="35" y1="35" x2="35" y2="63" stroke="#FFD700" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="7" y2="35" stroke="#FFD700" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="63" y2="35" stroke="#00E5FF" stroke-width="2.2"/>
+                    <line x1="35" y1="35" x2="15" y2="15" stroke="#00E676" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="55" y2="55" stroke="#FF4D94" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="55" y2="15" stroke="#FFD700" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="15" y2="55" stroke="#FFFFFF" stroke-width="1.6"/>
+                </g>
+                <circle cx="35" cy="35" r="5" fill="#FFFFFF"/>
+                <circle cx="35" cy="7" r="2.4" fill="#00E5FF"/>
+                <circle cx="7" cy="35" r="2.2" fill="#FFD700"/>
+                <circle cx="55" cy="15" r="2.2" fill="#FFD700"/>
+                <circle cx="15" cy="15" r="2" fill="#00E676"/>
+            </svg>
+            <svg class="ny2027-game-corner bl" viewBox="0 0 70 70" aria-hidden="true">
+                <g stroke-linecap="round">
+                    <line x1="35" y1="35" x2="35" y2="9" stroke="#FF4D94" stroke-width="2"/>
+                    <line x1="35" y1="35" x2="35" y2="61" stroke="#FFD700" stroke-width="2"/>
+                    <line x1="35" y1="35" x2="9" y2="35" stroke="#FFD700" stroke-width="2"/>
+                    <line x1="35" y1="35" x2="61" y2="35" stroke="#00E5FF" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="16" y2="16" stroke="#FFE57F" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="54" y2="54" stroke="#00E676" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="54" y2="16" stroke="#FFFFFF" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="16" y2="54" stroke="#00E5FF" stroke-width="1.6"/>
+                </g>
+                <circle cx="35" cy="35" r="4.5" fill="#FFD700"/>
+                <circle cx="35" cy="61" r="2.2" fill="#FFFFFF"/>
+                <circle cx="9" cy="35" r="2.2" fill="#FF4D94"/>
+            </svg>
+            <svg class="ny2027-game-corner br" viewBox="0 0 70 70" aria-hidden="true">
+                <g stroke-linecap="round">
+                    <line x1="35" y1="35" x2="35" y2="9" stroke="#00E676" stroke-width="2"/>
+                    <line x1="35" y1="35" x2="35" y2="61" stroke="#00E5FF" stroke-width="2"/>
+                    <line x1="35" y1="35" x2="9" y2="35" stroke="#FF4D94" stroke-width="1.8"/>
+                    <line x1="35" y1="35" x2="61" y2="35" stroke="#FFD700" stroke-width="2"/>
+                    <line x1="35" y1="35" x2="16" y2="16" stroke="#FFD700" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="54" y2="54" stroke="#FFE57F" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="54" y2="16" stroke="#00E5FF" stroke-width="1.6"/>
+                    <line x1="35" y1="35" x2="16" y2="54" stroke="#FFFFFF" stroke-width="1.6"/>
+                </g>
+                <circle cx="35" cy="35" r="4.5" fill="#00E5FF"/>
+                <circle cx="61" cy="35" r="2.2" fill="#FFFFFF"/>
+                <circle cx="35" cy="61" r="2.2" fill="#FFD700"/>
+            </svg>
+
+            <!-- فصوص ألماس مضيئة على جانبي الصورة -->
+            <div class="ny2027-game-side left" aria-hidden="true">
+                <span class="ny2027-side-gem gold"></span>
+                <span class="ny2027-side-gem cyan"></span>
+                <span class="ny2027-side-gem pink"></span>
+                <span class="ny2027-side-gem green"></span>
+                <span class="ny2027-side-gem gold"></span>
+                <span class="ny2027-side-gem cyan"></span>
+                <span class="ny2027-side-gem pink"></span>
+            </div>
+            <div class="ny2027-game-side right" aria-hidden="true">
+                <span class="ny2027-side-gem cyan"></span>
+                <span class="ny2027-side-gem gold"></span>
+                <span class="ny2027-side-gem green"></span>
+                <span class="ny2027-side-gem pink"></span>
+                <span class="ny2027-side-gem cyan"></span>
+                <span class="ny2027-side-gem gold"></span>
+                <span class="ny2027-side-gem green"></span>
+            </div>
+
+            <!-- طبقة شرارات احتفالية خفيفة حول الإطار -->
+            <div id="ny2027-game-burst-layer" class="ny2027-game-burst-layer" aria-hidden="true"></div>
+
+            <div class="game-container">
+                <div id="img-wrap">
+                    <img src="fefaf.jpg" alt="Fruit Party" class="game-image" id="main-image">
+
+                    <div id="marker-1" class="marker">
+                        <div class="corner tl"></div>
+                        <div class="corner tr"></div>
+                        <div class="corner bl"></div>
+                        <div class="corner br"></div>
+                        <div class="edge-top"></div>
+                        <div class="edge-bottom"></div>
+                        <div class="edge-left"></div>
+                        <div class="edge-right"></div>
+                        <div class="center-dot"></div>
+                    </div>
+
+                    <div id="marker-2" class="marker">
+                        <div class="corner tl"></div>
+                        <div class="corner tr"></div>
+                        <div class="corner bl"></div>
+                        <div class="corner br"></div>
+                        <div class="edge-top"></div>
+                        <div class="edge-bottom"></div>
+                        <div class="edge-left"></div>
+                        <div class="edge-right"></div>
+                        <div class="center-dot"></div>
+                    </div>
+
+                    <div id="marker-3" class="marker">
+                        <div class="corner tl"></div>
+                        <div class="corner tr"></div>
+                        <div class="corner bl"></div>
+                        <div class="corner br"></div>
+                        <div class="edge-top"></div>
+                        <div class="edge-bottom"></div>
+                        <div class="edge-left"></div>
+                        <div class="edge-right"></div>
+                        <div class="center-dot"></div>
+                    </div>
+
+                    <div id="marker-4" class="marker">
+                        <div class="corner tl"></div>
+                        <div class="corner tr"></div>
+                        <div class="corner bl"></div>
+                        <div class="corner br"></div>
+                        <div class="edge-top"></div>
+                        <div class="edge-bottom"></div>
+                        <div class="edge-left"></div>
+                        <div class="edge-right"></div>
+                        <div class="center-dot"></div>
+                    </div>
+
+                    <div id="marker-5" class="marker marker-special">
+                        <div class="corner tl"></div>
+                        <div class="corner tr"></div>
+                        <div class="corner bl"></div>
+                        <div class="corner br"></div>
+                        <div class="edge-top"></div>
+                        <div class="edge-bottom"></div>
+                        <div class="edge-left"></div>
+                        <div class="edge-right"></div>
+                        <div class="center-dot"></div>
+                    </div>
+
                 </div>
+            </div>
 
-                <div id="marker-2" class="marker">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
-                    <div class="edge-top"></div>
-                    <div class="edge-bottom"></div>
-                    <div class="edge-left"></div>
-                    <div class="edge-right"></div>
-                    <div class="center-dot"></div>
-                </div>
-
-                <div id="marker-3" class="marker">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
-                    <div class="edge-top"></div>
-                    <div class="edge-bottom"></div>
-                    <div class="edge-left"></div>
-                    <div class="edge-right"></div>
-                    <div class="center-dot"></div>
-                </div>
-
-                <div id="marker-4" class="marker">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
-                    <div class="edge-top"></div>
-                    <div class="edge-bottom"></div>
-                    <div class="edge-left"></div>
-                    <div class="edge-right"></div>
-                    <div class="center-dot"></div>
-                </div>
-
-                <div id="marker-5" class="marker marker-special">
-                    <div class="corner tl"></div>
-                    <div class="corner tr"></div>
-                    <div class="corner bl"></div>
-                    <div class="corner br"></div>
-                    <div class="edge-top"></div>
-                    <div class="edge-bottom"></div>
-                    <div class="edge-left"></div>
-                    <div class="edge-right"></div>
-                    <div class="center-dot"></div>
-                </div>
-
+            <!-- شريط احتفالي سفلي أسفل الصورة -->
+            <div class="ny2027-game-ribbon-bottom" aria-hidden="true">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#FF4D94"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
+                <span>HAPPY NEW YEAR 2027</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#00E676"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"/></svg>
             </div>
         </div>
 
@@ -3836,7 +4416,7 @@
 
             <div class="available-title">
                 <svg class="inline-svg-icon" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>
+                    <path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v1074l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/>
                 </svg>
                 <span>اضغط على الفاكهة لاختيارها تلقائياً</span>
             </div>
@@ -5619,6 +6199,56 @@
             }
             addSystemLog('جاهز للجولة القادمة');
         }
+    </script>
+
+    <!-- سكربت معزول لإضافة نجوم ولمعان احتفالي خفيف لعام 2027 دون المساس بأي دالة أصلية -->
+    <script id="ny2027-decor-script">
+        (function initNewYear2027Decor() {
+            function createStars(container, count, sizeMin, sizeMax, palette) {
+                if (!container) return;
+                const frag = document.createDocumentFragment();
+                for (let i = 0; i < count; i++) {
+                    const dot = document.createElement('span');
+                    const sz = (Math.random() * (sizeMax - sizeMin) + sizeMin).toFixed(1);
+                    const colorClass = palette[i % palette.length];
+                    dot.className = 'ny2027-sky-star' + (colorClass ? ' ' + colorClass : '');
+                    dot.style.width = sz + 'px';
+                    dot.style.height = sz + 'px';
+                    dot.style.top = (Math.random() * 98).toFixed(2) + '%';
+                    dot.style.left = (Math.random() * 98).toFixed(2) + '%';
+                    dot.style.setProperty('--dur', (Math.random() * 2.8 + 1.8).toFixed(2) + 's');
+                    dot.style.setProperty('--del', (Math.random() * 3).toFixed(2) + 's');
+                    frag.appendChild(dot);
+                }
+                container.appendChild(frag);
+            }
+
+            // نجوم خلفية السماء الاحتفالية
+            createStars(document.getElementById('ny2027-ambient-sky'), 28, 3, 6, ['', 'cyan']);
+            // لمعان خفيف داخل بطاقة تسجيل الدخول
+            createStars(document.getElementById('ny2027-login-confetti'), 14, 3, 5, ['', 'cyan']);
+            // شرارات احتفالية حول حواف إطار لعبة Yalla
+            const burstLayer = document.getElementById('ny2027-game-burst-layer');
+            if (burstLayer) {
+                const edgeSpots = [
+                    { top: '3%', left: '20%' }, { top: '4%', left: '80%' },
+                    { top: '96%', left: '22%' }, { top: '96%', left: '78%' },
+                    { top: '28%', left: '1%' }, { top: '72%', left: '1%' },
+                    { top: '28%', left: '98%' }, { top: '72%', left: '98%' }
+                ];
+                edgeSpots.forEach((pos, idx) => {
+                    const spark = document.createElement('span');
+                    spark.className = 'ny2027-sky-star' + (idx % 2 === 1 ? ' cyan' : '');
+                    spark.style.width = '6px';
+                    spark.style.height = '6px';
+                    spark.style.top = pos.top;
+                    spark.style.left = pos.left;
+                    spark.style.setProperty('--dur', (1.8 + (idx % 3) * 0.6) + 's');
+                    spark.style.setProperty('--del', (idx * 0.35) + 's');
+                    burstLayer.appendChild(spark);
+                });
+            }
+        })();
     </script>
 </body>
 </html>
