@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -722,17 +723,146 @@ body.dark .player-container {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  min-height: 480px;
   background: #000;
   border-radius: 16px;
   overflow: hidden;
+  transform: translateZ(0);
 }
 #movie-player,
 #embed-frame {
   width: 100%;
   height: 100%;
+  min-height: 480px;
   border: 0;
   display: block;
+  background: #000;
+  transform: translateZ(0);
 }
+/* Episodes & Movie Parts Panel inside Player */
+.ep-panel {
+  margin-top: 0.9rem;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+}
+body.dark .ep-panel {
+  background: var(--clr-bg-dark);
+  border-color: var(--clr-border-dark);
+}
+.ep-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+.ep-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+.ep-count-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(78, 205, 196, 0.16);
+  color: #0e7c74;
+}
+body.dark .ep-count-badge { color: #7ae5dd; }
+.ep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 0.75rem;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+}
+.ep-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  background: var(--clr-surface);
+  color: inherit;
+  cursor: pointer;
+  text-align: right;
+  font-family: inherit;
+  padding: 0;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+body.dark .ep-card {
+  background: var(--clr-surface-dark);
+  border-color: var(--clr-border-dark);
+}
+.ep-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--clr-primary-light);
+}
+.ep-card.active {
+  border: 2px solid var(--clr-primary);
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.24);
+}
+.ep-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #23263d, #3e2845);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ep-thumb.poster {
+  aspect-ratio: 2 / 3;
+}
+.ep-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ep-num-badge {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  background: rgba(15, 17, 32, 0.84);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+.ep-card.active .ep-num-badge {
+  background: var(--clr-primary);
+}
+.ep-body {
+  padding: 0.55rem 0.65rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+.ep-body strong {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ep-body small {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+}
+body.dark .ep-body small { color: var(--clr-text-muted-dark); }
 .custom-controls {
   display: flex;
   flex-wrap: wrap;
@@ -976,16 +1106,25 @@ body.dark .empty-state {
             </button>
             <h2 id="player-title">تشغيل</h2>
           </div>
-          <a id="player-source-link" class="btn secondary" href="#" target="_blank" rel="noopener noreferrer">
-            <i data-lucide="external-link" style="width:15px;height:15px;"></i>
-            فتح صفحة المصدر
-          </a>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <button id="player-reload-btn" class="btn" title="إعادة تحميل المشغّل إذا توقف على صورة">
+              <i data-lucide="rotate-cw" style="width:15px;height:15px;"></i>
+              إعادة تحميل المشغّل
+            </button>
+            <a id="player-source-link" class="btn secondary" href="#" target="_blank" rel="noopener noreferrer">
+              <i data-lucide="external-link" style="width:15px;height:15px;"></i>
+              فتح صفحة المصدر
+            </a>
+          </div>
         </div>
 
         <div class="video-frame" id="video-frame-box">
           <video id="movie-player" controls playsinline webkit-playsinline preload="metadata"></video>
-          <iframe id="embed-frame" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="origin"></iframe>
+          <iframe id="embed-frame" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
+
+        <!-- Verified Episodes / Movie Collection Parts Panel -->
+        <div id="player-episodes-panel" class="ep-panel hidden"></div>
 
         <!-- TV Episode Switcher Bar (for TMDB TV Shows) -->
         <div class="custom-controls hidden" id="tv-episode-bar">
@@ -1280,8 +1419,13 @@ let freeMovies = [...FREE_CURATED];
 let heroItem = null;
 let activeDetailItem = null;
 let activePlayerItem = null;
+let activeEmbedUrl = '';
+let activeTvSeasons = [];
+let activeTvEpisodes = [];
+let activeMovieParts = [];
 let tmdbRequestSeq = 0;
 let detailRequestSeq = 0;
+let playerMediaSeq = 0;
 let watchlist = [];
 try {
   watchlist = JSON.parse(safeGet('moviestream_wl_v2', '[]'));
@@ -1868,9 +2012,10 @@ function openTrailerPlayer(item, ytKey) {
   hide($('#movie-player'));
   hide($('#video-controls-bar'));
   hide($('#tv-episode-bar'));
+  hidePlayerEpisodesPanel();
   const iframe = $('#embed-frame');
   show(iframe);
-  iframe.src = `https://www.youtube.com/embed/${ytKey}?autoplay=1&rel=0`;
+  setEmbedIframeSrc(`https://www.youtube.com/embed/${ytKey}?autoplay=1&rel=0`);
 }
 
 function updatePlayerTitle(item, season, episode) {
@@ -1888,6 +2033,266 @@ function syncPlayPauseIcon(isPlaying) {
     ? '<i data-lucide="pause" style="width:15px;height:15px;"></i> إيقاف مؤقت'
     : '<i data-lucide="play" style="width:15px;height:15px;"></i> تشغيل';
   refreshIcons();
+}
+
+function setEmbedIframeSrc(url) {
+  const iframe = $('#embed-frame');
+  if (!iframe) return;
+  activeEmbedUrl = url || '';
+  iframe.src = 'about:blank';
+  if (!url) return;
+  requestAnimationFrame(() => {
+    if (activeEmbedUrl === url) {
+      iframe.src = url;
+    }
+  });
+}
+
+function getTodayIso() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function hidePlayerEpisodesPanel() {
+  const panel = $('#player-episodes-panel');
+  if (panel) {
+    panel.innerHTML = '';
+    hide(panel);
+  }
+}
+
+function renderMoviePartsPanel(collectionName, parts, currentTmdbId) {
+  const panel = $('#player-episodes-panel');
+  if (!panel || !Array.isArray(parts) || parts.length < 2) {
+    hidePlayerEpisodesPanel();
+    return;
+  }
+  const heading = IS_ARABIC_DEVICE
+    ? (collectionName ? `أجزاء السلسلة — ${collectionName}` : 'أجزاء الفيلم المتاحة')
+    : (collectionName ? `Collection Parts — ${collectionName}` : 'Available Movie Parts');
+
+  panel.innerHTML = `
+    <div class="ep-panel-head">
+      <div class="ep-panel-title">
+        <i data-lucide="layers" style="width:17px;height:17px;color:var(--clr-primary);"></i>
+        <span>${escapeHtml(heading)}</span>
+      </div>
+      <span class="ep-count-badge">${parts.length} ${IS_ARABIC_DEVICE ? 'أجزاء متاحة' : 'parts'}</span>
+    </div>
+    <div class="ep-grid">
+      ${parts.map((p, idx) => {
+        const isActive = Number(p.id) === Number(currentTmdbId);
+        const title = pickLocalizedTitle(p);
+        const year = p.release_date ? p.release_date.slice(0, 4) : '';
+        const poster = p.poster_path ? TMDB_IMG + p.poster_path : '';
+        return `
+          <button type="button" class="ep-card ${isActive ? 'active' : ''}" data-part-id="${escapeHtml(p.id)}">
+            <div class="ep-thumb poster">
+              ${poster
+                ? `<img src="${escapeHtml(poster)}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.style.display='none';">`
+                : `<i data-lucide="film" style="width:26px;height:26px;opacity:0.75;"></i>`}
+              <span class="ep-num-badge">${IS_ARABIC_DEVICE ? `جزء ${idx + 1}` : `Part ${idx + 1}`}</span>
+            </div>
+            <div class="ep-body">
+              <strong>${escapeHtml(title)}</strong>
+              <small>${escapeHtml(year || (IS_ARABIC_DEVICE ? 'متاح' : 'Available'))}${isActive ? (IS_ARABIC_DEVICE ? ' • يعمل الآن' : ' • Playing') : ''}</small>
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  panel.querySelectorAll('.ep-card[data-part-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const partId = Number(btn.dataset.partId);
+      const part = parts.find(x => Number(x.id) === partId);
+      if (!part) return;
+      const partItem = normalizeTmdbItem(part, 'movie');
+      if (!partItem) return;
+      activeDetailItem = partItem;
+      openPlayer(partItem, getBingeEmbedUrl(partItem, 1, 1));
+    });
+  });
+
+  show(panel);
+  refreshIcons();
+}
+
+function renderTvEpisodesPanel(item, seasons, currentSeason, episodes, currentEpisode) {
+  const panel = $('#player-episodes-panel');
+  if (!panel || !Array.isArray(seasons) || seasons.length === 0 || !Array.isArray(episodes) || episodes.length === 0) {
+    hidePlayerEpisodesPanel();
+    return;
+  }
+
+  const seasonOptions = seasons.map(s => {
+    const label = s.name ? `${s.name} (${s.episode_count})` : `${IS_ARABIC_DEVICE ? 'الموسم' : 'Season'} ${s.season_number} (${s.episode_count})`;
+    return `<option value="${s.season_number}" ${Number(s.season_number) === Number(currentSeason) ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="ep-panel-head">
+      <div class="ep-panel-title">
+        <i data-lucide="list-video" style="width:17px;height:17px;color:var(--clr-primary);"></i>
+        <span>${IS_ARABIC_DEVICE ? 'حلقات المسلسل المتاحة' : 'Available Episodes'}</span>
+        <span class="ep-count-badge">${episodes.length} ${IS_ARABIC_DEVICE ? 'حلقة' : 'ep'}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.45rem;">
+        <label for="panel-season-select" style="font-size:0.8rem;font-weight:700;">${IS_ARABIC_DEVICE ? 'الموسم:' : 'Season:'}</label>
+        <select id="panel-season-select" class="speed-select">${seasonOptions}</select>
+      </div>
+    </div>
+    <div class="ep-grid">
+      ${episodes.map(ep => {
+        const isActive = Number(ep.episode_number) === Number(currentEpisode);
+        const epName = (ep.name || '').trim() || `${IS_ARABIC_DEVICE ? 'الحلقة' : 'Episode'} ${ep.episode_number}`;
+        const still = ep.still_path ? `https://image.tmdb.org/t/p/w300${ep.still_path}` : '';
+        const dateText = ep.air_date || '';
+        return `
+          <button type="button" class="ep-card ${isActive ? 'active' : ''}" data-ep-num="${escapeHtml(ep.episode_number)}">
+            <div class="ep-thumb">
+              ${still
+                ? `<img src="${escapeHtml(still)}" alt="${escapeHtml(epName)}" loading="lazy" onerror="this.style.display='none';">`
+                : `<i data-lucide="tv" style="width:24px;height:24px;opacity:0.75;"></i>`}
+              <span class="ep-num-badge">E${escapeHtml(ep.episode_number)}</span>
+            </div>
+            <div class="ep-body">
+              <strong>${escapeHtml(epName)}</strong>
+              <small>${escapeHtml(dateText)}${isActive ? (IS_ARABIC_DEVICE ? ' • يعمل الآن' : ' • Playing') : ''}</small>
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  const sel = $('#panel-season-select');
+  if (sel) {
+    sel.addEventListener('change', async () => {
+      const nextSeason = Number(sel.value) || 1;
+      await loadVerifiedTvSeasonEpisodes(item, nextSeason, 1, true);
+    });
+  }
+
+  panel.querySelectorAll('.ep-card[data-ep-num]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const epNum = Number(btn.dataset.epNum) || 1;
+      item.season = currentSeason;
+      item.episode = epNum;
+      $('#player-season-input').value = currentSeason;
+      $('#player-episode-input').value = epNum;
+      updatePlayerTitle(item, currentSeason, epNum);
+      setEmbedIframeSrc(getBingeEmbedUrl(item, currentSeason, epNum));
+      renderTvEpisodesPanel(item, seasons, currentSeason, episodes, epNum);
+    });
+  });
+
+  show(panel);
+  refreshIcons();
+}
+
+async function loadVerifiedTvSeasonEpisodes(item, seasonNumber, targetEpisode = 1, autoPlayFirst = false) {
+  const reqSeq = playerMediaSeq;
+  try {
+    const seasonData = await tmdbFetch(`/tv/${item.tmdbId}/season/${seasonNumber}`, { language: TMDB_LANG }).catch(() => null);
+    if (reqSeq !== playerMediaSeq || !seasonData || !Array.isArray(seasonData.episodes)) {
+      hidePlayerEpisodesPanel();
+      return;
+    }
+    const today = getTodayIso();
+    let eps = seasonData.episodes.filter(ep => ep && ep.episode_number >= 1 && (!ep.air_date || ep.air_date <= today));
+    if (eps.length === 0) eps = seasonData.episodes.filter(ep => ep && ep.episode_number >= 1);
+    if (eps.length === 0) {
+      hidePlayerEpisodesPanel();
+      return;
+    }
+    activeTvEpisodes = eps;
+    const validEp = eps.some(e => Number(e.episode_number) === Number(targetEpisode))
+      ? Number(targetEpisode)
+      : Number(eps[0].episode_number);
+
+    if (autoPlayFirst) {
+      item.season = seasonNumber;
+      item.episode = validEp;
+      $('#player-season-input').value = seasonNumber;
+      $('#player-episode-input').value = validEp;
+      updatePlayerTitle(item, seasonNumber, validEp);
+      setEmbedIframeSrc(getBingeEmbedUrl(item, seasonNumber, validEp));
+    }
+
+    renderTvEpisodesPanel(item, activeTvSeasons, seasonNumber, eps, validEp);
+  } catch {
+    if (reqSeq === playerMediaSeq) hidePlayerEpisodesPanel();
+  }
+}
+
+async function verifyAndLoadPlayerMediaList(item, season = 1, episode = 1) {
+  const reqSeq = ++playerMediaSeq;
+  activeTvSeasons = [];
+  activeTvEpisodes = [];
+  activeMovieParts = [];
+  hidePlayerEpisodesPanel();
+
+  if (!item || !item.tmdbId) return;
+
+  try {
+    if (item.mediaType === 'tv') {
+      const tvDetail = await tmdbFetch(`/tv/${item.tmdbId}`, { language: TMDB_LANG }).catch(() => null);
+      if (reqSeq !== playerMediaSeq || !tvDetail) return;
+
+      const validSeasons = (Array.isArray(tvDetail.seasons) ? tvDetail.seasons : [])
+        .filter(s => s && s.season_number >= 1 && s.episode_count > 0);
+      if (validSeasons.length === 0) {
+        hide($('#tv-episode-bar'));
+        hidePlayerEpisodesPanel();
+        return;
+      }
+
+      activeTvSeasons = validSeasons;
+      item.maxSeasons = validSeasons[validSeasons.length - 1].season_number;
+      const seasonInput = $('#player-season-input');
+      if (seasonInput) seasonInput.max = item.maxSeasons;
+      show($('#tv-episode-bar'));
+
+      const chosenSeason = validSeasons.some(s => Number(s.season_number) === Number(season))
+        ? Number(season)
+        : Number(validSeasons[0].season_number);
+      await loadVerifiedTvSeasonEpisodes(item, chosenSeason, episode, false);
+    } else if (item.mediaType === 'movie') {
+      const movieDetail = await tmdbFetch(`/movie/${item.tmdbId}`, { language: TMDB_LANG }).catch(() => null);
+      if (reqSeq !== playerMediaSeq || !movieDetail) return;
+
+      const col = movieDetail.belongs_to_collection;
+      if (!col || !col.id) {
+        hidePlayerEpisodesPanel();
+        return;
+      }
+
+      const colData = await tmdbFetch(`/collection/${col.id}`, { language: TMDB_LANG }).catch(() => null);
+      if (reqSeq !== playerMediaSeq || !colData || !Array.isArray(colData.parts)) {
+        hidePlayerEpisodesPanel();
+        return;
+      }
+
+      const today = getTodayIso();
+      const releasedParts = colData.parts
+        .filter(p => p && p.id && (!p.release_date || p.release_date <= today))
+        .sort((a, b) => String(a.release_date || '9999').localeCompare(String(b.release_date || '9999')));
+
+      if (releasedParts.length >= 2) {
+        activeMovieParts = releasedParts;
+        renderMoviePartsPanel(colData.name || col.name || '', releasedParts, item.tmdbId);
+      } else {
+        hidePlayerEpisodesPanel();
+      }
+    }
+  } catch {
+    if (reqSeq === playerMediaSeq) hidePlayerEpisodesPanel();
+  }
 }
 
 function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
@@ -1908,9 +2313,9 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
     hide(video);
     hide(bar);
     show(iframe);
-    iframe.src = overrideEmbedUrl || item.embedUrl;
+    setEmbedIframeSrc(overrideEmbedUrl || item.embedUrl);
 
-    // Show season/episode bar for TMDB TV series
+    // Verify & load real available TV episodes OR movie collection parts only if available
     if (item.tmdbId && item.mediaType === 'tv') {
       const s = Math.max(1, (tvMeta && tvMeta.season) || item.season || 1);
       const ep = Math.max(1, (tvMeta && tvMeta.episode) || item.episode || 1);
@@ -1922,9 +2327,15 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
       $('#player-episode-input').value = ep;
       updatePlayerTitle(item, s, ep);
       show(tvBar);
+      verifyAndLoadPlayerMediaList(item, s, ep);
+    } else if (item.tmdbId && item.mediaType === 'movie') {
+      updatePlayerTitle(item);
+      hide(tvBar);
+      verifyAndLoadPlayerMediaList(item, 1, 1);
     } else {
       updatePlayerTitle(item);
       hide(tvBar);
+      hidePlayerEpisodesPanel();
     }
   } else {
     hide(iframe);
@@ -1941,15 +2352,18 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
 }
 
 function stopPlayer() {
+  playerMediaSeq++;
   const video = $('#movie-player');
   const iframe = $('#embed-frame');
   const tvBar = $('#tv-episode-bar');
   if (tvBar) hide(tvBar);
+  hidePlayerEpisodesPanel();
   if (video) {
     video.pause();
     video.removeAttribute('src');
     video.load();
   }
+  activeEmbedUrl = '';
   if (iframe) iframe.src = 'about:blank';
   activePlayerItem = null;
 }
@@ -2049,6 +2463,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#detail-back').addEventListener('click', showHome);
   $('#player-back').addEventListener('click', backFromPlayer);
+  const reloadBtn = $('#player-reload-btn');
+  if (reloadBtn) {
+    reloadBtn.addEventListener('click', () => {
+      const iframe = $('#embed-frame');
+      const video = $('#movie-player');
+      if (!iframe.classList.contains('hidden') && activeEmbedUrl) {
+        const url = activeEmbedUrl;
+        setEmbedIframeSrc(url);
+        toast(IS_ARABIC_DEVICE ? 'تمت إعادة تحميل المشغّل' : 'Player reloaded');
+      } else if (!video.classList.contains('hidden') && video.src) {
+        video.load();
+        video.play().catch(() => {});
+        toast(IS_ARABIC_DEVICE ? 'تمت إعادة تحميل الفيديو' : 'Video reloaded');
+      }
+    });
+  }
 
   // TV Series Episode Controls in Player (fixed: uses activePlayerItem directly)
   const loadPlayerEpisode = (season, episode) => {
@@ -2063,18 +2493,51 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#player-season-input').value = s;
     $('#player-episode-input').value = ep;
     updatePlayerTitle(item, s, ep);
-    iframe.src = getBingeEmbedUrl(item, s, ep);
+    setEmbedIframeSrc(getBingeEmbedUrl(item, s, ep));
+    if (activeTvSeasons.length > 0 && activeTvEpisodes.length > 0) {
+      renderTvEpisodesPanel(item, activeTvSeasons, s, activeTvEpisodes, ep);
+    }
   };
 
   $('#tv-go-btn').addEventListener('click', () => {
-    loadPlayerEpisode($('#player-season-input').value, $('#player-episode-input').value);
+    const s = parseInt($('#player-season-input').value, 10) || 1;
+    const ep = parseInt($('#player-episode-input').value, 10) || 1;
+    if (activePlayerItem && activePlayerItem.mediaType === 'tv' && activeTvSeasons.length > 0 && Number(activePlayerItem.season) !== s) {
+      loadVerifiedTvSeasonEpisodes(activePlayerItem, s, ep, true);
+    } else {
+      loadPlayerEpisode(s, ep);
+    }
   });
   $('#tv-prev-btn').addEventListener('click', () => {
-    const ep = Math.max(1, (parseInt($('#player-episode-input').value, 10) || 1) - 1);
+    const curEp = parseInt($('#player-episode-input').value, 10) || 1;
+    if (activeTvEpisodes.length > 0) {
+      const idx = activeTvEpisodes.findIndex(e => Number(e.episode_number) === curEp);
+      if (idx > 0) {
+        loadPlayerEpisode($('#player-season-input').value, activeTvEpisodes[idx - 1].episode_number);
+        return;
+      }
+      if (idx === 0) {
+        toast(IS_ARABIC_DEVICE ? 'هذه أول حلقة متاحة في هذا الموسم' : 'First available episode in this season');
+        return;
+      }
+    }
+    const ep = Math.max(1, curEp - 1);
     loadPlayerEpisode($('#player-season-input').value, ep);
   });
   $('#tv-next-btn').addEventListener('click', () => {
-    const ep = (parseInt($('#player-episode-input').value, 10) || 1) + 1;
+    const curEp = parseInt($('#player-episode-input').value, 10) || 1;
+    if (activeTvEpisodes.length > 0) {
+      const idx = activeTvEpisodes.findIndex(e => Number(e.episode_number) === curEp);
+      if (idx !== -1 && idx + 1 < activeTvEpisodes.length) {
+        loadPlayerEpisode($('#player-season-input').value, activeTvEpisodes[idx + 1].episode_number);
+        return;
+      }
+      if (idx !== -1 && idx + 1 >= activeTvEpisodes.length) {
+        toast(IS_ARABIC_DEVICE ? 'هذه آخر حلقة متاحة في هذا الموسم' : 'Last available episode in this season');
+        return;
+      }
+    }
+    const ep = curEp + 1;
     loadPlayerEpisode($('#player-season-input').value, ep);
   });
 
