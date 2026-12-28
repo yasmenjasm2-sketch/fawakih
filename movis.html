@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280">
 <meta name="mobile-web-app-capable" content="yes">
-<title>MovieStream - أحدث الأفلام والمسلسلات والمكتبات المجانية</title>
+<title>Zexflix -أحدث الأفلام والمسلسلات </title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -123,15 +123,23 @@ body.dark header {
 }
 
 .brand-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 13px;
   background: linear-gradient(135deg, var(--clr-primary), #ff8e53);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
   box-shadow: 0 4px 14px rgba(255, 107, 107, 0.38);
+}
+.brand-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand h1 {
@@ -388,6 +396,80 @@ body.dark .status-pill { color: var(--clr-text-muted-dark); }
   flex-direction: column;
   justify-content: flex-end;
   min-height: 245px;
+  transition: background-image 0.55s ease, opacity 0.45s ease;
+}
+.hero-banner.hero-animating #hero-tag,
+.hero-banner.hero-animating #hero-title,
+.hero-banner.hero-animating #hero-overview {
+  animation: heroSlideFade 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes heroSlideFade {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.hero-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.75s ease, transform 4.2s ease-out;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-bg-layer.active {
+  opacity: 1;
+  transform: scale(1);
+}
+.hero-banner > *:not(.hero-bg-layer) {
+  position: relative;
+  z-index: 1;
+}
+.server-switcher-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 14px;
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+}
+body.dark .server-switcher-bar {
+  background: var(--clr-bg-dark);
+  border-color: var(--clr-border-dark);
+}
+.server-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--clr-border);
+  background: var(--clr-surface);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+body.dark .server-btn {
+  background: var(--clr-surface-dark);
+  border-color: var(--clr-border-dark);
+}
+.server-btn:hover {
+  border-color: var(--clr-primary);
+  color: var(--clr-primary);
+}
+.server-btn.active {
+  background: var(--clr-primary);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.28);
 }
 .hero-tag {
   display: inline-flex;
@@ -969,10 +1051,13 @@ body.dark .empty-state {
 <div id="app">
   <header>
     <div class="brand" id="brand-home" title="العودة للرئيسية">
-      <div class="brand-icon"><i data-lucide="clapperboard" style="width:20px;height:20px;"></i></div>
+      <div class="brand-icon">
+        <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <i data-lucide="clapperboard" style="width:20px;height:20px;display:none;"></i>
+      </div>
       <div>
-        <h1>MovieStream</h1>
-        <span>متصل بمكتبة TMDB والمكتبات المجانية</span>
+        <h1>Zexflix</h1>
+        <span>top one</span>
       </div>
     </div>
 
@@ -998,6 +1083,8 @@ body.dark .empty-state {
     <section id="home-screen" class="screen">
       <!-- Dynamic Hero Banner -->
       <div class="hero-banner" id="hero-banner">
+        <div class="hero-bg-layer active" id="hero-bg-a"></div>
+        <div class="hero-bg-layer" id="hero-bg-b"></div>
         <div class="hero-tag" id="hero-tag">
           <i data-lucide="flame" style="width:14px;height:14px;"></i>
           رائج الآن عبر TMDB
@@ -1123,6 +1210,18 @@ body.dark .empty-state {
           <iframe id="embed-frame" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
 
+        <!-- Streaming Server Switcher (fallback when a server has no source) -->
+        <div id="server-switcher-bar" class="server-switcher-bar hidden">
+          <div class="controls-group" style="flex-wrap:wrap;">
+            <span style="font-size:0.82rem;font-weight:700;margin-inline-end:0.2rem;">السيرفرات:</span>
+            <button type="button" class="server-btn active" data-server="bingeapi">سيرفر 1 (BingeAPI)</button>
+            <button type="button" class="server-btn" data-server="vidlink">سيرفر 2 (VidLink)</button>
+            <button type="button" class="server-btn" data-server="vidsrc">سيرفر 3 (VidSrc)</button>
+            <button type="button" class="server-btn" data-server="multiembed">سيرفر 4 (MultiEmbed)</button>
+          </div>
+          <small style="font-size:0.74rem;opacity:0.75;">إذا لم يعمل الفيلم، جرّب سيرفراً آخر</small>
+        </div>
+
         <!-- Verified Episodes / Movie Collection Parts Panel -->
         <div id="player-episodes-panel" class="ep-panel hidden"></div>
 
@@ -1215,16 +1314,42 @@ const GENRE_NAMES = {
   10765: 'خيال وفانتازيا'
 };
 
-/* ---------- BingeAPI Embed URL Builder ---------- */
-function getBingeEmbedUrl(item, season = 1, episode = 1) {
+/* ---------- Multi-Server Embed URL Builder ---------- */
+let currentStreamServer = 'bingeapi';
+
+function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null) {
+  const srv = serverOverride || currentStreamServer || 'bingeapi';
   const tmdbId = item.tmdbId || item.id;
   const s = Math.max(1, parseInt(season, 10) || 1);
   const ep = Math.max(1, parseInt(episode, 10) || 1);
   const subLang = IS_ARABIC_DEVICE ? 'ara' : 'eng';
-  if (item.mediaType === 'tv') {
-    return `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1`;
+  const isTv = item.mediaType === 'tv';
+
+  if (srv === 'vidlink') {
+    return isTv
+      ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true`
+      : `https://vidlink.pro/movie/${tmdbId}?autoplay=true`;
   }
-  return `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1`;
+  if (srv === 'vidsrc') {
+    return isTv
+      ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+      : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}`;
+  }
+  if (srv === 'multiembed') {
+    return isTv
+      ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}`
+      : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
+  }
+  // Default: BingeAPI
+  return isTv
+    ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1`
+    : `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1`;
+}
+
+function syncServerButtons() {
+  $$('#server-switcher-bar .server-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.server === currentStreamServer);
+  });
 }
 
 /* ---------- Legal Free Full-Length / Open-License Movies ---------- */
@@ -1417,6 +1542,10 @@ let showingWatchlist = false;
 let itemsList = [];
 let freeMovies = [...FREE_CURATED];
 let heroItem = null;
+let heroPool = [];
+let heroIndex = 0;
+let heroTimer = null;
+let heroBgToggle = false;
 let activeDetailItem = null;
 let activePlayerItem = null;
 let activeEmbedUrl = '';
@@ -1554,8 +1683,8 @@ async function loadTmdb({ reset = true } = {}) {
       });
     }
 
-    if (reset && itemsList.length > 0 && (!heroItem || currentQuery)) {
-      updateHero(itemsList[0]);
+    if (reset && itemsList.length > 0) {
+      startHeroAutoRotate(itemsList);
     }
 
     renderCurrentView();
@@ -1630,20 +1759,65 @@ async function fetchArchiveMovies() {
   }
 }
 
-/* ---------- Hero ---------- */
-function updateHero(item) {
+/* ---------- Hero Auto-Carousel (every 4 seconds) ---------- */
+function updateHero(item, animate = true) {
   if (!item) return;
   heroItem = item;
   const banner = $('#hero-banner');
-  if (item.backdrop) {
-    banner.style.backgroundImage = `linear-gradient(to left, rgba(15,17,32,0.92) 30%, rgba(15,17,32,0.45)), url('${item.backdrop}')`;
-  } else {
-    banner.style.backgroundImage = item.gradient || 'linear-gradient(120deg, rgba(15, 17, 32, 0.92), rgba(29, 25, 58, 0.82))';
+  const layerA = $('#hero-bg-a');
+  const layerB = $('#hero-bg-b');
+
+  const bgValue = item.backdrop
+    ? `linear-gradient(to left, rgba(15,17,32,0.92) 30%, rgba(15,17,32,0.45)), url('${item.backdrop}')`
+    : (item.gradient || 'linear-gradient(120deg, rgba(15, 17, 32, 0.92), rgba(29, 25, 58, 0.82))');
+
+  if (layerA && layerB) {
+    const incoming = heroBgToggle ? layerA : layerB;
+    const outgoing = heroBgToggle ? layerB : layerA;
+    incoming.style.backgroundImage = bgValue;
+    incoming.classList.add('active');
+    outgoing.classList.remove('active');
+    heroBgToggle = !heroBgToggle;
+  } else if (banner) {
+    banner.style.backgroundImage = bgValue;
   }
+
+  if (banner && animate) {
+    banner.classList.remove('hero-animating');
+    void banner.offsetWidth;
+    banner.classList.add('hero-animating');
+  }
+
   $('#hero-tag').innerHTML = `<i data-lucide="flame" style="width:14px;height:14px;"></i> ${escapeHtml(item.sourceLabel)} • ${escapeHtml(item.year)}${item.rating ? ` • ⭐ ${escapeHtml(item.rating)}` : ''}`;
   $('#hero-title').textContent = item.title;
   $('#hero-overview').textContent = item.overview || item.origTitle || 'اضغط لعرض التفاصيل ومشاهدة الفيلم مباشرة.';
   refreshIcons();
+}
+
+function stopHeroAutoRotate() {
+  if (heroTimer) {
+    clearInterval(heroTimer);
+    heroTimer = null;
+  }
+}
+
+function startHeroAutoRotate(items) {
+  stopHeroAutoRotate();
+  const withBg = (Array.isArray(items) ? items : []).filter(x => x && x.backdrop);
+  heroPool = withBg.length >= 2 ? withBg.slice(0, 12) : (Array.isArray(items) ? items.slice(0, 12) : []);
+  if (heroPool.length === 0) return;
+
+  heroIndex = 0;
+  updateHero(heroPool[0], true);
+
+  if (heroPool.length > 1) {
+    heroTimer = setInterval(() => {
+      const home = $('#home-screen');
+      if (!home || home.classList.contains('hidden')) return;
+      heroIndex = (heroIndex + 1) % heroPool.length;
+      updateHero(heroPool[heroIndex], true);
+    }, 4000);
+  }
 }
 
 /* ---------- Watchlist ---------- */
@@ -2012,6 +2186,7 @@ function openTrailerPlayer(item, ytKey) {
   hide($('#movie-player'));
   hide($('#video-controls-bar'));
   hide($('#tv-episode-bar'));
+  hide($('#server-switcher-bar'));
   hidePlayerEpisodesPanel();
   const iframe = $('#embed-frame');
   show(iframe);
@@ -2315,6 +2490,17 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
     show(iframe);
     setEmbedIframeSrc(overrideEmbedUrl || item.embedUrl);
 
+    // Show server switcher for TMDB items (so user can switch if one server has no source)
+    const srvBar = $('#server-switcher-bar');
+    if (srvBar) {
+      if (item.tmdbId) {
+        syncServerButtons();
+        show(srvBar);
+      } else {
+        hide(srvBar);
+      }
+    }
+
     // Verify & load real available TV episodes OR movie collection parts only if available
     if (item.tmdbId && item.mediaType === 'tv') {
       const s = Math.max(1, (tvMeta && tvMeta.season) || item.season || 1);
@@ -2340,6 +2526,7 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
   } else {
     hide(iframe);
     hide(tvBar);
+    hide($('#server-switcher-bar'));
     show(video);
     show(bar);
     updatePlayerTitle(item);
@@ -2357,6 +2544,8 @@ function stopPlayer() {
   const iframe = $('#embed-frame');
   const tvBar = $('#tv-episode-bar');
   if (tvBar) hide(tvBar);
+  const srvBar = $('#server-switcher-bar');
+  if (srvBar) hide(srvBar);
   hidePlayerEpisodesPanel();
   if (video) {
     video.pause();
@@ -2463,6 +2652,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#detail-back').addEventListener('click', showHome);
   $('#player-back').addEventListener('click', backFromPlayer);
+  $$('#server-switcher-bar .server-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const srv = btn.dataset.server;
+      if (!srv || !activePlayerItem || !activePlayerItem.tmdbId) return;
+      currentStreamServer = srv;
+      syncServerButtons();
+      const s = activePlayerItem.season || 1;
+      const ep = activePlayerItem.episode || 1;
+      setEmbedIframeSrc(getBingeEmbedUrl(activePlayerItem, s, ep, srv));
+      toast(IS_ARABIC_DEVICE ? `تم التبديل إلى ${btn.textContent.trim()}` : `Switched to ${btn.textContent.trim()}`);
+    });
+  });
   const reloadBtn = $('#player-reload-btn');
   if (reloadBtn) {
     reloadBtn.addEventListener('click', () => {
