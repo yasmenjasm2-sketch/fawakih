@@ -1,12 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Zexflix -أحدث الأفلام والمسلسلات </title>
+<title>Zexflix - أحدث الأفلام والمسلسلات</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <style>
 :root {
   --clr-primary: #ff6b6b;
@@ -687,274 +692,56 @@ body.dark .dir-card p { color: var(--clr-text-muted-dark); }
   flex-wrap: wrap;
 }
 
-/* Detail Screen — Enhanced Full Info & Elegant Animations */
-@keyframes detailCardEnter {
-  from { opacity: 0; transform: translateY(22px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes detailRise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes detailBackdropZoom {
-  from { transform: scale(1.08); opacity: 0.7; }
-  to { transform: scale(1); opacity: 1; }
-}
-@keyframes detailPosterIn {
-  from { opacity: 0; transform: translateY(24px) scale(0.94); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes detailLightboxIn {
-  from { opacity: 0; backdrop-filter: blur(0px); }
-  to { opacity: 1; backdrop-filter: blur(10px); }
-}
-@keyframes detailLightboxImgIn {
-  from { opacity: 0; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes detailShimmer {
-  0% { transform: translateX(130%) skewX(-20deg); }
-  100% { transform: translateX(-160%) skewX(-20deg); }
-}
-
+/* Detail Screen */
 .detail-card {
-  max-width: 1080px;
+  max-width: 960px;
   margin: 0.8rem auto 0;
   background: var(--clr-card);
   border: 1px solid var(--clr-border);
-  border-radius: 26px;
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 22px 54px rgba(15, 17, 32, 0.16);
-  animation: detailCardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: var(--shadow);
 }
 body.dark .detail-card {
   background: var(--clr-card-dark);
   border-color: var(--clr-border-dark);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
-
 .detail-backdrop {
   width: 100%;
-  height: 290px;
-  position: relative;
-  overflow: hidden;
-  background: #14172a;
-}
-.detail-backdrop-img {
-  position: absolute;
-  inset: 0;
+  height: 220px;
   background-size: cover;
-  background-position: center 25%;
-  animation: detailBackdropZoom 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: transform 0.6s ease;
-}
-.detail-card:hover .detail-backdrop-img {
-  transform: scale(1.03);
+  background-position: center;
+  position: relative;
 }
 .detail-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(25, 28, 48, 0.98) 0%,
-    rgba(15, 17, 32, 0.55) 45%,
-    rgba(15, 17, 32, 0.18) 100%
-  );
-  z-index: 1;
+  background: linear-gradient(to top, rgba(15, 17, 32, 0.9), rgba(15, 17, 32, 0.15));
 }
-body:not(.dark) .detail-backdrop::after {
-  background: linear-gradient(
-    to top,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(15, 17, 32, 0.38) 52%,
-    rgba(15, 17, 32, 0.12) 100%
-  );
-}
-.detail-status-pill {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.32rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(15, 17, 32, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  backdrop-filter: blur(8px);
-  animation: detailRise 0.5s ease 0.15s both;
-}
-.detail-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--clr-accent);
-  box-shadow: 0 0 10px var(--clr-accent);
-}
-.detail-rating-float {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.32rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(15, 17, 32, 0.75);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #fde68a;
-  font-size: 0.82rem;
-  font-weight: 800;
-  backdrop-filter: blur(8px);
-  animation: detailRise 0.5s ease 0.2s both;
-}
-
 .detail-body {
-  position: relative;
-  z-index: 2;
-  padding: 0 1.75rem 1.75rem;
-  margin-top: -115px;
+  padding: 1.5rem;
   display: grid;
-  grid-template-columns: 245px 1fr;
-  gap: 1.75rem;
+  grid-template-columns: 230px 1fr;
+  gap: 1.5rem;
   align-items: start;
 }
-
-.detail-poster-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
 .detail-poster {
-  position: relative;
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
   aspect-ratio: 2 / 3;
   background: #23263d;
-  border: 3px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
-  cursor: zoom-in;
-  animation: detailPosterIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
-}
-.detail-poster:hover {
-  transform: translateY(-6px) scale(1.015);
-  box-shadow: 0 26px 52px rgba(255, 107, 107, 0.28), 0 18px 40px rgba(0, 0, 0, 0.45);
-  border-color: rgba(255, 107, 107, 0.6);
-}
-.detail-poster::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
-  transform: translateX(130%) skewX(-20deg);
-  pointer-events: none;
-}
-.detail-poster:hover::after {
-  animation: detailShimmer 0.85s ease;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
 }
 .detail-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.detail-poster-zoom-hint {
-  position: absolute;
-  bottom: 0.65rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(8px);
-  opacity: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  padding: 0.26rem 0.7rem;
-  border-radius: 999px;
-  background: rgba(15, 17, 32, 0.82);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.detail-poster:hover .detail-poster-zoom-hint {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-.detail-quick-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.55rem;
-  animation: detailRise 0.5s ease 0.28s both;
-}
-.detail-mini-stat {
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: 14px;
-  padding: 0.6rem 0.65rem;
-  text-align: center;
-  transition: transform 0.22s ease, border-color 0.22s ease;
-}
-body.dark .detail-mini-stat {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: var(--clr-border-dark);
-}
-.detail-mini-stat:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 107, 107, 0.45);
-}
-.detail-mini-stat strong {
-  display: block;
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: var(--clr-primary);
-  line-height: 1.25;
-}
-.detail-mini-stat span {
-  font-size: 0.7rem;
-  color: var(--clr-text-muted);
-  font-weight: 600;
-}
-body.dark .detail-mini-stat span { color: var(--clr-text-muted-dark); }
-
-.detail-info {
-  padding-top: 0.6rem;
-}
-.detail-stagger {
-  opacity: 0;
-  animation: detailRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--d, 0ms);
-}
-.detail-info h2 {
-  margin: 0 0 0.2rem;
-  font-size: 1.9rem;
-  font-weight: 800;
-  line-height: 1.28;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
-}
+.detail-info h2 { margin: 0 0 0.25rem; font-size: 1.65rem; font-weight: 800; }
 .detail-alt-title {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--clr-text-muted);
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.7rem;
   font-weight: 600;
 }
 body.dark .detail-alt-title { color: var(--clr-text-muted-dark); }
-.detail-tagline {
-  display: inline-block;
-  margin: 0 0 0.85rem;
-  font-size: 0.88rem;
-  font-style: italic;
-  color: var(--clr-accent);
-  font-weight: 700;
-  opacity: 0.92;
-}
-body:not(.dark) .detail-tagline { color: #0e7c74; }
-
 .detail-tags {
   display: flex;
   flex-wrap: wrap;
@@ -966,263 +753,20 @@ body:not(.dark) .detail-tagline { color: #0e7c74; }
   color: var(--clr-primary);
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 0.28rem 0.76rem;
+  padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 107, 107, 0.2);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-.tag:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 107, 107, 0.22);
 }
 .tag.gold {
   background: rgba(245, 158, 11, 0.18);
   color: #d97706;
-  border-color: rgba(245, 158, 11, 0.28);
 }
 body.dark .tag.gold { color: #fbbf24; }
-.tag.teal {
-  background: rgba(78, 205, 196, 0.16);
-  color: #0e7c74;
-  border-color: rgba(78, 205, 196, 0.28);
-}
-body.dark .tag.teal { color: #7ae5dd; }
-
-.detail-section-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  font-size: 0.9rem;
-  font-weight: 800;
-  margin: 0 0 0.55rem;
-  color: var(--clr-text);
-}
-body.dark .detail-section-label { color: var(--clr-text-dark); }
-.detail-section-label i,
-.detail-section-label svg { color: var(--clr-primary); }
-
-.detail-info p.detail-overview {
-  margin: 0 0 1.2rem;
-  line-height: 1.85;
-  color: var(--clr-text-muted);
-  font-size: 0.95rem;
-}
-body.dark .detail-info p.detail-overview { color: var(--clr-text-muted-dark); }
-
-/* Complete Info Grid inside Detail Screen */
-.detail-facts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 0.7rem;
-  margin-bottom: 1.25rem;
-}
-.detail-fact-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.75rem 0.85rem;
-  border-radius: 15px;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
-  opacity: 0;
-  animation: detailRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--d, 160ms);
-}
-body.dark .detail-fact-card {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--clr-border-dark);
-}
-.detail-fact-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 107, 107, 0.42);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
-}
-.detail-fact-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, rgba(255, 107, 107, 0.18), rgba(78, 205, 196, 0.16));
-  color: var(--clr-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.detail-fact-body {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-.detail-fact-label {
-  font-size: 0.72rem;
-  font-weight: 700;
+.detail-info p {
+  margin: 0 0 1.25rem;
+  line-height: 1.75;
   color: var(--clr-text-muted);
 }
-body.dark .detail-fact-label { color: var(--clr-text-muted-dark); }
-.detail-fact-value {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--clr-text);
-  line-height: 1.4;
-  word-break: break-word;
-}
-body.dark .detail-fact-value { color: var(--clr-text-dark); }
-
-/* Extra Full-Width Detail Sections (Cast, Companies, Collection) */
-.detail-extra-sections {
-  padding: 0 1.75rem 1.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-}
-.detail-divider {
-  height: 1px;
-  background: linear-gradient(to left, transparent, var(--clr-border), transparent);
-}
-body.dark .detail-divider {
-  background: linear-gradient(to left, transparent, var(--clr-border-dark), transparent);
-}
-.detail-cast-strip {
-  display: flex;
-  gap: 0.8rem;
-  overflow-x: auto;
-  padding: 0.35rem 0.15rem 0.65rem;
-  scroll-behavior: smooth;
-}
-.detail-cast-strip::-webkit-scrollbar { height: 6px; }
-.detail-cast-strip::-webkit-scrollbar-thumb {
-  background: rgba(255, 107, 107, 0.35);
-  border-radius: 999px;
-}
-.detail-cast-card {
-  flex: 0 0 128px;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
-  opacity: 0;
-  animation: detailRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--d, 220ms);
-}
-body.dark .detail-cast-card {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--clr-border-dark);
-}
-.detail-cast-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(78, 205, 196, 0.5);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
-}
-.detail-cast-photo {
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  background: linear-gradient(135deg, #23263d, #3a2d4a);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.6);
-  overflow: hidden;
-}
-.detail-cast-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
-  transition: transform 0.4s ease;
-}
-.detail-cast-card:hover .detail-cast-photo img {
-  transform: scale(1.06);
-}
-.detail-cast-meta {
-  padding: 0.5rem 0.55rem 0.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-}
-.detail-cast-meta strong {
-  font-size: 0.78rem;
-  font-weight: 800;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.detail-cast-meta small {
-  font-size: 0.69rem;
-  color: var(--clr-text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-body.dark .detail-cast-meta small { color: var(--clr-text-muted-dark); }
-
-.detail-companies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.detail-company-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.34rem 0.8rem;
-  border-radius: 12px;
-  background: var(--clr-surface);
-  border: 1px solid var(--clr-border);
-  font-size: 0.78rem;
-  font-weight: 700;
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-body.dark .detail-company-chip {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: var(--clr-border-dark);
-}
-.detail-company-chip:hover {
-  transform: translateY(-2px);
-  border-color: var(--clr-primary-light);
-}
-.detail-company-chip img {
-  height: 16px;
-  width: auto;
-  max-width: 48px;
-  object-fit: contain;
-  filter: brightness(0.95);
-}
-body.dark .detail-company-chip img {
-  background: rgba(255, 255, 255, 0.85);
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.detail-loading-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--clr-accent);
-  margin-bottom: 0.8rem;
-}
-.detail-loading-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--clr-accent);
-  animation: pulseDot 0.9s ease-in-out infinite alternate;
-}
-@keyframes pulseDot {
-  from { opacity: 0.35; transform: scale(0.8); }
-  to { opacity: 1; transform: scale(1.25); }
-}
-
+body.dark .detail-info p { color: var(--clr-text-muted-dark); }
 .detail-note {
   font-size: 0.82rem;
   padding: 0.65rem 0.9rem;
@@ -1236,43 +780,6 @@ body.dark .detail-company-chip img {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-}
-
-/* Poster Fullscreen Lightbox */
-.detail-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  background: rgba(10, 12, 24, 0.86);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  cursor: zoom-out;
-  animation: detailLightboxIn 0.25s ease forwards;
-}
-.detail-lightbox img {
-  max-width: min(92vw, 560px);
-  max-height: 88vh;
-  border-radius: 20px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  animation: detailLightboxImgIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.detail-lightbox-close {
-  position: absolute;
-  top: 1.25rem;
-  left: 1.25rem;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(25, 28, 48, 0.85);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
 }
 
 /* Player Screen */
@@ -1538,9 +1045,507 @@ body.dark .empty-state {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
+
+/* === Zexflix Firebase Auth, Subscription Gate & Side Settings Drawer === */
+body.zex-locked #app {
+  display: none !important;
+}
+
+.zex-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 107, 107, 0.14), transparent 45%),
+              radial-gradient(circle at 80% 80%, rgba(78, 205, 196, 0.14), transparent 45%),
+              var(--clr-bg);
+}
+body.dark .zex-overlay {
+  background: radial-gradient(circle at 20% 20%, rgba(255, 107, 107, 0.16), transparent 45%),
+              radial-gradient(circle at 80% 80%, rgba(78, 205, 196, 0.12), transparent 45%),
+              var(--clr-bg-dark);
+}
+.zex-overlay.hidden { display: none !important; }
+
+.zex-gate-card {
+  width: 100%;
+  max-width: 470px;
+  background: var(--clr-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--clr-border);
+  border-radius: 26px;
+  padding: 34px 28px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+body.dark .zex-gate-card {
+  background: var(--clr-card-dark);
+  border-color: var(--clr-border-dark);
+  box-shadow: var(--shadow-dark);
+}
+.zex-gate-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--clr-primary), #ff8e53);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(255, 107, 107, 0.36);
+}
+.zex-gate-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.zex-gate-title {
+  margin: 0 0 8px;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+.zex-gate-sub {
+  margin: 0 0 22px;
+  font-size: 0.96rem;
+  color: var(--clr-text-muted);
+  line-height: 1.7;
+}
+body.dark .zex-gate-sub { color: var(--clr-text-muted-dark); }
+
+.zex-google-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--clr-border);
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.zex-google-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.zex-gate-user-mini {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(128, 136, 160, 0.1);
+  border: 1px solid var(--clr-border);
+  margin-bottom: 18px;
+  text-align: right;
+}
+body.dark .zex-gate-user-mini { border-color: var(--clr-border-dark); }
+.zex-gate-user-mini img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--clr-primary);
+  flex-shrink: 0;
+}
+.zex-gate-user-mini strong { display: block; font-size: 0.94rem; }
+.zex-gate-user-mini small { display: block; font-size: 0.8rem; color: var(--clr-text-muted); direction: ltr; text-align: right; }
+body.dark .zex-gate-user-mini small { color: var(--clr-text-muted-dark); }
+
+.zex-status-banner {
+  padding: 13px 15px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  text-align: right;
+  border: 1px solid transparent;
+}
+.zex-status-banner.pending {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #b45309;
+}
+body.dark .zex-status-banner.pending { color: #fcd34d; }
+.zex-status-banner.rejected {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.38);
+  color: #b91c1c;
+}
+body.dark .zex-status-banner.rejected { color: #fca5a5; }
+.zex-status-banner.info {
+  background: rgba(78, 205, 196, 0.12);
+  border-color: rgba(78, 205, 196, 0.35);
+  color: #0e7c74;
+}
+body.dark .zex-status-banner.info { color: #7ae5dd; }
+
+.zex-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zex-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 107, 107, 0.25);
+  border-top-color: var(--clr-primary);
+  animation: zexSpin 0.8s linear infinite;
+  margin: 0 auto 14px;
+}
+@keyframes zexSpin { to { transform: rotate(360deg); } }
+
+/* Side Settings Drawer */
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 22, 0.58);
+  backdrop-filter: blur(4px);
+  z-index: 9000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.settings-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.settings-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 360px;
+  max-width: 92vw;
+  height: 100vh;
+  background: var(--clr-surface);
+  color: var(--clr-text);
+  border-right: 1px solid var(--clr-border);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
+  z-index: 9010;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-105%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.dark .settings-drawer {
+  background: var(--clr-surface-dark);
+  color: var(--clr-text-dark);
+  border-right-color: var(--clr-border-dark);
+}
+.settings-drawer.open {
+  transform: translateX(0);
+}
+
+.settings-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--clr-border);
+}
+body.dark .settings-drawer-head { border-bottom-color: var(--clr-border-dark); }
+.settings-drawer-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sd-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(128, 136, 160, 0.08);
+  border: 1px solid var(--clr-border);
+}
+body.dark .sd-profile-card { border-color: var(--clr-border-dark); }
+.sd-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--clr-primary);
+  flex-shrink: 0;
+  background: rgba(255, 107, 107, 0.15);
+}
+.sd-profile-info { min-width: 0; }
+.sd-profile-name {
+  font-weight: 800;
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-profile-email {
+  font-size: 0.8rem;
+  color: var(--clr-text-muted);
+  direction: ltr;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.dark .sd-profile-email { color: var(--clr-text-muted-dark); }
+
+.sd-section {
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(128, 136, 160, 0.06);
+  border: 1px solid var(--clr-border);
+}
+body.dark .sd-section { border-color: var(--clr-border-dark); }
+.sd-section-title {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.sd-badge.active { background: rgba(16, 185, 129, 0.16); color: #059669; }
+body.dark .sd-badge.active { color: #34d399; }
+.sd-badge.inactive { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+body.dark .sd-badge.inactive { color: #f87171; }
+.sd-badge.pending { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+body.dark .sd-badge.pending { color: #fbbf24; }
+
+.sd-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.sd-time-box {
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: 12px;
+  padding: 10px 4px;
+  text-align: center;
+}
+body.dark .sd-time-box {
+  background: var(--clr-bg-dark);
+  border-color: var(--clr-border-dark);
+}
+.sd-time-num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--clr-primary);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.sd-time-lbl {
+  font-size: 0.7rem;
+  color: var(--clr-text-muted);
+  margin-top: 2px;
+  font-weight: 700;
+}
+body.dark .sd-time-lbl { color: var(--clr-text-muted-dark); }
+
+.sd-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--clr-border);
+  font-size: 0.85rem;
+}
+body.dark .sd-detail-row { border-bottom-color: var(--clr-border-dark); }
+.sd-detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sd-detail-label { color: var(--clr-text-muted); font-weight: 600; }
+body.dark .sd-detail-label { color: var(--clr-text-muted-dark); }
+.sd-detail-value { font-weight: 800; }
+
+.sd-footer-actions {
+  padding: 16px 20px;
+  border-top: 1px solid var(--clr-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
+
 </style>
 </head>
-<body>
+<body class="zex-locked">
+
+<!-- Zexflix Loading Overlay -->
+<div id="zex-loading-overlay" class="zex-overlay">
+  <div class="zex-gate-card">
+    <div class="zex-gate-logo">
+      <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <i data-lucide="clapperboard" style="width:32px;height:32px;display:none;"></i>
+    </div>
+    <div class="zex-spinner"></div>
+    <h2 class="zex-gate-title">Zexflix</h2>
+    <p class="zex-gate-sub" style="margin-bottom:0;">جاري التحقق من حسابك وحالة الاشتراك...</p>
+  </div>
+</div>
+
+<!-- Zexflix Google Sign-In Screen -->
+<div id="zex-auth-overlay" class="zex-overlay hidden">
+  <div class="zex-gate-card">
+    <div class="zex-gate-logo">
+      <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <i data-lucide="clapperboard" style="width:32px;height:32px;display:none;"></i>
+    </div>
+    <h2 class="zex-gate-title">مرحباً بك في Zexflix</h2>
+    <p class="zex-gate-sub">سجّل الدخول بحساب Google الخاص بك للوصول إلى مكتبة الأفلام والمسلسلات ومتابعة اشتراكك.</p>
+    <button type="button" id="zex-google-login-btn" class="zex-google-btn">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+      </svg>
+      <span>تسجيل الدخول باستخدام Google</span>
+    </button>
+    <div id="zex-auth-error" class="zex-status-banner rejected hidden" style="margin-top:14px;margin-bottom:0;"></div>
+  </div>
+</div>
+
+<!-- Zexflix Subscription Required Screen -->
+<div id="zex-sub-lock-overlay" class="zex-overlay hidden">
+  <div class="zex-gate-card">
+    <div class="zex-gate-logo">
+      <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <i data-lucide="lock" style="width:30px;height:30px;display:none;"></i>
+    </div>
+    <div class="zex-gate-user-mini">
+      <img id="zex-lock-photo" src="" alt="صورة الحساب">
+      <div style="min-width:0;">
+        <strong id="zex-lock-name">مستخدم Zexflix</strong>
+        <small id="zex-lock-email">email@example.com</small>
+      </div>
+    </div>
+    <h2 class="zex-gate-title" style="font-size:1.35rem;">الاشتراك غير مفعّل</h2>
+    <p class="zex-gate-sub" style="margin-bottom:14px;">لفتح منصة الأفلام والمسلسلات كاملة لمدة شهر، يرجى إتمام الدفع وإرفاق إيصال التحويل.</p>
+    <div id="zex-lock-status-box" class="zex-status-banner info hidden"></div>
+    <div class="zex-gate-actions">
+      <a href="zexo.html" class="btn primary" style="padding:12px 20px;font-size:0.96rem;">
+        <i data-lucide="credit-card" style="width:18px;height:18px;"></i>
+        <span>الاشتراك وتأكيد الدفع ($4.00 / شهر)</span>
+      </a>
+      <button type="button" id="zex-lock-logout-btn" class="btn" style="padding:10px 18px;">
+        <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+        <span>تسجيل الخروج أو تغيير الحساب</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Side Settings Drawer -->
+<div id="settings-backdrop" class="settings-backdrop"></div>
+<aside id="settings-drawer" class="settings-drawer" aria-label="إعدادات الحساب والاشتراك">
+  <div class="settings-drawer-head">
+    <h2>
+      <i data-lucide="settings" style="width:20px;height:20px;color:var(--clr-primary);"></i>
+      <span>إعدادات الحساب</span>
+    </h2>
+    <button type="button" id="settings-close-btn" class="btn icon-only" title="إغلاق">
+      <i data-lucide="x" style="width:18px;height:18px;"></i>
+    </button>
+  </div>
+  <div class="settings-drawer-body">
+    <div class="sd-profile-card">
+      <img id="sd-user-photo" class="sd-avatar" src="" alt="صورة حساب Google">
+      <div class="sd-profile-info">
+        <div id="sd-user-name" class="sd-profile-name">مستخدم Zexflix</div>
+        <div id="sd-user-email" class="sd-profile-email">email@example.com</div>
+      </div>
+    </div>
+
+    <div class="sd-section">
+      <div class="sd-section-title">
+        <span>حالة الاشتراك</span>
+        <span id="sd-sub-badge" class="sd-badge inactive">غير مفعّل</span>
+      </div>
+      <div class="sd-countdown-grid">
+        <div class="sd-time-box">
+          <div id="cd-days" class="sd-time-num">00</div>
+          <div class="sd-time-lbl">يوم</div>
+        </div>
+        <div class="sd-time-box">
+          <div id="cd-hours" class="sd-time-num">00</div>
+          <div class="sd-time-lbl">ساعة</div>
+        </div>
+        <div class="sd-time-box">
+          <div id="cd-mins" class="sd-time-num">00</div>
+          <div class="sd-time-lbl">دقيقة</div>
+        </div>
+        <div class="sd-time-box">
+          <div id="cd-secs" class="sd-time-num">00</div>
+          <div class="sd-time-lbl">ثانية</div>
+        </div>
+      </div>
+      <div class="sd-detail-row">
+        <span class="sd-detail-label">الباقة</span>
+        <span id="sd-plan-name" class="sd-detail-value">Zexflix - 1 Month</span>
+      </div>
+      <div class="sd-detail-row">
+        <span class="sd-detail-label">القيمة</span>
+        <span id="sd-plan-amount" class="sd-detail-value">$4.00 USD</span>
+      </div>
+      <div class="sd-detail-row">
+        <span class="sd-detail-label">تاريخ البدء</span>
+        <span id="sd-start-date" class="sd-detail-value">—</span>
+      </div>
+      <div class="sd-detail-row">
+        <span class="sd-detail-label">تاريخ الانتهاء</span>
+        <span id="sd-end-date" class="sd-detail-value">—</span>
+      </div>
+    </div>
+  </div>
+  <div class="sd-footer-actions">
+    <a href="zexo.html" class="btn primary" style="width:100%;padding:11px 16px;">
+      <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
+      <span>تجديد / إدارة الاشتراك</span>
+    </a>
+    <button type="button" id="sd-logout-btn" class="btn" style="width:100%;padding:10px 16px;">
+      <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+      <span>تسجيل الخروج</span>
+    </button>
+  </div>
+</aside>
+
 <div class="orb"></div>
 <div class="orb"></div>
 <div class="orb"></div>
@@ -1569,6 +1574,9 @@ body.dark .empty-state {
         <i data-lucide="bookmark" style="width:16px;height:16px;"></i>
         <span>قائمتي</span>
         <span class="badge-count" id="watchlist-count">0</span>
+      </button>
+      <button id="settings-toggle-btn" class="btn icon-only" title="إعدادات الحساب والاشتراك">
+        <i data-lucide="settings" style="width:18px;height:18px;"></i>
       </button>
       <button id="theme-toggle" class="btn icon-only" title="تبديل الوضع الليلي">
         <i data-lucide="sun" style="width:18px;height:18px;"></i>
@@ -2026,60 +2034,6 @@ function refreshIcons() {
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
-}
-
-/* ---------- Detail Screen Helpers ---------- */
-const DETAIL_STATUS_AR = {
-  'Released': 'تم الإصدار',
-  'Returning Series': 'مستمر (مواسم جديدة)',
-  'Ended': 'مكتمل (انتهى)',
-  'Post Production': 'مرحلة ما بعد الإنتاج',
-  'In Production': 'قيد الإنتاج',
-  'Planned': 'مُخطّط له',
-  'Rumored': 'شائعات',
-  'Canceled': 'ملغي',
-  'Pilot': 'حلقة تجريبية'
-};
-
-const DETAIL_LANG_AR = {
-  en: 'الإنجليزية', ar: 'العربية', fr: 'الفرنسية', es: 'الإسبانية', de: 'الألمانية',
-  it: 'الإيطالية', ja: 'اليابانية', ko: 'الكورية', tr: 'التركية', zh: 'الصينية',
-  ru: 'الروسية', hi: 'الهندية', pt: 'البرتغالية', fa: 'الفارسية', nl: 'الهولندية',
-  sv: 'السويدية', no: 'النرويجية', da: 'الدنماركية', pl: 'البولندية', th: 'التايلاندية'
-};
-
-function formatDetailCurrency(val) {
-  if (!val || val <= 0) return '';
-  try {
-    return '$' + Number(val).toLocaleString('en-US');
-  } catch {
-    return '$' + val;
-  }
-}
-
-function openDetailPosterLightbox(posterUrl, title) {
-  if (!posterUrl) return;
-  const existing = document.getElementById('detail-lightbox');
-  if (existing) existing.remove();
-  const hiRes = posterUrl.replace('/w500/', '/original/');
-  const overlay = document.createElement('div');
-  overlay.id = 'detail-lightbox';
-  overlay.className = 'detail-lightbox';
-  overlay.innerHTML = `
-    <button type="button" class="detail-lightbox-close" aria-label="إغلاق">
-      <i data-lucide="x" style="width:22px;height:22px;"></i>
-    </button>
-    <img src="${escapeHtml(hiRes)}" alt="${escapeHtml(title)}" onerror="this.src='${escapeHtml(posterUrl)}'">
-  `;
-  const close = () => {
-    overlay.remove();
-    document.removeEventListener('keydown', onKey);
-  };
-  const onKey = e => { if (e.key === 'Escape') close(); };
-  overlay.addEventListener('click', close);
-  document.addEventListener('keydown', onKey);
-  document.body.appendChild(overlay);
-  refreshIcons();
 }
 
 /* ---------- State ---------- */
@@ -2572,177 +2526,50 @@ async function openDetail(item) {
   show($('#detail-screen'));
 
   const container = $('#detail-content');
-  let genreLabels = (item.genreIds || []).map(id => GENRE_NAMES[id]).filter(Boolean);
+  const genreLabels = (item.genreIds || []).map(id => GENRE_NAMES[id]).filter(Boolean);
 
   let displayTitle = item.title;
   let altTitle = item.origTitle && item.origTitle.toLowerCase() !== item.title.toLowerCase() ? item.origTitle : '';
   let overview = item.overview;
-  let posterUrl = item.poster || '';
-  let backdropUrl = item.backdrop || '';
   let trailerKey = null;
   let extraRuntime = '';
   let maxSeasons = 10;
-  let isLoadingFull = item.playType === 'tmdb';
-
-  let meta = {
-    tagline: '',
-    status: '',
-    rating: item.rating || 0,
-    voteCount: 0,
-    releaseDate: item.year || '',
-    lastAirDate: '',
-    seasonsCount: 0,
-    episodesCount: 0,
-    directors: [],
-    writers: [],
-    composer: '',
-    cinematographer: '',
-    originalLang: '',
-    countries: [],
-    budget: '',
-    revenue: '',
-    collectionName: '',
-    networks: [],
-    companies: [],
-    cast: [],
-    homepage: '',
-    imdbId: ''
-  };
-
-  const buildFact = (icon, label, value) => {
-    if (!value) return null;
-    return { icon, label, value };
-  };
 
   const renderDetailHtml = () => {
     const safeTitle = escapeHtml(displayTitle);
-    const backdropBg = backdropUrl
-      ? `background-image:url('${escapeHtml(backdropUrl)}')`
+    const backdropStyle = item.backdrop
+      ? `background-image:url('${escapeHtml(item.backdrop)}')`
       : `background:${item.gradient}`;
-    const posterHtml = posterUrl
-      ? `<img src="${escapeHtml(posterUrl)}" alt="${safeTitle}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
-         <div class="poster-fallback hidden" style="background:${item.gradient}"><i data-lucide="film" style="width:40px;height:40px;"></i><strong>${safeTitle}</strong></div>
-         <span class="detail-poster-zoom-hint"><i data-lucide="zoom-in" style="width:12px;height:12px;"></i> تكبير البوستر</span>`
+    const posterHtml = item.poster
+      ? `<img src="${escapeHtml(item.poster)}" alt="${safeTitle}" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');">
+         <div class="poster-fallback hidden" style="background:${item.gradient}"><i data-lucide="film" style="width:40px;height:40px;"></i><strong>${safeTitle}</strong></div>`
       : `<div class="poster-fallback" style="background:${item.gradient}"><i data-lucide="film" style="width:40px;height:40px;"></i><strong>${safeTitle}</strong></div>`;
 
     const isDirectFree = item.playType === 'mp4' || item.playType === 'embed';
     const hasTmdbPlay = Boolean(item.tmdbId);
     const isTv = item.mediaType === 'tv';
 
-    const statusLabel = meta.status ? (IS_ARABIC_DEVICE ? (DETAIL_STATUS_AR[meta.status] || meta.status) : meta.status) : '';
-    const langLabel = meta.originalLang ? (IS_ARABIC_DEVICE ? (DETAIL_LANG_AR[meta.originalLang] || meta.originalLang.toUpperCase()) : meta.originalLang.toUpperCase()) : '';
-
-    const quickStats = [];
-    if (isTv && meta.seasonsCount > 0) {
-      quickStats.push({ val: meta.seasonsCount, lbl: 'عدد المواسم' });
-    }
-    if (isTv && meta.episodesCount > 0) {
-      quickStats.push({ val: meta.episodesCount, lbl: 'عدد الحلقات' });
-    }
-    if (!isTv && extraRuntime) {
-      quickStats.push({ val: extraRuntime.replace(' دقيقة', ''), lbl: 'دقيقة عرض' });
-    }
-    if (meta.rating > 0) {
-      quickStats.push({ val: `${meta.rating}`, lbl: meta.voteCount ? `${Number(meta.voteCount).toLocaleString('en-US')} تقييم` : 'من 10' });
-    }
-    if (item.year && item.year !== 'غير محدد' && quickStats.length < 2) {
-      quickStats.push({ val: item.year, lbl: 'سنة الإصدار' });
-    }
-
-    const facts = [
-      buildFact('clapperboard', isTv ? 'المبدع / صانع العمل' : 'المخرج', meta.directors.join('، ')),
-      buildFact('pen-tool', 'الكاتب / السيناريو', meta.writers.join('، ')),
-      buildFact('calendar', isTv ? 'تاريخ أول عرض' : 'تاريخ الإصدار', meta.releaseDate),
-      isTv ? buildFact('calendar-check', 'تاريخ آخر عرض', meta.lastAirDate) : null,
-      isTv && meta.seasonsCount ? buildFact('layers', 'عدد المواسم', `${meta.seasonsCount} موسم`) : null,
-      isTv && meta.episodesCount ? buildFact('list-video', 'عدد الحلقات', `${meta.episodesCount} حلقة`) : null,
-      buildFact('clock', isTv ? 'مدة الحلقة' : 'مدة الفيلم', extraRuntime),
-      buildFact('globe', 'اللغة الأصلية', langLabel),
-      buildFact('map-pin', 'بلد الإنتاج', meta.countries.join('، ')),
-      buildFact('info', 'الحالة', statusLabel),
-      !isTv ? buildFact('wallet', 'الميزانية', meta.budget) : null,
-      !isTv ? buildFact('trending-up', 'الإيرادات', meta.revenue) : null,
-      isTv ? buildFact('tv', 'الشبكة / القناة', meta.networks.join('، ')) : null,
-      !isTv ? buildFact('folder-open', 'ضمن السلسلة', meta.collectionName) : null,
-      buildFact('music', 'الموسيقى التصويرية', meta.composer),
-      buildFact('camera', 'مدير التصوير', meta.cinematographer)
-    ].filter(Boolean);
-
     container.innerHTML = `
-      <div class="detail-backdrop">
-        <div class="detail-backdrop-img" style="${backdropBg}"></div>
-        ${statusLabel ? `<div class="detail-status-pill"><span class="detail-status-dot"></span>${escapeHtml(statusLabel)}</div>` : ''}
-        ${meta.rating ? `<div class="detail-rating-float">⭐ ${escapeHtml(meta.rating)} / 10</div>` : ''}
-      </div>
-
+      <div class="detail-backdrop" style="${backdropStyle}"></div>
       <div class="detail-body">
-        <div class="detail-poster-col">
-          <div class="detail-poster" id="detail-poster-zoom" title="${posterUrl ? 'اضغط لتكبير البوستر' : safeTitle}">
-            ${posterHtml}
-          </div>
-          ${quickStats.length > 0 ? `
-            <div class="detail-quick-stats">
-              ${quickStats.slice(0, 4).map(st => `
-                <div class="detail-mini-stat">
-                  <strong>${escapeHtml(st.val)}</strong>
-                  <span>${escapeHtml(st.lbl)}</span>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-
+        <div class="detail-poster">${posterHtml}</div>
         <div class="detail-info">
-          <div class="detail-stagger" style="--d:40ms;">
-            <h2>${safeTitle}</h2>
-            ${altTitle ? `<div class="detail-alt-title">${escapeHtml(altTitle)}</div>` : ''}
-            ${meta.tagline ? `<div class="detail-tagline">«${escapeHtml(meta.tagline)}»</div>` : ''}
-          </div>
-
-          <div class="detail-tags detail-stagger" style="--d:100ms;">
+          <h2>${safeTitle}</h2>
+          ${altTitle ? `<div class="detail-alt-title">${escapeHtml(altTitle)}</div>` : ''}
+          <div class="detail-tags">
             <span class="tag">${escapeHtml(item.sourceLabel)}</span>
-            ${item.year ? `<span class="tag">${escapeHtml(item.year)}</span>` : ''}
-            ${meta.rating ? `<span class="tag gold">⭐ ${escapeHtml(meta.rating)} / 10${meta.voteCount ? ` (${Number(meta.voteCount).toLocaleString('en-US')})` : ''}</span>` : ''}
-            ${extraRuntime ? `<span class="tag teal">${escapeHtml(extraRuntime)}</span>` : ''}
-            ${isTv && meta.episodesCount ? `<span class="tag teal">${escapeHtml(meta.episodesCount)} حلقة</span>` : ''}
-            ${genreLabels.map(g => `<span class="tag">${escapeHtml(g)}</span>`).join('')}
+            <span class="tag">${escapeHtml(item.year)}</span>
+            ${item.rating ? `<span class="tag gold">⭐ ${escapeHtml(item.rating)} / 10</span>` : ''}
+            ${extraRuntime ? `<span class="tag">${escapeHtml(extraRuntime)}</span>` : ''}
+            ${genreLabels.slice(0, 4).map(g => `<span class="tag">${escapeHtml(g)}</span>`).join('')}
           </div>
-
-          ${isLoadingFull ? `
-            <div class="detail-loading-bar">
-              <span class="detail-loading-dot"></span>
-              جاري جلب كافة تفاصيل العمل (المخرج، الطاقم، الحلقات...)
-            </div>
-          ` : ''}
-
-          <div class="detail-stagger" style="--d:150ms;">
-            <div class="detail-section-label">
-              <i data-lucide="align-right" style="width:16px;height:16px;"></i>
-              القصة
-            </div>
-            <p class="detail-overview">${escapeHtml(overview || (IS_ARABIC_DEVICE ? 'لا يتوفر وصف عربي لهذا العمل حالياً.' : 'No description available for this title right now.'))}</p>
-          </div>
-
-          ${facts.length > 0 ? `
-            <div class="detail-facts-grid">
-              ${facts.map((f, idx) => `
-                <div class="detail-fact-card" style="--d:${170 + Math.min(idx, 10) * 38}ms;">
-                  <div class="detail-fact-icon"><i data-lucide="${f.icon}" style="width:16px;height:16px;"></i></div>
-                  <div class="detail-fact-body">
-                    <span class="detail-fact-label">${escapeHtml(f.label)}</span>
-                    <span class="detail-fact-value">${escapeHtml(f.value)}</span>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-
+          <p>${escapeHtml(overview || (IS_ARABIC_DEVICE ? 'لا يتوفر وصف عربي لهذا العمل حالياً.' : 'No description available for this title right now.'))}</p>
           ${hasTmdbPlay ? `
-            <div class="detail-note detail-stagger" style="--d:240ms;">
+            <div class="detail-note">
               <strong>تشغيل مباشر:</strong> ${isTv ? 'اختر رقم الموسم والحلقة ثم اضغط «تشغيل المسلسل الآن» لمشاهدة الحلقة كاملة.' : 'اضغط «تشغيل الفيلم كامل الآن» لمشاهدة الفيلم مباشرة.'}
             </div>
             ${isTv ? `
-              <div class="detail-stagger" style="--d:270ms;display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-bottom:1rem;">
+              <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-bottom:1rem;">
                 <label for="season-input" style="font-size:0.86rem;font-weight:700;">الموسم:</label>
                 <input type="number" id="season-input" class="speed-select" style="width:80px;" min="1" max="${maxSeasons}" value="${item.season || 1}">
                 <label for="episode-input" style="font-size:0.86rem;font-weight:700;">الحلقة:</label>
@@ -2750,8 +2577,7 @@ async function openDetail(item) {
               </div>
             ` : ''}
           ` : ''}
-
-          <div class="detail-actions detail-stagger" style="--d:300ms;">
+          <div class="detail-actions">
             ${isDirectFree
               ? `<button id="play-action-btn" class="btn primary"><i data-lucide="play" style="width:16px;height:16px;"></i> تشغيل الفيلم الكامل الآن</button>`
               : hasTmdbPlay
@@ -2763,8 +2589,6 @@ async function openDetail(item) {
               <i data-lucide="bookmark" style="width:16px;height:16px;"></i>
               ${isSaved(item.id) ? 'إزالة من قائمتي' : 'حفظ في قائمتي'}
             </button>
-            ${meta.imdbId ? `<a href="https://www.imdb.com/title/${escapeHtml(meta.imdbId)}/" target="_blank" rel="noopener noreferrer" class="btn"><i data-lucide="star" style="width:15px;height:15px;"></i> IMDb</a>` : ''}
-            ${meta.homepage ? `<a href="${escapeHtml(meta.homepage)}" target="_blank" rel="noopener noreferrer" class="btn"><i data-lucide="globe" style="width:15px;height:15px;"></i> الموقع الرسمي</a>` : ''}
             <a href="${escapeHtml(item.pageUrl)}" target="_blank" rel="noopener noreferrer" class="btn secondary">
               <i data-lucide="external-link" style="width:15px;height:15px;"></i>
               صفحة المصدر
@@ -2772,59 +2596,7 @@ async function openDetail(item) {
           </div>
         </div>
       </div>
-
-      ${(meta.cast.length > 0 || meta.companies.length > 0) ? `
-        <div class="detail-extra-sections">
-          ${meta.cast.length > 0 ? `
-            <div class="detail-divider"></div>
-            <div>
-              <div class="detail-section-label">
-                <i data-lucide="users" style="width:17px;height:17px;"></i>
-                طاقم التمثيل الرئيسي (${meta.cast.length})
-              </div>
-              <div class="detail-cast-strip">
-                ${meta.cast.map((actor, idx) => `
-                  <div class="detail-cast-card" style="--d:${200 + Math.min(idx, 10) * 45}ms;">
-                    <div class="detail-cast-photo">
-                      ${actor.profile_path
-                        ? `<img src="https://image.tmdb.org/t/p/w185${escapeHtml(actor.profile_path)}" alt="${escapeHtml(actor.name)}" loading="lazy" onerror="this.style.display='none';">`
-                        : `<i data-lucide="user" style="width:32px;height:32px;"></i>`}
-                    </div>
-                    <div class="detail-cast-meta">
-                      <strong>${escapeHtml(actor.name)}</strong>
-                      ${actor.character ? `<small>${escapeHtml(actor.character)}</small>` : ''}
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          ${meta.companies.length > 0 ? `
-            <div class="detail-divider"></div>
-            <div class="detail-stagger" style="--d:260ms;">
-              <div class="detail-section-label">
-                <i data-lucide="building-2" style="width:17px;height:17px;"></i>
-                شركات الإنتاج
-              </div>
-              <div class="detail-companies">
-                ${meta.companies.map(c => `
-                  <span class="detail-company-chip">
-                    ${c.logo_path ? `<img src="https://image.tmdb.org/t/p/w92${escapeHtml(c.logo_path)}" alt="${escapeHtml(c.name)}" loading="lazy">` : ''}
-                    <span>${escapeHtml(c.name)}</span>
-                  </span>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      ` : ''}
     `;
-
-    const posterZoom = $('#detail-poster-zoom');
-    if (posterZoom && posterUrl) {
-      posterZoom.addEventListener('click', () => openDetailPosterLightbox(posterUrl, displayTitle));
-    }
 
     const playBtn = $('#play-action-btn');
     if (playBtn) {
@@ -2858,14 +2630,11 @@ async function openDetail(item) {
 
   renderDetailHtml();
 
-  // Fetch full TMDB details + credits + external_ids + official trailer based on device language with fallback
+  // Fetch extra TMDB details + official trailer based on device language with fallback
   if (item.playType === 'tmdb') {
     try {
       const [primaryDetail, primaryVideos, fallbackVideos] = await Promise.all([
-        tmdbFetch(`/${item.mediaType}/${item.tmdbId}`, {
-          language: TMDB_LANG,
-          append_to_response: 'credits,external_ids'
-        }).catch(() => null),
+        tmdbFetch(`/${item.mediaType}/${item.tmdbId}`, { language: TMDB_LANG }).catch(() => null),
         tmdbFetch(`/${item.mediaType}/${item.tmdbId}/videos`, { language: TMDB_LANG }).catch(() => ({ results: [] })),
         tmdbFetch(`/${item.mediaType}/${item.tmdbId}/videos`, { language: TMDB_FALLBACK_LANG }).catch(() => ({ results: [] }))
       ]);
@@ -2881,89 +2650,20 @@ async function openDetail(item) {
         const originalName = (primaryDetail.original_title || primaryDetail.original_name || '').trim();
         altTitle = originalName && originalName.toLowerCase() !== displayTitle.toLowerCase() ? originalName : '';
 
-        if (primaryDetail.poster_path) {
-          posterUrl = TMDB_IMG + primaryDetail.poster_path;
-          item.poster = posterUrl;
-        }
-        if (primaryDetail.backdrop_path) {
-          backdropUrl = TMDB_BACKDROP + primaryDetail.backdrop_path;
-          item.backdrop = backdropUrl;
-        }
-        if (Array.isArray(primaryDetail.genres) && primaryDetail.genres.length > 0) {
-          genreLabels = primaryDetail.genres.map(g => GENRE_NAMES[g.id] || g.name).filter(Boolean);
-        }
-
         if (primaryDetail.overview) {
           overview = primaryDetail.overview;
         } else {
           const fallbackDetail = await tmdbFetch(`/${item.mediaType}/${item.tmdbId}`, { language: TMDB_FALLBACK_LANG }).catch(() => null);
           if (reqId !== detailRequestSeq) return;
           if (fallbackDetail && fallbackDetail.overview) overview = fallbackDetail.overview;
-          if (fallbackDetail && fallbackDetail.tagline && !primaryDetail.tagline) meta.tagline = fallbackDetail.tagline;
         }
 
-        if (primaryDetail.tagline) meta.tagline = primaryDetail.tagline;
-        meta.status = primaryDetail.status || '';
-        meta.rating = typeof primaryDetail.vote_average === 'number' ? Number(primaryDetail.vote_average.toFixed(1)) : meta.rating;
-        meta.voteCount = primaryDetail.vote_count || 0;
-        meta.releaseDate = primaryDetail.release_date || primaryDetail.first_air_date || meta.releaseDate;
-        meta.lastAirDate = primaryDetail.last_air_date || '';
-        meta.originalLang = primaryDetail.original_language || '';
-        meta.homepage = primaryDetail.homepage || '';
-        meta.imdbId = (primaryDetail.external_ids && primaryDetail.external_ids.imdb_id) || primaryDetail.imdb_id || '';
-        meta.countries = Array.isArray(primaryDetail.production_countries)
-          ? primaryDetail.production_countries.map(c => c.name).filter(Boolean).slice(0, 4)
-          : [];
-        meta.companies = Array.isArray(primaryDetail.production_companies)
-          ? primaryDetail.production_companies.filter(c => c && c.name).slice(0, 10)
-          : [];
-        meta.networks = Array.isArray(primaryDetail.networks)
-          ? primaryDetail.networks.map(n => n.name).filter(Boolean).slice(0, 4)
-          : [];
-        meta.collectionName = (primaryDetail.belongs_to_collection && primaryDetail.belongs_to_collection.name) || '';
-        meta.budget = formatDetailCurrency(primaryDetail.budget);
-        meta.revenue = formatDetailCurrency(primaryDetail.revenue);
-
-        if (primaryDetail.runtime) {
-          extraRuntime = `${primaryDetail.runtime} دقيقة`;
-        } else if (Array.isArray(primaryDetail.episode_run_time) && primaryDetail.episode_run_time.length > 0) {
-          extraRuntime = `${primaryDetail.episode_run_time[0]} دقيقة / حلقة`;
-        }
-
-        if (primaryDetail.number_of_seasons) {
+        if (primaryDetail.runtime) extraRuntime = `${primaryDetail.runtime} دقيقة`;
+        else if (primaryDetail.number_of_seasons) {
           maxSeasons = primaryDetail.number_of_seasons;
           item.maxSeasons = maxSeasons;
-          meta.seasonsCount = primaryDetail.number_of_seasons;
+          extraRuntime = `${primaryDetail.number_of_seasons} مواسم`;
         }
-        if (primaryDetail.number_of_episodes) {
-          meta.episodesCount = primaryDetail.number_of_episodes;
-        }
-
-        const credits = primaryDetail.credits || {};
-        const crew = Array.isArray(credits.crew) ? credits.crew : [];
-        if (item.mediaType === 'tv') {
-          const creators = Array.isArray(primaryDetail.created_by)
-            ? primaryDetail.created_by.map(c => c.name).filter(Boolean)
-            : [];
-          meta.directors = creators.length > 0
-            ? creators.slice(0, 4)
-            : [...new Set(crew.filter(c => c.job === 'Director' || c.job === 'Series Director').map(c => c.name).filter(Boolean))].slice(0, 4);
-        } else {
-          meta.directors = [...new Set(crew.filter(c => c.job === 'Director').map(c => c.name).filter(Boolean))].slice(0, 4);
-        }
-
-        const writerJobs = new Set(['Screenplay', 'Writer', 'Story', 'Teleplay', 'Author']);
-        meta.writers = [...new Set(crew.filter(c => writerJobs.has(c.job)).map(c => c.name).filter(Boolean))].slice(0, 4);
-
-        const composerObj = crew.find(c => c.job === 'Original Music Composer' || c.job === 'Music');
-        meta.composer = composerObj ? composerObj.name : '';
-
-        const cinemObj = crew.find(c => c.job === 'Director of Photography');
-        meta.cinematographer = cinemObj ? cinemObj.name : '';
-
-        meta.cast = Array.isArray(credits.cast)
-          ? credits.cast.filter(a => a && a.name).slice(0, 14)
-          : [];
       }
 
       const allVids = [...(primaryVideos.results || []), ...(fallbackVideos.results || [])];
@@ -2972,14 +2672,9 @@ async function openDetail(item) {
         || allVids.find(v => v.site === 'YouTube');
       if (yt) trailerKey = yt.key;
 
-      isLoadingFull = false;
       renderDetailHtml();
     } catch {
-      if (reqId === detailRequestSeq) {
-        isLoadingFull = false;
-        renderDetailHtml();
-        toast('تعذّر تحميل تفاصيل إضافية');
-      }
+      if (reqId === detailRequestSeq) toast('تعذّر تحميل تفاصيل إضافية');
     }
   }
 }
@@ -3600,5 +3295,260 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshIcons();
 });
 </script>
+
+<script>
+(function () {
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAKYeoRhJRBuJUM_4xXT9Iz301vbY6taz8",
+    authDomain: "wasl-live.firebaseapp.com",
+    databaseURL: "https://wasl-live-default-rtdb.firebaseio.com",
+    projectId: "wasl-live",
+    storageBucket: "wasl-live.firebasestorage.app",
+    messagingSenderId: "1086452010878",
+    appId: "1:1086452010878:android:0f9f2aa42cf0f0695a2d2f"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+  }
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  const loadingOverlay = document.getElementById('zex-loading-overlay');
+  const authOverlay = document.getElementById('zex-auth-overlay');
+  const subLockOverlay = document.getElementById('zex-sub-lock-overlay');
+  const authErrorBox = document.getElementById('zex-auth-error');
+  const lockStatusBox = document.getElementById('zex-lock-status-box');
+
+  const settingsToggleBtn = document.getElementById('settings-toggle-btn');
+  const settingsDrawer = document.getElementById('settings-drawer');
+  const settingsBackdrop = document.getElementById('settings-backdrop');
+  const settingsCloseBtn = document.getElementById('settings-close-btn');
+
+  let currentSub = null;
+  let countdownTimer = null;
+  let subRef = null;
+  let rcRef = null;
+
+  const fallbackAvatar = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#ff6b6b"/><text x="40" y="50" text-anchor="middle" fill="#fff" font-size="34" font-family="Cairo,sans-serif" font-weight="bold">Z</text></svg>'
+  );
+
+  function refreshLucide() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
+  function formatDateAr(ms) {
+    if (!ms || Number.isNaN(Number(ms))) return '—';
+    try {
+      return new Intl.DateTimeFormat('ar-EG', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date(Number(ms)));
+    } catch (_) {
+      return new Date(Number(ms)).toLocaleString();
+    }
+  }
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+  }
+
+  function updateCountdownUI() {
+    const cdDays = document.getElementById('cd-days');
+    const cdHours = document.getElementById('cd-hours');
+    const cdMins = document.getElementById('cd-mins');
+    const cdSecs = document.getElementById('cd-secs');
+    const badge = document.getElementById('sd-sub-badge');
+
+    const expiresAt = currentSub ? Number(currentSub.expiresAt || 0) : 0;
+    const isActive = currentSub && currentSub.status === 'active' && expiresAt > Date.now();
+
+    if (!isActive) {
+      cdDays.textContent = '00';
+      cdHours.textContent = '00';
+      cdMins.textContent = '00';
+      cdSecs.textContent = '00';
+      if (expiresAt > 0 && expiresAt <= Date.now()) {
+        badge.className = 'sd-badge inactive';
+        badge.textContent = 'منتهي';
+        // Lock app when subscription expires in real time
+        document.body.classList.add('zex-locked');
+        subLockOverlay.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const diff = Math.max(0, expiresAt - Date.now());
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+
+    cdDays.textContent = pad2(days);
+    cdHours.textContent = pad2(hours);
+    cdMins.textContent = pad2(mins);
+    cdSecs.textContent = pad2(secs);
+    badge.className = 'sd-badge active';
+    badge.textContent = 'مفعّل';
+  }
+
+  function openSettingsDrawer() {
+    settingsDrawer.classList.add('open');
+    settingsBackdrop.classList.add('open');
+    refreshLucide();
+  }
+
+  function closeSettingsDrawer() {
+    settingsDrawer.classList.remove('open');
+    settingsBackdrop.classList.remove('open');
+  }
+
+  if (settingsToggleBtn) settingsToggleBtn.addEventListener('click', openSettingsDrawer);
+  if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettingsDrawer);
+  if (settingsBackdrop) settingsBackdrop.addEventListener('click', closeSettingsDrawer);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && settingsDrawer.classList.contains('open')) {
+      closeSettingsDrawer();
+    }
+  });
+
+  // Google Sign-In
+  const loginBtn = document.getElementById('zex-google-login-btn');
+  if (loginBtn) {
+    loginBtn.addEventListener('click', async () => {
+      authErrorBox.classList.add('hidden');
+      loginBtn.disabled = true;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        authErrorBox.textContent = 'تعذّر تسجيل الدخول: ' + (err.message || err.code);
+        authErrorBox.classList.remove('hidden');
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+  }
+
+  async function doLogout() {
+    closeSettingsDrawer();
+    if (subRef) { subRef.off(); subRef = null; }
+    if (rcRef) { rcRef.off(); rcRef = null; }
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    await auth.signOut();
+  }
+
+  document.getElementById('zex-lock-logout-btn').addEventListener('click', doLogout);
+  document.getElementById('sd-logout-btn').addEventListener('click', doLogout);
+
+  auth.onAuthStateChanged((user) => {
+    loadingOverlay.classList.add('hidden');
+    if (subRef) { subRef.off(); subRef = null; }
+    if (rcRef) { rcRef.off(); rcRef = null; }
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+
+    if (!user) {
+      currentSub = null;
+      document.body.classList.add('zex-locked');
+      subLockOverlay.classList.add('hidden');
+      authOverlay.classList.remove('hidden');
+      refreshLucide();
+      return;
+    }
+
+    authOverlay.classList.add('hidden');
+
+    const userName = user.displayName || 'مستخدم Zexflix';
+    const userEmail = user.email || '';
+    const userPhoto = user.photoURL || fallbackAvatar;
+
+    // Populate lock screen & side drawer profile
+    document.getElementById('zex-lock-name').textContent = userName;
+    document.getElementById('zex-lock-email').textContent = userEmail;
+    document.getElementById('zex-lock-photo').src = userPhoto;
+    document.getElementById('sd-user-name').textContent = userName;
+    document.getElementById('sd-user-email').textContent = userEmail;
+    document.getElementById('sd-user-photo').src = userPhoto;
+
+    // Save/update user profile in Firebase RTDB
+    db.ref(`zexflix_users/${user.uid}`).update({
+      uid: user.uid,
+      email: userEmail,
+      name: userName,
+      photoURL: user.photoURL || '',
+      lastSeen: Date.now()
+    }).catch(() => {});
+
+    // Listen to subscription in real time
+    subRef = db.ref(`zexflix_users/${user.uid}/subscription`);
+    subRef.on('value', (snap) => {
+      const sub = snap.val() || null;
+      currentSub = sub;
+
+      document.getElementById('sd-plan-name').textContent = (sub && sub.plan) ? sub.plan : 'Zexflix - 1 Month';
+      document.getElementById('sd-plan-amount').textContent = (sub && sub.amount) ? sub.amount : '$4.00 USD';
+      document.getElementById('sd-start-date').textContent = (sub && sub.startedAt) ? formatDateAr(sub.startedAt) : '—';
+      document.getElementById('sd-end-date').textContent = (sub && sub.expiresAt) ? formatDateAr(sub.expiresAt) : '—';
+
+      const isActive = sub && sub.status === 'active' && Number(sub.expiresAt) > Date.now();
+      const badge = document.getElementById('sd-sub-badge');
+
+      if (isActive) {
+        document.body.classList.remove('zex-locked');
+        subLockOverlay.classList.add('hidden');
+        badge.className = 'sd-badge active';
+        badge.textContent = 'مفعّل';
+        if (!countdownTimer) {
+          countdownTimer = setInterval(updateCountdownUI, 1000);
+        }
+        updateCountdownUI();
+      } else {
+        document.body.classList.add('zex-locked');
+        subLockOverlay.classList.remove('hidden');
+        badge.className = 'sd-badge inactive';
+        badge.textContent = (sub && sub.expiresAt && Number(sub.expiresAt) <= Date.now()) ? 'منتهي' : 'غير مفعّل';
+        updateCountdownUI();
+      }
+      refreshLucide();
+    });
+
+    // Listen to user's latest receipt status for lock screen feedback
+    rcRef = db.ref('zexflix_receipts').orderByChild('uid').equalTo(user.uid);
+    rcRef.on('value', (snap) => {
+      const val = snap.val();
+      if (!val) {
+        lockStatusBox.classList.add('hidden');
+        return;
+      }
+      const list = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const latest = list[0];
+      if (!latest) return;
+
+      if (latest.status === 'pending') {
+        lockStatusBox.className = 'zex-status-banner pending';
+        lockStatusBox.textContent = 'إيصال الدفع الخاص بك قيد المراجعة الآن من الإدارة. سيُفتح الموقع تلقائياً فور الموافقة.';
+        lockStatusBox.classList.remove('hidden');
+      } else if (latest.status === 'rejected') {
+        lockStatusBox.className = 'zex-status-banner rejected';
+        lockStatusBox.textContent = 'تم رفض آخر إيصال دفع.' + (latest.adminNote ? ' السبب: ' + latest.adminNote : ' يرجى إعادة إرفاق صورة واضحة.');
+        lockStatusBox.classList.remove('hidden');
+      } else {
+        lockStatusBox.classList.add('hidden');
+      }
+    });
+  });
+
+  refreshLucide();
+})();
+</script>
+
 </body>
 </html>
