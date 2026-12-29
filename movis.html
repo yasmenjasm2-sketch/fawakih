@@ -1557,6 +1557,227 @@ body.dark .sd-gate-alert.pending { color: #fcd34d; }
   50% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
 }
 
+
+/* === Upgraded Subscription Card & Animated Ads Carousel (Side Drawer) === */
+.sd-zex-hero {
+  border-radius: 22px;
+  padding: 20px 16px 18px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 107, 107, 0.28), transparent 46%),
+    radial-gradient(circle at 90% 90%, rgba(78, 205, 196, 0.24), transparent 50%),
+    linear-gradient(145deg, #0d1024 0%, #1a1536 52%, #29132e 100%);
+  border: 1px solid rgba(255, 154, 154, 0.34);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.sd-zex-price-pill {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 14px;
+  margin: 4px auto 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+}
+.sd-zex-price-pill strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.sd-zex-price-pill span {
+  font-size: 0.74rem;
+  color: #a5f3ec;
+  font-weight: 700;
+}
+.sd-zex-perks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.sd-perk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.92);
+}
+.sd-sub-cta {
+  padding: 13px 18px;
+  font-size: 0.94rem;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(95deg, #ff5f6d 0%, #ff8a5b 45%, #ff4b6e 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 10px 26px rgba(255, 95, 109, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.sd-sub-cta.is-renew {
+  background: linear-gradient(95deg, #10b981 0%, #14b8a6 50%, #0ea5e9 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 10px 26px rgba(20, 184, 166, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Ads / Announcements Carousel inside Side Drawer */
+.sd-ads-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sd-ads-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+.sd-ads-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sd-ads-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clr-primary);
+  box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.6);
+  animation: adDotPulse 1.8s ease-out infinite;
+}
+@keyframes adDotPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+}
+.sd-ads-viewport {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  background: linear-gradient(145deg, #12162d, #1e1836);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+body.dark .sd-ads-viewport { border-color: rgba(255, 255, 255, 0.12); }
+
+.sd-ad-card {
+  display: none;
+  flex-direction: column;
+  text-decoration: none;
+  color: #fff;
+  animation: sdAdEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sd-ad-card.active {
+  display: flex;
+}
+@keyframes sdAdEnter {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sd-ad-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #1e293b, #312e81);
+  overflow: hidden;
+}
+.sd-ad-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 4.5s ease-out;
+}
+.sd-ad-card.active .sd-ad-img-wrap img {
+  transform: scale(1.06);
+}
+.sd-ad-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(6px);
+}
+.sd-ad-body {
+  padding: 12px 14px 13px;
+  background: linear-gradient(180deg, rgba(16, 19, 38, 0.96), rgba(22, 18, 42, 0.98));
+}
+.sd-ad-title {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.4;
+}
+.sd-ad-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.sd-ad-link-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #7ae5dd;
+}
+.sd-ads-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sd-ad-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(128, 136, 160, 0.4);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.sd-ad-dot.active {
+  width: 22px;
+  background: var(--clr-primary);
+}
+.sd-ads-nav-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--clr-border);
+  background: var(--clr-bg);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0;
+}
+body.dark .sd-ads-nav-btn {
+  background: var(--clr-bg-dark);
+  border-color: var(--clr-border-dark);
+}
+
 </style>
 </head>
 <body>
@@ -1671,10 +1892,19 @@ body.dark .sd-gate-alert.pending { color: #fcd34d; }
         </svg>
       </div>
       <div class="sd-play-lock-note">
-        <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
-        <span>Zexflix Premium • $4.00 / شهر</span>
+        <i data-lucide="crown" style="width:13px;height:13px;color:#fcd34d;"></i>
+        <span>Zexflix Premium</span>
       </div>
       <h3 id="sd-hero-heading">عضوية Zexflix</h3>
+      <div class="sd-zex-price-pill">
+        <strong>$4.00</strong>
+        <span>USD / شهرياً</span>
+      </div>
+      <div class="sd-zex-perks">
+        <span class="sd-perk-chip"><i data-lucide="check" style="width:11px;height:11px;color:#34d399;"></i> جميع الأفلام والمسلسلات</span>
+        <span class="sd-perk-chip"><i data-lucide="zap" style="width:11px;height:11px;color:#fcd34d;"></i> سيرفرات متعددة</span>
+        <span class="sd-perk-chip"><i data-lucide="shield-check" style="width:11px;height:11px;color:#7ae5dd;"></i> 30 يوماً كاملة</span>
+      </div>
       <p id="sd-hero-desc">تصفّح الأفلام والمسلسلات بحرية، وسجّل الدخول ثم اشترك لتشغيل جميع الأعمال مباشرة.</p>
       <a href="zexo.html" id="sd-hero-sub-btn" class="sd-sub-cta">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1756,6 +1986,23 @@ body.dark .sd-gate-alert.pending { color: #fcd34d; }
           <span class="sd-detail-label">تاريخ الانتهاء</span>
           <span id="sd-end-date" class="sd-detail-value">—</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Animated Ads / Announcements from Admin Panel -->
+    <div id="sd-ads-section" class="sd-ads-section hidden">
+      <div class="sd-ads-header">
+        <div class="sd-ads-header-left">
+          <span class="sd-ads-live-dot"></span>
+          <span>إعلانات وعروض Zexflix</span>
+        </div>
+        <span id="sd-ads-counter" style="font-size:0.72rem;color:var(--clr-text-muted);font-weight:700;"></span>
+      </div>
+      <div class="sd-ads-viewport" id="sd-ads-viewport"></div>
+      <div class="sd-ads-controls hidden" id="sd-ads-controls">
+        <button type="button" class="sd-ads-nav-btn" id="sd-ads-prev" title="السابق">‹</button>
+        <div id="sd-ads-dots" style="display:flex;align-items:center;gap:5px;"></div>
+        <button type="button" class="sd-ads-nav-btn" id="sd-ads-next" title="التالي">›</button>
       </div>
     </div>
   </div>
@@ -3673,6 +3920,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (sdHeroHeading) sdHeroHeading.textContent = 'اشترك لتفعيل التشغيل';
       if (sdHeroDesc) sdHeroDesc.textContent = 'اشتراك شهري واحد ($4.00) يفتح لك مشاهدة جميع الأفلام والمسلسلات فوراً.';
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
+      const heroBtn = document.getElementById('sd-hero-sub-btn'); if (heroBtn) heroBtn.classList.remove('is-renew');
       // Stop playback immediately if subscription expires while watching
       if (expiresAt > 0 && expiresAt <= Date.now()) {
         const playerScreen = document.getElementById('player-screen');
@@ -3700,6 +3948,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sdHeroHeading) sdHeroHeading.textContent = 'اشتراكك مفعّل';
     if (sdHeroDesc) sdHeroDesc.textContent = 'يمكنك مشاهدة جميع الأفلام والمسلسلات دون قيود طوال فترة اشتراكك.';
     if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'تمديد الاشتراك شهر إضافي';
+    const heroBtn = document.getElementById('sd-hero-sub-btn'); if (heroBtn) heroBtn.classList.add('is-renew');
   }
 
   if (settingsToggleBtn) {
@@ -3769,6 +4018,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (sdHeroHeading) sdHeroHeading.textContent = 'عضوية Zexflix';
       if (sdHeroDesc) sdHeroDesc.textContent = 'تصفّح الأفلام والمسلسلات بحرية، وسجّل الدخول ثم اشترك لتشغيل جميع الأعمال مباشرة.';
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
+      const heroBtn = document.getElementById('sd-hero-sub-btn'); if (heroBtn) heroBtn.classList.remove('is-renew');
       refreshLucide();
       return;
     }
@@ -3846,6 +4096,138 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+
+  // === Live Ads / Announcements Carousel inside Side Settings Drawer ===
+  const sdAdsSection = document.getElementById('sd-ads-section');
+  const sdAdsViewport = document.getElementById('sd-ads-viewport');
+  const sdAdsControls = document.getElementById('sd-ads-controls');
+  const sdAdsDots = document.getElementById('sd-ads-dots');
+  const sdAdsCounter = document.getElementById('sd-ads-counter');
+  let adsList = [];
+  let adIdx = 0;
+  let adTimer = null;
+
+  function safeAdHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeAdUrl(u) {
+    const clean = String(u || '').trim();
+    if (!clean) return '';
+    if (/^(https?:\/\/|zexo\.html|movis\.html|#|\/)/i.test(clean)) return clean;
+    return 'https://' + clean;
+  }
+
+  function stopAdRotation() {
+    if (adTimer) { clearInterval(adTimer); adTimer = null; }
+  }
+
+  function showAdAt(index) {
+    if (!adsList.length) return;
+    adIdx = ((index % adsList.length) + adsList.length) % adsList.length;
+    sdAdsViewport.querySelectorAll('.sd-ad-card').forEach((el, i) => {
+      el.classList.toggle('active', i === adIdx);
+    });
+    sdAdsDots.querySelectorAll('.sd-ad-dot').forEach((el, i) => {
+      el.classList.toggle('active', i === adIdx);
+    });
+    if (sdAdsCounter) {
+      sdAdsCounter.textContent = adsList.length > 1 ? `${adIdx + 1} / ${adsList.length}` : 'إعلان';
+    }
+  }
+
+  function startAdRotation() {
+    stopAdRotation();
+    if (adsList.length > 1) {
+      adTimer = setInterval(() => showAdAt(adIdx + 1), 4500);
+    }
+  }
+
+  function renderDrawerAds(items) {
+    adsList = items || [];
+    stopAdRotation();
+    if (!sdAdsSection || !sdAdsViewport) return;
+
+    if (adsList.length === 0) {
+      sdAdsSection.classList.add('hidden');
+      sdAdsViewport.innerHTML = '';
+      return;
+    }
+
+    sdAdsSection.classList.remove('hidden');
+    sdAdsViewport.innerHTML = adsList.map((ad, i) => {
+      const hasImg = Boolean(ad.imageData);
+      const hasTitle = Boolean((ad.title || '').trim());
+      const hasText = Boolean((ad.text || '').trim());
+      const badge = (ad.badge || '').trim();
+      const link = safeAdUrl(ad.linkUrl);
+      const tag = link ? 'a' : 'div';
+      const linkAttrs = link
+        ? `href="${safeAdHtml(link)}" ${/^https?:\/\//i.test(link) ? 'target="_blank" rel="noopener noreferrer"' : ''}`
+        : '';
+
+      return `<${tag} class="sd-ad-card ${i === 0 ? 'active' : ''}" ${linkAttrs}>
+        ${hasImg ? `
+          <div class="sd-ad-img-wrap">
+            <img src="${ad.imageData}" alt="${safeAdHtml(ad.title || 'إعلان Zexflix')}" loading="lazy">
+            ${badge ? `<span class="sd-ad-badge">${safeAdHtml(badge)}</span>` : ''}
+          </div>
+        ` : ''}
+        ${(hasTitle || hasText || (!hasImg && badge) || link) ? `
+          <div class="sd-ad-body">
+            ${(!hasImg && badge) ? `<span class="sd-ad-badge" style="position:static;display:inline-block;margin-bottom:6px;">${safeAdHtml(badge)}</span>` : ''}
+            ${hasTitle ? `<h4 class="sd-ad-title">${safeAdHtml(ad.title)}</h4>` : ''}
+            ${hasText ? `<p class="sd-ad-text">${safeAdHtml(ad.text)}</p>` : ''}
+            ${link ? `<span class="sd-ad-link-hint">اضغط للمزيد ←</span>` : ''}
+          </div>
+        ` : ''}
+      </${tag}>`;
+    }).join('');
+
+    if (adsList.length > 1) {
+      sdAdsControls.classList.remove('hidden');
+      sdAdsDots.innerHTML = adsList.map((_, i) =>
+        `<button type="button" class="sd-ad-dot ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="إعلان ${i + 1}"></button>`
+      ).join('');
+      sdAdsDots.querySelectorAll('.sd-ad-dot').forEach(btn => {
+        btn.addEventListener('click', () => {
+          showAdAt(Number(btn.dataset.i) || 0);
+          startAdRotation();
+        });
+      });
+    } else {
+      sdAdsControls.classList.add('hidden');
+      sdAdsDots.innerHTML = '';
+    }
+
+    adIdx = 0;
+    showAdAt(0);
+    startAdRotation();
+    refreshLucide();
+  }
+
+  const prevAdBtn = document.getElementById('sd-ads-prev');
+  const nextAdBtn = document.getElementById('sd-ads-next');
+  if (prevAdBtn) prevAdBtn.addEventListener('click', () => { showAdAt(adIdx - 1); startAdRotation(); });
+  if (nextAdBtn) nextAdBtn.addEventListener('click', () => { showAdAt(adIdx + 1); startAdRotation(); });
+
+  try {
+    db.ref('zexflix_ads').on('value', (snap) => {
+      const raw = snap.val() || {};
+      const activeAds = Object.values(raw)
+        .filter(a => a && a.active !== false && (a.imageData || a.title || a.text))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderDrawerAds(activeAds);
+    }, () => {
+      if (sdAdsSection) sdAdsSection.classList.add('hidden');
+    });
+  } catch (_) {}
 
   refreshLucide();
 })();
