@@ -321,6 +321,46 @@ header {
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 
+
+.quick-ads-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: rgba(25, 28, 48, 0.85);
+  border: 1px solid rgba(255, 107, 107, 0.28);
+}
+.quick-ads-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quick-ad-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: #14172b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  text-align: center;
+  cursor: pointer;
+}
+.quick-ad-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 </style>
 </head>
 <body>
@@ -344,6 +384,7 @@ header {
       </div>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button type="button" id="quick-attach-ad-btn" class="btn primary"><i data-lucide="image-plus" style="width:16px;height:16px;"></i> إرفاق إعلان كصورة</button>
       <a href="movis.html" class="btn"><i data-lucide="film" style="width:15px;height:15px;"></i> فتح الأفلام</a>
       <a href="zexo.html" class="btn"><i data-lucide="credit-card" style="width:15px;height:15px;"></i> صفحة الدفع</a>
       <button id="admin-logout-btn" class="btn reject">خروج</button>
@@ -355,6 +396,17 @@ header {
     <div class="stat-card"><strong id="stat-approved" style="color:var(--clr-green);">0</strong><span>إيصالات مقبولة</span></div>
     <div class="stat-card"><strong id="stat-rejected" style="color:var(--clr-red);">0</strong><span>إيصالات مرفوضة</span></div>
     <div class="stat-card"><strong id="stat-active" style="color:var(--clr-accent);">0</strong><span>مشتركون نشطون حالياً</span></div>
+  </div>
+
+  <div class="quick-ads-bar" id="quick-ads-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <strong style="font-size:0.88rem;">الإعلانات المعروضة في زر الترس (<span id="quick-ads-count">0</span>/4):</strong>
+      <div class="quick-ads-thumbs" id="quick-ads-thumbs"></div>
+    </div>
+    <button type="button" id="strip-attach-ad-btn" class="btn primary" style="padding:7px 14px;font-size:0.82rem;">
+      <i data-lucide="image-plus" style="width:15px;height:15px;"></i>
+      إضافة / إدارة الإعلانات
+    </button>
   </div>
 
   <div class="tabs">
@@ -677,6 +729,7 @@ function startListening() {
   });
   db.ref('zexflix_ads').on('value', snap => {
     adsMap = snap.val() || {};
+    refreshQuickAdsStrip();
     if (activeTab === 'ads') renderAdsAdmin();
   });
 }
@@ -913,6 +966,60 @@ if (adPublishBtn) {
       adPublishBtn.disabled = false;
     }
   });
+}
+
+
+
+function refreshQuickAdsStrip() {
+  const thumbs = $('#quick-ads-thumbs');
+  const countEl = $('#quick-ads-count');
+  if (!thumbs || !countEl) return;
+  const active = Object.values(adsMap)
+    .filter(a => a && a.active !== false && (a.imageData || a.title || a.text))
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, 4);
+  countEl.textContent = String(active.length);
+  thumbs.innerHTML = '';
+  if (active.length === 0) {
+    thumbs.innerHTML = '<small style="opacity:0.65;">لا توجد صور إعلانية مرفقة حالياً</small>';
+    return;
+  }
+  active.forEach(ad => {
+    const box = document.createElement('div');
+    box.className = 'quick-ad-thumb';
+    box.title = ad.title || ad.text || 'إعلان';
+    if (ad.imageData) {
+      box.innerHTML = `<img src="${ad.imageData}" alt="">`;
+    } else {
+      box.textContent = (ad.title || 'نص').slice(0, 8);
+    }
+    box.addEventListener('click', () => {
+      if (ad.imageData) {
+        $('#lightbox-img').src = ad.imageData;
+        show($('#lightbox'));
+      }
+    });
+    thumbs.appendChild(box);
+  });
+}
+
+function openAdsTabAndPickImage(triggerFilePicker) {
+  activeTab = 'ads';
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'ads'));
+  render();
+  if (triggerFilePicker) {
+    const inp = $('#ad-image-input');
+    if (inp) inp.click();
+  }
+}
+
+const quickAttachBtn = $('#quick-attach-ad-btn');
+if (quickAttachBtn) {
+  quickAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(true));
+}
+const stripAttachBtn = $('#strip-attach-ad-btn');
+if (stripAttachBtn) {
+  stripAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(false));
 }
 
 </script>
