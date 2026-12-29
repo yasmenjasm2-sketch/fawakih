@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zexflix Admin - لوحة إدارة الإيصالات والاشتراكات</title>
+<title>Zexflix - الاشتراك وإرفاق الإيصال</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -13,9 +13,8 @@
 <style>
 :root {
   --clr-primary: #ff6b6b;
+  --clr-primary-hover: #ff5252;
   --clr-accent: #4ecdc4;
-  --clr-green: #10b981;
-  --clr-red: #ef4444;
   --clr-gold: #f59e0b;
   --clr-bg: #0f1120;
   --clr-card: rgba(25, 28, 48, 0.94);
@@ -32,452 +31,323 @@ body {
   font-family: var(--font);
   background: var(--clr-bg);
   color: var(--clr-text);
-  padding: 1.25rem;
-}
-.hidden { display: none !important; }
-.container { max-width: 1180px; margin: 0 auto; }
-
-header {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.85rem 1.15rem;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow-x: hidden;
+}
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(2px);
+}
+.orb:nth-child(1) { width: 280px; height: 280px; top: 6%; left: 8%; background: radial-gradient(circle, rgba(255,107,107,0.32), transparent 70%); }
+.orb:nth-child(2) { width: 320px; height: 320px; bottom: 8%; right: 6%; background: radial-gradient(circle, rgba(78,205,196,0.22), transparent 70%); }
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 540px;
   background: var(--clr-card);
   border: 1px solid var(--clr-border);
-  border-radius: 20px;
+  border-radius: 26px;
+  padding: 1.85rem;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.hidden { display: none !important; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
   margin-bottom: 1.25rem;
 }
-.brand { display: flex; align-items: center; gap: 0.65rem; }
 .brand-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--clr-primary), #ff8e53);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.brand h1 { margin: 0; font-size: 1.2rem; font-weight: 800; }
-.brand small { color: var(--clr-muted); font-size: 0.76rem; display: block; }
+.brand h1 { margin: 0; font-size: 1.4rem; font-weight: 800; }
+.brand small { display: block; color: var(--clr-muted); font-size: 0.76rem; margin-top: -4px; }
+
+.user-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 16px;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  margin-bottom: 1.15rem;
+}
+.user-info { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255,107,107,0.5);
+  background: #2b3052;
+  flex-shrink: 0;
+}
+.user-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info span { display: block; font-size: 0.75rem; color: var(--clr-muted); direction: ltr; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.price-box {
+  text-align: center;
+  padding: 1.15rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255,107,107,0.14), rgba(78,205,196,0.1));
+  border: 1px solid rgba(255,107,107,0.28);
+  margin-bottom: 1.2rem;
+}
+.price-box .amount { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1.15; }
+.price-box .period { font-size: 0.88rem; color: var(--clr-accent); font-weight: 700; }
+.price-box p { margin: 0.45rem 0 0; font-size: 0.84rem; color: var(--clr-muted); }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.78rem 1.15rem;
   border-radius: 999px;
   border: 1px solid var(--clr-border);
   background: var(--clr-surface);
   color: var(--clr-text);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.94rem;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  transition: transform 0.16s ease, opacity 0.2s ease, background 0.2s ease;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn.approve { background: var(--clr-green); color: #052e16; border: none; }
-.btn.reject { background: rgba(239, 68, 68, 0.2); color: #fecaca; border-color: rgba(239, 68, 68, 0.4); }
-.btn.primary { background: linear-gradient(135deg, var(--clr-primary), #ff8260); color: #fff; border: none; }
-.btn.google { background: #fff; color: #161829; border: none; padding: 0.72rem 1.4rem; }
-
-.auth-card {
-  max-width: 440px;
-  margin: 5rem auto;
-  text-align: center;
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
-  border-radius: 24px;
-  padding: 2rem;
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(135deg, var(--clr-primary), #ff8260);
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 22px rgba(255, 107, 107, 0.34);
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.85rem;
-  margin-bottom: 1.25rem;
+.btn.secondary {
+  background: rgba(78, 205, 196, 0.16);
+  color: #7ae5dd;
+  border-color: rgba(78, 205, 196, 0.35);
 }
-.stat-card {
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
+.btn.google {
+  background: #fff;
+  color: #161829;
+  border: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.btn.small { width: auto; padding: 0.42rem 0.8rem; font-size: 0.78rem; }
+
+.stack { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.upload-zone {
+  border: 2px dashed rgba(78, 205, 196, 0.45);
   border-radius: 18px;
-  padding: 1rem 1.15rem;
-}
-.stat-card strong { display: block; font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
-.stat-card span { font-size: 0.82rem; color: var(--clr-muted); }
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: rgba(78, 205, 196, 0.06);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
   margin-bottom: 1rem;
 }
-.tab-btn {
-  padding: 0.48rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--clr-border);
-  background: var(--clr-card);
-  color: var(--clr-text);
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.tab-btn.active { background: var(--clr-primary); color: #fff; border-color: transparent; }
+.upload-zone:hover { border-color: var(--clr-accent); background: rgba(78, 205, 196, 0.11); }
+.upload-zone h3 { margin: 0.5rem 0 0.3rem; font-size: 1.05rem; }
+.upload-zone p { margin: 0; font-size: 0.83rem; color: var(--clr-muted); }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1rem;
-}
-.receipt-card {
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
-  border-radius: 20px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.receipt-img-wrap {
-  width: 100%;
-  height: 220px;
-  background: #0a0c17;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: zoom-in;
+.preview-wrap {
   position: relative;
-}
-.receipt-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.status-badge {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 800;
-}
-.status-badge.pending { background: rgba(245,158,11,0.92); color: #1f1600; }
-.status-badge.approved { background: rgba(16,185,129,0.92); color: #052e16; }
-.status-badge.rejected { background: rgba(239,68,68,0.92); color: #fff; }
-
-.receipt-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem; flex: 1; }
-.user-row { display: flex; align-items: center; gap: 0.6rem; }
-.user-row img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #2b3052; flex-shrink: 0; }
-.user-row strong { display: block; font-size: 0.9rem; }
-.user-row span { display: block; font-size: 0.76rem; color: var(--clr-muted); direction: ltr; text-align: right; }
-.meta-row { font-size: 0.8rem; color: var(--clr-muted); display: flex; justify-content: space-between; gap: 0.5rem; }
-.actions { display: flex; gap: 0.5rem; margin-top: auto; flex-wrap: wrap; }
-.actions .btn { flex: 1; }
-
-.empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--clr-muted);
-  background: var(--clr-card);
-  border: 1px dashed var(--clr-border);
-  border-radius: 20px;
-}
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 3000;
-  background: rgba(8, 10, 20, 0.92);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  background: #0b0d18;
+  margin-bottom: 1rem;
+  max-height: 290px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  cursor: zoom-out;
 }
-.lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 16px; border: 1px solid var(--clr-border); }
+.preview-wrap img { width: 100%; max-height: 290px; object-fit: contain; display: block; }
+
+.status-box {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.status-box.pending {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #fde68a;
+}
+.status-box.approved {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #a7f3d0;
+}
+.status-box.rejected {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fecaca;
+}
 .toast {
   position: fixed;
   bottom: 20px;
-  left: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   background: #1b1e36;
   color: #fff;
-  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--clr-border);
+  padding: 0.65rem 1.2rem;
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 700;
-  border: 1px solid var(--clr-border);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  z-index: 4000;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  z-index: 999;
 }
-
-/* === Ads / Announcements Manager Styles === */
-.ads-layout {
-  display: grid;
-  grid-template-columns: minmax(300px, 430px) 1fr;
-  gap: 18px;
-  align-items: start;
-}
-@media (max-width: 860px) {
-  .ads-layout { grid-template-columns: 1fr; }
-}
-.ads-form-card {
-  background: var(--clr-card, rgba(25,28,48,0.94));
-  border: 1px solid var(--clr-border, rgba(255,255,255,0.1));
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.ads-form-card h3 { margin: 0 0 4px; font-size: 1.08rem; }
-.ads-field label {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 700;
-  margin-bottom: 5px;
-  opacity: 0.88;
-}
-.ads-field input[type="text"],
-.ads-field input[type="url"],
-.ads-field textarea {
-  width: 100%;
-  box-sizing: border-box;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.14);
-  background: rgba(15,17,32,0.55);
-  color: inherit;
-  font-family: inherit;
-  font-size: 0.9rem;
-  padding: 10px 12px;
-  outline: none;
-}
-.ads-field textarea { min-height: 78px; resize: vertical; }
-.ads-upload-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1.5px dashed rgba(255,107,107,0.45);
-  background: rgba(255,107,107,0.08);
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.88rem;
-  text-align: center;
-}
-.ads-preview-card {
-  border-radius: 16px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #101326, #16122a);
-  border: 1px solid rgba(255,255,255,0.14);
-  color: #fff;
-}
-.ads-preview-img-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #1e223d;
-  overflow: hidden;
-}
-.ads-preview-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ads-preview-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
-  color: #fff;
-}
-.ads-preview-body { padding: 11px 13px; }
-.ads-preview-body h4 { margin: 0 0 4px; font-size: 0.92rem; }
-.ads-preview-body p { margin: 0; font-size: 0.8rem; opacity: 0.82; white-space: pre-line; line-height: 1.55; }
-.ads-list-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
-}
-.ad-admin-card {
-  background: var(--clr-card, rgba(25,28,48,0.94));
-  border: 1px solid var(--clr-border, rgba(255,255,255,0.1));
-  border-radius: 18px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.ad-admin-card.is-hidden { opacity: 0.58; }
-.ad-admin-actions {
-  display: flex;
-  gap: 8px;
-  padding: 10px 12px 12px;
-  margin-top: auto;
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-
-
-.quick-ads-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px 16px;
-  margin-bottom: 14px;
-  border-radius: 16px;
-  background: rgba(25, 28, 48, 0.85);
-  border: 1px solid rgba(255, 107, 107, 0.28);
-}
-.quick-ads-thumbs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.quick-ad-thumb {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.18);
-  background: #14172b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.65rem;
-  text-align: center;
-  cursor: pointer;
-}
-.quick-ad-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 </style>
 </head>
 <body>
+<div class="orb"></div>
+<div class="orb"></div>
 
-<div id="auth-screen" class="auth-card">
-  <h2 style="margin:0 0 0.5rem;">لوحة تحكم Zexflix</h2>
-  <p style="margin:0 0 1.25rem;color:var(--clr-muted);font-size:0.9rem;">سجّل دخولك بحساب الإدارة عبر Google لعرض الإيصالات وتفعيل الاشتراكات.</p>
-  <button id="admin-login-btn" class="btn google">تسجيل الدخول عبر Google</button>
-</div>
-
-<div id="admin-app" class="container hidden">
-  <header>
-    <div class="brand">
-      <div class="brand-icon">
-        <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-        <i data-lucide="shield-check" style="width:22px;height:22px;display:none;"></i>
-      </div>
-      <div>
-        <h1>لوحة تحكم Zexflix</h1>
-        <small id="admin-email-label">admin</small>
-      </div>
+<div class="card">
+  <div class="brand">
+    <div class="brand-icon">
+      <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <i data-lucide="clapperboard" style="width:22px;height:22px;display:none;"></i>
     </div>
-    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-      <button type="button" id="quick-attach-ad-btn" class="btn primary"><i data-lucide="image-plus" style="width:16px;height:16px;"></i> إرفاق إعلان كصورة</button>
-      <a href="movis.html" class="btn"><i data-lucide="film" style="width:15px;height:15px;"></i> فتح الأفلام</a>
-      <a href="zexo.html" class="btn"><i data-lucide="credit-card" style="width:15px;height:15px;"></i> صفحة الدفع</a>
-      <button id="admin-logout-btn" class="btn reject">خروج</button>
+    <div>
+      <h1>Zexflix</h1>
+      <small>تفعيل الاشتراك الشهري</small>
     </div>
-  </header>
-
-  <div class="stats">
-    <div class="stat-card"><strong id="stat-pending" style="color:var(--clr-gold);">0</strong><span>إيصالات قيد المراجعة</span></div>
-    <div class="stat-card"><strong id="stat-approved" style="color:var(--clr-green);">0</strong><span>إيصالات مقبولة</span></div>
-    <div class="stat-card"><strong id="stat-rejected" style="color:var(--clr-red);">0</strong><span>إيصالات مرفوضة</span></div>
-    <div class="stat-card"><strong id="stat-active" style="color:var(--clr-accent);">0</strong><span>مشتركون نشطون حالياً</span></div>
   </div>
 
-  <div class="quick-ads-bar" id="quick-ads-bar">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <strong style="font-size:0.88rem;">الإعلانات المعروضة في زر الترس (<span id="quick-ads-count">0</span>/4):</strong>
-      <div class="quick-ads-thumbs" id="quick-ads-thumbs"></div>
-    </div>
-    <button type="button" id="strip-attach-ad-btn" class="btn primary" style="padding:7px 14px;font-size:0.82rem;">
-      <i data-lucide="image-plus" style="width:15px;height:15px;"></i>
-      إضافة / إدارة الإعلانات
+  <!-- Step 0: Google Login -->
+  <div id="auth-screen">
+    <p style="text-align:center;color:var(--clr-muted);font-size:0.9rem;line-height:1.7;margin:0 0 1.2rem;">
+      سجّل دخولك بحساب Google أولاً حتى نربط عملية الدفع والإيصال بحسابك ويُفتح لك الاشتراك تلقائياً فور الموافقة.
+    </p>
+    <button id="google-login-btn" class="btn google">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4c-7.7 0-14.3 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+      تسجيل الدخول عبر Google
     </button>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="pending">قيد المراجعة</button>
-    <button class="tab-btn" data-tab="approved">المقبولة</button>
-    <button class="tab-btn" data-tab="rejected">المرفوضة</button>
-    <button class="tab-btn" data-tab="users">المشتركون والمستخدمون</button>
-    <button class="tab-btn" data-tab="ads">الإعلانات والبنرات</button>
-  </div>
+  <!-- Logged-in Content -->
+  <div id="main-panel" class="hidden">
+    <div class="user-pill">
+      <div class="user-info">
+        <img id="user-photo" class="user-avatar" src="" alt="">
+        <div style="min-width:0;">
+          <strong id="user-name">مستخدم</strong>
+          <span id="user-email">email@example.com</span>
+        </div>
+      </div>
+      <button id="logout-btn" class="btn small">خروج</button>
+    </div>
 
-  <div id="content-grid" class="grid"></div>
-  <div id="ads-panel" class="hidden">
-    <div class="ads-layout">
-      <div class="ads-form-card">
-        <h3>إضافة إعلان جديد للترس الجانبي</h3>
-        <div class="ads-field">
-          <label for="ad-image-input">صورة الإعلان (اختياري)</label>
-          <label class="ads-upload-box" for="ad-image-input">
-            <i data-lucide="image-plus" style="width:18px;height:18px;"></i>
-            <span id="ad-file-label">اختر صورة من الجهاز أو المعرض</span>
-          </label>
-          <input type="file" id="ad-image-input" accept="image/*" class="hidden">
-          <button type="button" id="ad-clear-img-btn" class="btn hidden" style="margin-top:8px;padding:6px 12px;font-size:0.78rem;">إزالة الصورة</button>
-        </div>
-        <div class="ads-field">
-          <label for="ad-badge-input">شارة صغيرة على الإعلان (اختياري)</label>
-          <input type="text" id="ad-badge-input" placeholder="مثال: جديد • عرض خاص • إعلان">
-        </div>
-        <div class="ads-field">
-          <label for="ad-title-input">عنوان الإعلان (اختياري)</label>
-          <input type="text" id="ad-title-input" placeholder="مثال: خصم خاص أو فيلم جديد وصل الآن">
-        </div>
-        <div class="ads-field">
-          <label for="ad-text-input">نص الإعلان (اختياري)</label>
-          <textarea id="ad-text-input" placeholder="اكتب وصفاً جميلاً يظهر تحت الصورة في قائمة الترس الجانبية..."></textarea>
-        </div>
-        <div class="ads-field">
-          <label for="ad-link-input">رابط عند الضغط (اختياري)</label>
-          <input type="text" id="ad-link-input" placeholder="مثال: zexo.html أو https://...">
-        </div>
+    <div id="active-sub-box" class="status-box approved hidden">
+      <strong>اشتراكك مفعّل الآن!</strong><br>
+      جاري تحويلك تلقائياً إلى منصة الأفلام...
+      <div style="margin-top:0.7rem;">
+        <a href="movis.html" class="btn primary small">الدخول إلى الأفلام الآن</a>
+      </div>
+    </div>
 
-        <div class="ads-field">
-          <label>معاينة مباشرة كما سيظهر للمستخدم:</label>
-          <div class="ads-preview-card" id="ad-live-preview">
-            <div class="ads-preview-img-wrap hidden" id="ad-prev-img-wrap">
-              <img id="ad-prev-img" src="" alt="معاينة">
-              <span class="ads-preview-badge hidden" id="ad-prev-badge"></span>
-            </div>
-            <div class="ads-preview-body">
-              <span class="ads-preview-badge hidden" id="ad-prev-badge-inline" style="position:static;display:inline-block;margin-bottom:6px;"></span>
-              <h4 id="ad-prev-title">عنوان الإعلان</h4>
-              <p id="ad-prev-text">اكتب نص الإعلان أو أرفق صورة للمعاينة...</p>
-            </div>
-          </div>
-        </div>
+    <div id="pending-box" class="status-box pending hidden">
+      <strong>تم استلام الإيصال بنجاح</strong><br>
+      إشعارك قيد المراجعة الآن. فور موافقة الإدارة سيتم تحويلك تلقائياً إلى منصة الأفلام (`movis.html`).
+    </div>
 
-        <button type="button" id="ad-publish-btn" class="btn primary" style="width:100%;padding:11px 16px;">
-          <i data-lucide="send" style="width:16px;height:16px;"></i>
-          <span>نشر الإعلان الآن</span>
-        </button>
+    <div id="rejected-box" class="status-box rejected hidden">
+      <strong>تم رفض الإيصال السابق</strong><br>
+      <span id="rejected-reason">يرجى التأكد من وضوح صورة الإيصال وإعادة إرفاقه.</span>
+    </div>
+
+    <!-- Step 1: Pay via PayPal -->
+    <div id="step-pay">
+      <div class="price-box">
+        <div class="amount">$4.00</div>
+        <div class="period">USD • اشتراك شهري لمدة 30 يوماً</div>
+        <p>يمكنك الدفع عبر PayPal أو بطاقة Visa / Mastercard</p>
       </div>
 
-      <div>
-        <h3 style="margin:0 0 12px;font-size:1.05rem;">الإعلانات المنشورة (<span id="ads-count-badge">0</span>)</h3>
-        <div id="ads-list-grid" class="ads-list-grid"></div>
+      <div class="stack">
+        <a id="paypal-pay-btn" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="btn primary">
+          <i data-lucide="credit-card" style="width:18px;height:18px;"></i>
+          الانتقال للدفع عبر PayPal / بطاقة ($4)
+        </a>
+        <button id="done-paying-btn" type="button" class="btn secondary">
+          <i data-lucide="check-circle-2" style="width:18px;height:18px;"></i>
+          أتممت الدفع — إرفاق الإيصال الآن
+        </button>
+        <a href="movis.html" class="btn">
+          <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+          العودة إلى منصة الأفلام
+        </a>
+      </div>
+    </div>
+
+    <!-- Step 2: Upload Receipt Screen (clean screen after paying) -->
+    <div id="step-upload" class="hidden">
+      <h2 style="margin:0 0 0.45rem;font-size:1.25rem;text-align:center;">يرجى إرفاق الإيصال هنا</h2>
+      <p style="margin:0 0 1rem;font-size:0.88rem;color:var(--clr-muted);text-align:center;line-height:1.65;">
+        قم بتصوير إيصال الدفع وأرفقه من معرض الصور الخاص بك ليتم التحقق منه وتفعيل اشتراكك الشهري فوراً.
+      </p>
+
+      <input type="file" id="receipt-file-input" accept="image/*" class="hidden">
+
+      <div class="upload-zone" id="upload-zone">
+        <i data-lucide="image-plus" style="width:38px;height:38px;color:var(--clr-accent);"></i>
+        <h3>اضغط لفتح معرض الصور واختيار الإيصال</h3>
+        <p>JPG / PNG / WebP — يتم ضغط الصورة تلقائياً قبل الإرسال</p>
+      </div>
+
+      <div id="preview-wrap" class="preview-wrap hidden">
+        <img id="receipt-preview" src="" alt="معاينة الإيصال">
+      </div>
+
+      <div class="stack">
+        <button id="send-receipt-btn" type="button" class="btn primary" disabled>
+          <i data-lucide="send" style="width:17px;height:17px;"></i>
+          إرسال الإيصال للمراجعة
+        </button>
+        <button id="back-to-pay-btn" type="button" class="btn">
+          <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+          الرجوع لصفحة الدفع
+        </button>
       </div>
     </div>
   </div>
 </div>
 
-<div id="lightbox" class="lightbox hidden"><img id="lightbox-img" src="" alt="إيصال"></div>
 <div id="toast-container"></div>
 
 <script>
@@ -491,309 +361,37 @@ const FIREBASE_CONFIG = {
   appId: "1:1086452010878:android:0f9f2aa42cf0f0695a2d2f"
 };
 
-/* Optional: add your own admin Google email here to restrict UI access */
-const ADMIN_EMAILS = ["hamzaelhumada@gmail.com"]; // Example: ["yourname@gmail.com"]
-
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth();
 const db = firebase.database();
 
 const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
 const show = el => el && el.classList.remove('hidden');
 const hide = el => el && el.classList.add('hidden');
 const refreshIcons = () => window.lucide && window.lucide.createIcons();
 
-function esc(str) {
-  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
 function toast(msg) {
   const el = document.createElement('div');
   el.className = 'toast';
   el.textContent = msg;
   $('#toast-container').appendChild(el);
-  setTimeout(() => el.remove(), 3000);
-}
-function fmtDate(ts) {
-  if (!ts) return '—';
-  return new Date(Number(ts)).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' });
+  setTimeout(() => el.remove(), 3200);
 }
 
-let activeTab = 'pending';
-let receiptsMap = {};
-let usersMap = {};
-let currentAdmin = null;
+let currentUser = null;
+let compressedBase64 = '';
+let userSubUnsub = null;
+let userReceiptUnsub = null;
 
-function isAllowedAdmin(user) {
-  if (!user) return false;
-  if (ADMIN_EMAILS.length === 0) return true;
-  return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(String(user.email || '').toLowerCase());
-}
-
-function updateStats() {
-  const recs = Object.values(receiptsMap);
-  const users = Object.values(usersMap);
-  const now = Date.now();
-  $('#stat-pending').textContent = recs.filter(r => r.status === 'pending').length;
-  $('#stat-approved').textContent = recs.filter(r => r.status === 'approved').length;
-  $('#stat-rejected').textContent = recs.filter(r => r.status === 'rejected').length;
-  $('#stat-active').textContent = users.filter(u => u.subscription && u.subscription.status === 'active' && Number(u.subscription.expiresAt) > now).length;
-}
-
-async function approveReceipt(r) {
-  try {
-    const now = Date.now();
-    const monthMs = 30 * 24 * 60 * 60 * 1000;
-    const existingSub = usersMap[r.uid] && usersMap[r.uid].subscription;
-    const baseTime = (existingSub && existingSub.status === 'active' && Number(existingSub.expiresAt) > now)
-      ? Number(existingSub.expiresAt)
-      : now;
-
-    await Promise.all([
-      db.ref(`zexflix_receipts/${r.id}`).update({
-        status: 'approved',
-        reviewedAt: now,
-        reviewedBy: currentAdmin ? currentAdmin.email : ''
-      }),
-      db.ref(`zexflix_users/${r.uid}/subscription`).set({
-        status: 'active',
-        plan: r.plan || 'Zexflix - 1 Month',
-        amount: r.amount || '$4.00 USD',
-        startedAt: now,
-        expiresAt: baseTime + monthMs,
-        receiptId: r.id
-      })
-    ]);
-    toast(`تم قبول الإيصال وتفعيل اشتراك ${r.email || r.name} لمدة 30 يوماً`);
-  } catch (err) {
-    toast('حدث خطأ أثناء القبول — تحقق من صلاحيات Firebase');
-  }
-}
-
-async function rejectReceipt(r) {
-  const reason = prompt('سبب الرفض (اختياري):', 'الإيصال غير واضح أو غير مكتمل');
-  if (reason === null) return;
-  try {
-    await db.ref(`zexflix_receipts/${r.id}`).update({
-      status: 'rejected',
-      adminNote: reason.trim(),
-      reviewedAt: Date.now(),
-      reviewedBy: currentAdmin ? currentAdmin.email : ''
-    });
-    toast('تم رفض الإيصال وإشعار المستخدم');
-  } catch {
-    toast('تعذّر رفض الإيصال — تحقق من صلاحيات Firebase');
-  }
-}
-
-async function extendUser(uid, days = 30) {
-  const now = Date.now();
-  const u = usersMap[uid] || {};
-  const existing = u.subscription;
-  const base = (existing && existing.status === 'active' && Number(existing.expiresAt) > now)
-    ? Number(existing.expiresAt)
-    : now;
-  await db.ref(`zexflix_users/${uid}/subscription`).set({
-    status: 'active',
-    plan: 'Zexflix - 1 Month',
-    startedAt: now,
-    expiresAt: base + days * 24 * 60 * 60 * 1000
-  });
-  toast(`تمت إضافة ${days} يوماً لاشتراك ${u.email || uid}`);
-}
-
-async function revokeUser(uid) {
-  if (!confirm('هل تريد إلغاء اشتراك هذا المستخدم الآن؟')) return;
-  await db.ref(`zexflix_users/${uid}/subscription/status`).set('inactive');
-  toast('تم إيقاف الاشتراك');
-}
-
-function render() {
-  updateStats();
-  const grid = $('#content-grid');
-  const adsPanel = $('#ads-panel');
-  if (activeTab === 'ads') {
-    hide(grid);
-    if (adsPanel) show(adsPanel);
-    renderAdsAdmin();
-    return;
-  }
-  show(grid);
-  if (adsPanel) hide(adsPanel);
-  grid.innerHTML = '';
-
-  if (activeTab === 'users') {
-    const users = Object.values(usersMap).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-    if (users.length === 0) {
-      grid.innerHTML = '<div class="empty">لا يوجد مستخدمون مسجلون بعد.</div>';
-      return;
-    }
-    const now = Date.now();
-    users.forEach(u => {
-      const sub = u.subscription;
-      const active = sub && sub.status === 'active' && Number(sub.expiresAt) > now;
-      const daysLeft = active ? Math.max(0, Math.ceil((Number(sub.expiresAt) - now) / (24*60*60*1000))) : 0;
-      const card = document.createElement('div');
-      card.className = 'receipt-card';
-      card.innerHTML = `
-        <div class="receipt-body">
-          <div class="user-row">
-            <img src="${esc(u.photoURL || 'zex.jpg')}" alt="" onerror="this.src='zex.jpg'">
-            <div style="min-width:0;flex:1;">
-              <strong>${esc(u.name || 'مستخدم')}</strong>
-              <span>${esc(u.email || u.uid)}</span>
-            </div>
-            <span class="status-badge ${active ? 'approved' : 'rejected'}" style="position:static;">
-              ${active ? `مفعّل (${daysLeft} يوم)` : 'غير مشترك'}
-            </span>
-          </div>
-          <div class="meta-row">
-            <span>الانتهاء: ${active ? fmtDate(sub.expiresAt) : '—'}</span>
-            <span>آخر دخول: ${fmtDate(u.lastSeen)}</span>
-          </div>
-          <div class="actions">
-            <button class="btn approve" data-act="extend">+30 يوم</button>
-            ${active ? '<button class="btn reject" data-act="revoke">إلغاء الاشتراك</button>' : ''}
-          </div>
-        </div>
-      `;
-      card.querySelector('[data-act="extend"]').addEventListener('click', () => extendUser(u.uid, 30));
-      const rev = card.querySelector('[data-act="revoke"]');
-      if (rev) rev.addEventListener('click', () => revokeUser(u.uid));
-      grid.appendChild(card);
-    });
-    return;
-  }
-
-  const list = Object.values(receiptsMap)
-    .filter(r => r.status === activeTab)
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-  if (list.length === 0) {
-    grid.innerHTML = '<div class="empty">لا توجد إيصالات في هذا القسم حالياً.</div>';
-    return;
-  }
-
-  list.forEach(r => {
-    const labelMap = { pending: 'قيد المراجعة', approved: 'مقبول', rejected: 'مرفوض' };
-    const card = document.createElement('div');
-    card.className = 'receipt-card';
-    card.innerHTML = `
-      <div class="receipt-img-wrap" data-img="${esc(r.imageData || '')}">
-        <img src="${esc(r.imageData || '')}" alt="إيصال">
-        <span class="status-badge ${esc(r.status)}">${labelMap[r.status] || r.status}</span>
-      </div>
-      <div class="receipt-body">
-        <div class="user-row">
-          <img src="${esc(r.photoURL || 'zex.jpg')}" alt="" onerror="this.src='zex.jpg'">
-          <div style="min-width:0;">
-            <strong>${esc(r.name || 'مستخدم')}</strong>
-            <span>${esc(r.email || r.uid)}</span>
-          </div>
-        </div>
-        <div class="meta-row">
-          <span>${esc(r.amount || '$4.00 USD')}</span>
-          <span>${fmtDate(r.createdAt)}</span>
-        </div>
-        ${r.adminNote ? `<div style="font-size:0.78rem;color:#fecaca;">سبب الرفض: ${esc(r.adminNote)}</div>` : ''}
-        <div class="actions">
-          ${r.status !== 'approved' ? '<button class="btn approve" data-act="approve">قبول وتفعيل شهر</button>' : ''}
-          ${r.status !== 'rejected' ? '<button class="btn reject" data-act="reject">رفض الإشعار</button>' : ''}
-        </div>
-      </div>
-    `;
-    card.querySelector('.receipt-img-wrap').addEventListener('click', () => {
-      if (!r.imageData) return;
-      $('#lightbox-img').src = r.imageData;
-      show($('#lightbox'));
-    });
-    const appBtn = card.querySelector('[data-act="approve"]');
-    if (appBtn) appBtn.addEventListener('click', () => approveReceipt(r));
-    const rejBtn = card.querySelector('[data-act="reject"]');
-    if (rejBtn) rejBtn.addEventListener('click', () => rejectReceipt(r));
-    grid.appendChild(card);
-  });
-}
-
-let listening = false;
-function startListening() {
-  if (listening) return;
-  listening = true;
-  db.ref('zexflix_receipts').on('value', snap => {
-    receiptsMap = snap.val() || {};
-    render();
-  });
-  db.ref('zexflix_users').on('value', snap => {
-    usersMap = snap.val() || {};
-    render();
-  });
-  db.ref('zexflix_ads').on('value', snap => {
-    adsMap = snap.val() || {};
-    refreshQuickAdsStrip();
-    if (activeTab === 'ads') renderAdsAdmin();
-  });
-}
-
-auth.onAuthStateChanged(user => {
-  currentAdmin = user;
-  if (!user) {
-    show($('#auth-screen'));
-    hide($('#admin-app'));
-    return;
-  }
-  if (!isAllowedAdmin(user)) {
-    toast('هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة');
-    auth.signOut();
-    return;
-  }
-  hide($('#auth-screen'));
-  show($('#admin-app'));
-  $('#admin-email-label').textContent = user.email || user.displayName || '';
-  startListening();
-  refreshIcons();
-});
-
-$('#admin-login-btn').addEventListener('click', async () => {
-  const provider = new firebase.auth.GoogleAuthProvider();
-  try {
-    await auth.signInWithPopup(provider);
-  } catch (err) {
-    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-      await auth.signInWithRedirect(provider);
-    } else {
-      toast('خطأ في تسجيل الدخول: ' + (err.message || err.code));
-    }
-  }
-});
-
-$('#admin-logout-btn').addEventListener('click', () => auth.signOut());
-
-$$('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    $$('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeTab = btn.dataset.tab;
-    render();
-  });
-});
-
-$('#lightbox').addEventListener('click', () => hide($('#lightbox')));
-refreshIcons();
-
-
-let adsMap = {};
-let pendingAdImageData = '';
-
-function compressAdImage(file) {
+function compressImage(file, maxWidth = 900, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+    reader.onerror = () => reject(new Error('read_error'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('ملف الصورة غير صالح'));
+      img.onerror = () => reject(new Error('img_error'));
       img.onload = () => {
-        const maxW = 900;
-        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const scale = Math.min(1, maxWidth / img.width);
         const w = Math.round(img.width * scale);
         const h = Math.round(img.height * scale);
         const canvas = document.createElement('canvas');
@@ -801,7 +399,7 @@ function compressAdImage(file) {
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = reader.result;
     };
@@ -809,219 +407,186 @@ function compressAdImage(file) {
   });
 }
 
-function updateAdPreview() {
-  const title = ($('#ad-title-input')?.value || '').trim();
-  const text = ($('#ad-text-input')?.value || '').trim();
-  const badge = ($('#ad-badge-input')?.value || '').trim();
-
-  const imgWrap = $('#ad-prev-img-wrap');
-  const prevImg = $('#ad-prev-img');
-  const prevBadge = $('#ad-prev-badge');
-  const prevBadgeInline = $('#ad-prev-badge-inline');
-
-  if (pendingAdImageData) {
-    prevImg.src = pendingAdImageData;
-    show(imgWrap);
-    hide(prevBadgeInline);
-    if (badge) { prevBadge.textContent = badge; show(prevBadge); } else hide(prevBadge);
-  } else {
-    hide(imgWrap);
-    hide(prevBadge);
-    if (badge) { prevBadgeInline.textContent = badge; show(prevBadgeInline); } else hide(prevBadgeInline);
-  }
-
-  $('#ad-prev-title').textContent = title || 'عنوان الإعلان';
-  $('#ad-prev-text').textContent = text || (pendingAdImageData ? '' : 'اكتب نص الإعلان أو أرفق صورة للمعاينة...');
+function goToUploadScreen() {
+  hide($('#step-pay'));
+  show($('#step-upload'));
+  refreshIcons();
 }
 
-function renderAdsAdmin() {
-  const listEl = $('#ads-list-grid');
-  if (!listEl) return;
-  const items = Object.values(adsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  const badgeEl = $('#ads-count-badge');
-  if (badgeEl) badgeEl.textContent = String(items.length);
+function goToPayScreen() {
+  hide($('#step-upload'));
+  show($('#step-pay'));
+  refreshIcons();
+}
 
-  listEl.innerHTML = '';
-  if (items.length === 0) {
-    listEl.innerHTML = '<div class="empty">لا توجد إعلانات منشورة بعد. أضف أول إعلان من النموذج بجانبه.</div>';
+function cleanupListeners() {
+  if (userSubUnsub) { userSubUnsub(); userSubUnsub = null; }
+  if (userReceiptUnsub) { userReceiptUnsub(); userReceiptUnsub = null; }
+}
+
+auth.onAuthStateChanged(user => {
+  cleanupListeners();
+  currentUser = user;
+  if (!user) {
+    hide($('#main-panel'));
+    show($('#auth-screen'));
+    refreshIcons();
     return;
   }
 
-  items.forEach(ad => {
-    const isActive = ad.active !== false;
-    const card = document.createElement('div');
-    card.className = 'ad-admin-card' + (isActive ? '' : ' is-hidden');
-    card.innerHTML = `
-      ${ad.imageData ? `
-        <div class="ads-preview-img-wrap">
-          <img src="${ad.imageData}" alt="${esc(ad.title || '')}" style="cursor:zoom-in;" class="ad-zoom-img">
-          ${ad.badge ? `<span class="ads-preview-badge">${esc(ad.badge)}</span>` : ''}
-        </div>
-      ` : ''}
-      <div class="ads-preview-body">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-          <strong style="font-size:0.9rem;">${esc(ad.title || 'بدون عنوان')}</strong>
-          <span style="font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:${isActive ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'};color:${isActive ? '#34d399' : '#fca5a5'};">${isActive ? 'ظاهر' : 'مخفي'}</span>
-        </div>
-        ${ad.text ? `<p>${esc(ad.text)}</p>` : ''}
-        ${ad.linkUrl ? `<small style="display:block;margin-top:6px;color:#7ae5dd;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ad.linkUrl)}</small>` : ''}
-      </div>
-      <div class="ad-admin-actions">
-        <button type="button" class="btn ad-toggle-btn" style="flex:1;padding:7px 10px;font-size:0.8rem;">${isActive ? 'إخفاء' : 'إظهار'}</button>
-        <button type="button" class="btn danger ad-del-btn" style="padding:7px 12px;font-size:0.8rem;">حذف</button>
-      </div>
-    `;
-    const zimg = card.querySelector('.ad-zoom-img');
-    if (zimg) {
-      zimg.addEventListener('click', () => {
-        $('#lightbox-img').src = ad.imageData;
-        show($('#lightbox'));
-      });
-    }
-    card.querySelector('.ad-toggle-btn').addEventListener('click', async () => {
-      await db.ref(`zexflix_ads/${ad.id}/active`).set(!isActive);
-      toast(!isActive ? 'تم إظهار الإعلان' : 'تم إخفاء الإعلان');
-    });
-    card.querySelector('.ad-del-btn').addEventListener('click', async () => {
-      if (!confirm('هل تريد حذف هذا الإعلان نهائياً؟')) return;
-      await db.ref(`zexflix_ads/${ad.id}`).remove();
-      toast('تم حذف الإعلان');
-    });
-    listEl.appendChild(card);
-  });
-}
+  hide($('#auth-screen'));
+  show($('#main-panel'));
+  $('#user-name').textContent = user.displayName || 'مستخدم Zexflix';
+  $('#user-email').textContent = user.email || '';
+  $('#user-photo').src = user.photoURL || 'zex.jpg';
 
-// Wire Ads UI events
-const adImgInput = $('#ad-image-input');
-if (adImgInput) {
-  adImgInput.addEventListener('change', async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    try {
-      $('#ad-file-label').textContent = 'جاري ضغط الصورة...';
-      pendingAdImageData = await compressAdImage(file);
-      $('#ad-file-label').textContent = 'تم اختيار الصورة ✓ (' + file.name + ')';
-      show($('#ad-clear-img-btn'));
-      updateAdPreview();
-    } catch (err) {
-      toast(err.message || 'فشل تحميل الصورة');
-      $('#ad-file-label').textContent = 'اختر صورة من الجهاز أو المعرض';
-    }
-  });
-}
-const adClearBtn = $('#ad-clear-img-btn');
-if (adClearBtn) {
-  adClearBtn.addEventListener('click', () => {
-    pendingAdImageData = '';
-    if (adImgInput) adImgInput.value = '';
-    $('#ad-file-label').textContent = 'اختر صورة من الجهاز أو المعرض';
-    hide(adClearBtn);
-    updateAdPreview();
-  });
-}
-['#ad-title-input', '#ad-text-input', '#ad-badge-input'].forEach(sel => {
-  const el = $(sel);
-  if (el) el.addEventListener('input', updateAdPreview);
-});
-const adPublishBtn = $('#ad-publish-btn');
-if (adPublishBtn) {
-  adPublishBtn.addEventListener('click', async () => {
-    const title = ($('#ad-title-input').value || '').trim();
-    const text = ($('#ad-text-input').value || '').trim();
-    const badge = ($('#ad-badge-input').value || '').trim();
-    const linkUrl = ($('#ad-link-input').value || '').trim();
+  // Ensure user record exists
+  db.ref(`zexflix_users/${user.uid}`).update({
+    uid: user.uid,
+    email: user.email || '',
+    name: user.displayName || '',
+    photoURL: user.photoURL || '',
+    lastSeen: Date.now()
+  }).catch(() => {});
 
-    if (!pendingAdImageData && !title && !text) {
-      toast('أرفق صورة أو اكتب عنواناً/نصاً للإعلان أولاً');
+  // Listen to subscription status — redirect to movis.html immediately when approved!
+  const subRef = db.ref(`zexflix_users/${user.uid}/subscription`);
+  const onSub = snap => {
+    const sub = snap.val();
+    const isActive = sub && sub.status === 'active' && Number(sub.expiresAt) > Date.now();
+    if (isActive) {
+      show($('#active-sub-box'));
+      hide($('#pending-box'));
+      hide($('#rejected-box'));
+      hide($('#step-pay'));
+      hide($('#step-upload'));
+      setTimeout(() => { window.location.href = 'movis.html'; }, 1200);
+    } else {
+      hide($('#active-sub-box'));
+    }
+  };
+  subRef.on('value', onSub);
+  userSubUnsub = () => subRef.off('value', onSub);
+
+  // Listen to user's latest receipt status
+  const rcRef = db.ref('zexflix_receipts').orderByChild('uid').equalTo(user.uid);
+  const onRc = snap => {
+    const val = snap.val();
+    if (!val) {
+      hide($('#pending-box'));
+      hide($('#rejected-box'));
       return;
     }
-
-    adPublishBtn.disabled = true;
-    try {
-      const ref = db.ref('zexflix_ads').push();
-      await ref.set({
-        id: ref.key,
-        title,
-        text,
-        badge,
-        linkUrl,
-        imageData: pendingAdImageData,
-        active: true,
-        createdAt: Date.now(),
-        createdBy: (currentAdmin && currentAdmin.email) || ''
-      });
-      pendingAdImageData = '';
-      if (adImgInput) adImgInput.value = '';
-      $('#ad-title-input').value = '';
-      $('#ad-text-input').value = '';
-      $('#ad-badge-input').value = '';
-      $('#ad-link-input').value = '';
-      $('#ad-file-label').textContent = 'اختر صورة من الجهاز أو المعرض';
-      if (adClearBtn) hide(adClearBtn);
-      updateAdPreview();
-      toast('تم نشر الإعلان بنجاح — سيظهر الآن في زر الترس بموقع الأفلام!');
-    } catch (err) {
-      toast('تعذّر نشر الإعلان: ' + (err.message || err.code));
-    } finally {
-      adPublishBtn.disabled = false;
-    }
-  });
-}
-
-
-
-function refreshQuickAdsStrip() {
-  const thumbs = $('#quick-ads-thumbs');
-  const countEl = $('#quick-ads-count');
-  if (!thumbs || !countEl) return;
-  const active = Object.values(adsMap)
-    .filter(a => a && a.active !== false && (a.imageData || a.title || a.text))
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-    .slice(0, 4);
-  countEl.textContent = String(active.length);
-  thumbs.innerHTML = '';
-  if (active.length === 0) {
-    thumbs.innerHTML = '<small style="opacity:0.65;">لا توجد صور إعلانية مرفقة حالياً</small>';
-    return;
-  }
-  active.forEach(ad => {
-    const box = document.createElement('div');
-    box.className = 'quick-ad-thumb';
-    box.title = ad.title || ad.text || 'إعلان';
-    if (ad.imageData) {
-      box.innerHTML = `<img src="${ad.imageData}" alt="">`;
+    const list = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const latest = list[0];
+    if (!latest) return;
+    if (latest.status === 'pending') {
+      show($('#pending-box'));
+      hide($('#rejected-box'));
+    } else if (latest.status === 'rejected') {
+      hide($('#pending-box'));
+      show($('#rejected-box'));
+      $('#rejected-reason').textContent = latest.adminNote || 'يرجى التأكد من وضوح صورة الإيصال وإعادة إرفاقه.';
     } else {
-      box.textContent = (ad.title || 'نص').slice(0, 8);
+      hide($('#pending-box'));
+      hide($('#rejected-box'));
     }
-    box.addEventListener('click', () => {
-      if (ad.imageData) {
-        $('#lightbox-img').src = ad.imageData;
-        show($('#lightbox'));
-      }
-    });
-    thumbs.appendChild(box);
-  });
-}
+  };
+  rcRef.on('value', onRc);
+  userReceiptUnsub = () => rcRef.off('value', onRc);
 
-function openAdsTabAndPickImage(triggerFilePicker) {
-  activeTab = 'ads';
-  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'ads'));
-  render();
-  if (triggerFilePicker) {
-    const inp = $('#ad-image-input');
-    if (inp) inp.click();
+  // If returned from PayPal or URL has ?upload=1, open upload screen directly
+  if (window.location.search.includes('upload=1') || sessionStorage.getItem('zex_paypal_opened') === '1') {
+    goToUploadScreen();
   }
-}
+  refreshIcons();
+});
 
-const quickAttachBtn = $('#quick-attach-ad-btn');
-if (quickAttachBtn) {
-  quickAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(true));
-}
-const stripAttachBtn = $('#strip-attach-ad-btn');
-if (stripAttachBtn) {
-  stripAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(false));
-}
+$('#google-login-btn').addEventListener('click', async () => {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+      await auth.signInWithRedirect(provider);
+    } else {
+      toast('تعذّر تسجيل الدخول: ' + (err.message || err.code));
+    }
+  }
+});
 
+$('#logout-btn').addEventListener('click', () => {
+  sessionStorage.removeItem('zex_paypal_opened');
+  auth.signOut();
+});
+
+$('#paypal-pay-btn').addEventListener('click', () => {
+  sessionStorage.setItem('zex_paypal_opened', '1');
+  // Automatically switch to receipt upload view when user returns to this tab
+  const onFocus = () => {
+    goToUploadScreen();
+    window.removeEventListener('focus', onFocus);
+  };
+  window.addEventListener('focus', onFocus);
+  toast('بعد إتمام الدفع في PayPal ارجع هنا لإرفاق الإيصال');
+});
+
+$('#done-paying-btn').addEventListener('click', goToUploadScreen);
+$('#back-to-pay-btn').addEventListener('click', goToPayScreen);
+
+$('#upload-zone').addEventListener('click', () => $('#receipt-file-input').click());
+
+$('#receipt-file-input').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    toast('جاري تجهيز صورة الإيصال...');
+    compressedBase64 = await compressImage(file, 900, 0.72);
+    $('#receipt-preview').src = compressedBase64;
+    show($('#preview-wrap'));
+    $('#send-receipt-btn').disabled = false;
+  } catch {
+    toast('تعذّر قراءة الصورة، جرّب صورة أخرى');
+  }
+});
+
+$('#send-receipt-btn').addEventListener('click', async () => {
+  if (!currentUser || !compressedBase64) return;
+  const btn = $('#send-receipt-btn');
+  btn.disabled = true;
+  btn.textContent = 'جاري إرسال الإيصال...';
+
+  try {
+    const newRef = db.ref('zexflix_receipts').push();
+    await newRef.set({
+      id: newRef.key,
+      uid: currentUser.uid,
+      email: currentUser.email || '',
+      name: currentUser.displayName || '',
+      photoURL: currentUser.photoURL || '',
+      amount: '$4.00 USD',
+      plan: 'Zexflix - 1 Month',
+      imageData: compressedBase64,
+      status: 'pending',
+      createdAt: Date.now()
+    });
+    sessionStorage.removeItem('zex_paypal_opened');
+    compressedBase64 = '';
+    hide($('#preview-wrap'));
+    $('#receipt-file-input').value = '';
+    show($('#pending-box'));
+    goToPayScreen();
+    toast('تم إرسال الإيصال بنجاح! بانتظار موافقة الإدارة');
+  } catch (err) {
+    toast('تعذّر إرسال الإيصال — تحقق من قواعد قاعدة البيانات في Firebase');
+    btn.disabled = false;
+  } finally {
+    btn.innerHTML = '<i data-lucide="send" style="width:17px;height:17px;"></i> إرسال الإيصال للمراجعة';
+    refreshIcons();
+  }
+});
+
+refreshIcons();
 </script>
 </body>
 </html>
