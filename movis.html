@@ -1047,9 +1047,8 @@ body.dark .empty-state {
 }
 
 /* === Zexflix Firebase Auth, Subscription Gate & Side Settings Drawer === */
-body.zex-locked #app {
-  display: none !important;
-}
+/* Browsing is open to all visitors; playback requires Google Sign-In + active subscription */
+body.zex-locked #app { display: block !important; }
 
 .zex-overlay {
   position: fixed;
@@ -1403,12 +1402,167 @@ body.dark .sd-detail-label { color: var(--clr-text-muted-dark); }
 }
 body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
 
+
+/* === Animated ZEX Logo & Subscription Card in Side Drawer === */
+.sd-zex-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 18px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #12152a 0%, #1f1938 55%, #2d1832 100%);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  color: #fff;
+}
+.sd-zex-hero::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent, rgba(255, 107, 107, 0.28), rgba(78, 205, 196, 0.24), transparent 60%);
+  animation: sdHaloSpin 7s linear infinite;
+  pointer-events: none;
+}
+@keyframes sdHaloSpin { to { transform: rotate(360deg); } }
+.sd-zex-hero > * { position: relative; z-index: 1; }
+
+.sd-zex-svg-wrap {
+  width: 110px;
+  height: 70px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sd-zex-svg-wrap svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 16px rgba(255, 107, 107, 0.45));
+  animation: sdFloat 3.2s ease-in-out infinite;
+}
+@keyframes sdFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+
+.sd-zex-stroke {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: sdDraw 1.6s ease forwards infinite alternate;
+}
+@keyframes sdDraw {
+  0% { stroke-dashoffset: 220; opacity: 0.7; }
+  45%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+.sd-zex-hero h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.sd-zex-hero p {
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.55;
+}
+
+.sd-sub-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: none;
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53, #ff5252);
+  background-size: 200% 100%;
+  box-shadow: 0 8px 22px rgba(255, 107, 107, 0.42);
+  animation: sdGradMove 3.2s ease infinite, sdPulse 2.4s ease-in-out infinite;
+  transition: transform 0.18s ease;
+}
+.sd-sub-cta::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: sdShine 2.8s ease-in-out infinite;
+}
+.sd-sub-cta:hover { transform: translateY(-2px) scale(1.01); }
+@keyframes sdGradMove {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes sdPulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(255, 107, 107, 0.36); }
+  50% { box-shadow: 0 10px 30px rgba(255, 107, 107, 0.65), 0 0 0 4px rgba(255, 107, 107, 0.16); }
+}
+@keyframes sdShine {
+  0% { left: -80%; }
+  55%, 100% { left: 130%; }
+}
+
+.sd-gate-alert {
+  padding: 11px 13px;
+  border-radius: 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: right;
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  color: #dc2626;
+}
+body.dark .sd-gate-alert { color: #fca5a5; }
+.sd-gate-alert.pending {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #b45309;
+}
+body.dark .sd-gate-alert.pending { color: #fcd34d; }
+
+.sd-play-lock-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(78, 205, 196, 0.16);
+  color: #7ae5dd;
+  margin-bottom: 10px;
+}
+
+#settings-toggle-btn.pulse-attention {
+  animation: gearPulse 1.6s ease-in-out infinite;
+  border-color: var(--clr-primary);
+  color: var(--clr-primary);
+}
+@keyframes gearPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
+}
+
 </style>
 </head>
-<body class="zex-locked">
+<body>
 
 <!-- Zexflix Loading Overlay -->
-<div id="zex-loading-overlay" class="zex-overlay">
+<div id="zex-loading-overlay" class="zex-overlay hidden">
   <div class="zex-gate-card">
     <div class="zex-gate-logo">
       <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
@@ -1485,58 +1639,129 @@ body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
     </button>
   </div>
   <div class="settings-drawer-body">
-    <div class="sd-profile-card">
-      <img id="sd-user-photo" class="sd-avatar" src="" alt="صورة حساب Google">
-      <div class="sd-profile-info">
-        <div id="sd-user-name" class="sd-profile-name">مستخدم Zexflix</div>
-        <div id="sd-user-email" class="sd-profile-email">email@example.com</div>
+    <!-- Prompt banner shown when redirected from Play button -->
+    <div id="sd-gate-alert" class="sd-gate-alert hidden"></div>
+
+    <!-- Animated ZEX Brand Card -->
+    <div class="sd-zex-hero">
+      <div class="sd-zex-svg-wrap" aria-hidden="true">
+        <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="zexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff6b6b"/>
+              <stop offset="50%" stop-color="#ff9a5a"/>
+              <stop offset="100%" stop-color="#4ecdc4"/>
+            </linearGradient>
+            <linearGradient id="zexFilm" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#4ecdc4" stop-opacity="0.25"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer cinematic ticket frame -->
+          <rect x="8" y="12" width="204" height="96" rx="22" fill="url(#zexFilm)" stroke="url(#zexGrad)" stroke-width="2.5"/>
+          <!-- Film reel dots -->
+          <circle cx="24" cy="30" r="3" fill="#ff9a9a" opacity="0.8"/>
+          <circle cx="24" cy="90" r="3" fill="#4ecdc4" opacity="0.8"/>
+          <circle cx="196" cy="30" r="3" fill="#4ecdc4" opacity="0.8"/>
+          <circle cx="196" cy="90" r="3" fill="#ff9a9a" opacity="0.8"/>
+          <!-- Programmatic ZEX Vector Letters with animated stroke -->
+          <path class="sd-zex-stroke" d="M40 38 H86 L40 82 H88" fill="none" stroke="url(#zexGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="sd-zex-stroke" d="M104 38 H134 M104 60 H128 M104 82 H134 M104 38 V82" fill="none" stroke="url(#zexGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="sd-zex-stroke" d="M148 38 L182 82 M182 38 L148 82" fill="none" stroke="url(#zexGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
+      <div class="sd-play-lock-note">
+        <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
+        <span>Zexflix Premium • $4.00 / شهر</span>
+      </div>
+      <h3 id="sd-hero-heading">عضوية Zexflix</h3>
+      <p id="sd-hero-desc">تصفّح الأفلام والمسلسلات بحرية، وسجّل الدخول ثم اشترك لتشغيل جميع الأعمال مباشرة.</p>
+      <a href="zexo.html" id="sd-hero-sub-btn" class="sd-sub-cta">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        <span id="sd-hero-sub-btn-text">اشترك الآن ($4.00 / شهر)</span>
+      </a>
     </div>
 
-    <div class="sd-section">
+    <!-- Guest Login Section (visible when signed out) -->
+    <div id="sd-guest-section" class="sd-section">
       <div class="sd-section-title">
-        <span>حالة الاشتراك</span>
-        <span id="sd-sub-badge" class="sd-badge inactive">غير مفعّل</span>
+        <span>تسجيل الدخول</span>
+        <span class="sd-badge inactive">زائر</span>
       </div>
-      <div class="sd-countdown-grid">
-        <div class="sd-time-box">
-          <div id="cd-days" class="sd-time-num">00</div>
-          <div class="sd-time-lbl">يوم</div>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--clr-text-muted);line-height:1.6;">
+        سجّل الدخول بحساب Google لحفظ اشتراكك وتفعيل تشغيل الأفلام والمسلسلات.
+      </p>
+      <button type="button" id="sd-google-login-btn" class="zex-google-btn" style="padding:11px 16px;font-size:0.9rem;">
+        <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        <span>تسجيل الدخول باستخدام Google</span>
+      </button>
+      <div id="sd-auth-error" class="zex-status-banner rejected hidden" style="margin-top:10px;margin-bottom:0;font-size:0.82rem;"></div>
+    </div>
+
+    <!-- Signed-in Profile & Subscription Section (visible when signed in) -->
+    <div id="sd-account-section" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="sd-profile-card">
+        <img id="sd-user-photo" class="sd-avatar" src="" alt="صورة حساب Google">
+        <div class="sd-profile-info">
+          <div id="sd-user-name" class="sd-profile-name">مستخدم Zexflix</div>
+          <div id="sd-user-email" class="sd-profile-email">email@example.com</div>
         </div>
-        <div class="sd-time-box">
-          <div id="cd-hours" class="sd-time-num">00</div>
-          <div class="sd-time-lbl">ساعة</div>
+      </div>
+
+      <div id="sd-receipt-status-box" class="sd-gate-alert pending hidden"></div>
+
+      <div class="sd-section">
+        <div class="sd-section-title">
+          <span>حالة الاشتراك</span>
+          <span id="sd-sub-badge" class="sd-badge inactive">غير مفعّل</span>
         </div>
-        <div class="sd-time-box">
-          <div id="cd-mins" class="sd-time-num">00</div>
-          <div class="sd-time-lbl">دقيقة</div>
+        <div class="sd-countdown-grid">
+          <div class="sd-time-box">
+            <div id="cd-days" class="sd-time-num">00</div>
+            <div class="sd-time-lbl">يوم</div>
+          </div>
+          <div class="sd-time-box">
+            <div id="cd-hours" class="sd-time-num">00</div>
+            <div class="sd-time-lbl">ساعة</div>
+          </div>
+          <div class="sd-time-box">
+            <div id="cd-mins" class="sd-time-num">00</div>
+            <div class="sd-time-lbl">دقيقة</div>
+          </div>
+          <div class="sd-time-box">
+            <div id="cd-secs" class="sd-time-num">00</div>
+            <div class="sd-time-lbl">ثانية</div>
+          </div>
         </div>
-        <div class="sd-time-box">
-          <div id="cd-secs" class="sd-time-num">00</div>
-          <div class="sd-time-lbl">ثانية</div>
+        <div class="sd-detail-row">
+          <span class="sd-detail-label">الباقة</span>
+          <span id="sd-plan-name" class="sd-detail-value">Zexflix - 1 Month</span>
         </div>
-      </div>
-      <div class="sd-detail-row">
-        <span class="sd-detail-label">الباقة</span>
-        <span id="sd-plan-name" class="sd-detail-value">Zexflix - 1 Month</span>
-      </div>
-      <div class="sd-detail-row">
-        <span class="sd-detail-label">القيمة</span>
-        <span id="sd-plan-amount" class="sd-detail-value">$4.00 USD</span>
-      </div>
-      <div class="sd-detail-row">
-        <span class="sd-detail-label">تاريخ البدء</span>
-        <span id="sd-start-date" class="sd-detail-value">—</span>
-      </div>
-      <div class="sd-detail-row">
-        <span class="sd-detail-label">تاريخ الانتهاء</span>
-        <span id="sd-end-date" class="sd-detail-value">—</span>
+        <div class="sd-detail-row">
+          <span class="sd-detail-label">القيمة</span>
+          <span id="sd-plan-amount" class="sd-detail-value">$4.00 USD</span>
+        </div>
+        <div class="sd-detail-row">
+          <span class="sd-detail-label">تاريخ البدء</span>
+          <span id="sd-start-date" class="sd-detail-value">—</span>
+        </div>
+        <div class="sd-detail-row">
+          <span class="sd-detail-label">تاريخ الانتهاء</span>
+          <span id="sd-end-date" class="sd-detail-value">—</span>
+        </div>
       </div>
     </div>
   </div>
-  <div class="sd-footer-actions">
-    <a href="zexo.html" class="btn primary" style="width:100%;padding:11px 16px;">
-      <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
+  <div id="sd-footer-actions" class="sd-footer-actions hidden">
+    <a href="zexo.html" class="sd-sub-cta" style="padding:10px 14px;font-size:0.86rem;">
+      <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
       <span>تجديد / إدارة الاشتراك</span>
     </a>
     <button type="button" id="sd-logout-btn" class="btn" style="width:100%;padding:10px 16px;">
@@ -2680,6 +2905,9 @@ async function openDetail(item) {
 }
 
 function openTrailerPlayer(item, ytKey) {
+  if (typeof window.zexCheckCanPlay === 'function' && !window.zexCheckCanPlay(item)) {
+    return;
+  }
   stopPlayer();
   activePlayerItem = item;
   hide($('#home-screen'));
@@ -2976,6 +3204,9 @@ async function verifyAndLoadPlayerMediaList(item, season = 1, episode = 1) {
 }
 
 function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
+  if (typeof window.zexCheckCanPlay === 'function' && !window.zexCheckCanPlay(item)) {
+    return;
+  }
   stopPlayer();
   activePlayerItem = item;
   hide($('#home-screen'));
@@ -3317,15 +3548,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const loadingOverlay = document.getElementById('zex-loading-overlay');
   const authOverlay = document.getElementById('zex-auth-overlay');
   const subLockOverlay = document.getElementById('zex-sub-lock-overlay');
-  const authErrorBox = document.getElementById('zex-auth-error');
-  const lockStatusBox = document.getElementById('zex-lock-status-box');
+  if (loadingOverlay) loadingOverlay.classList.add('hidden');
+  if (authOverlay) authOverlay.classList.add('hidden');
+  if (subLockOverlay) subLockOverlay.classList.add('hidden');
 
   const settingsToggleBtn = document.getElementById('settings-toggle-btn');
   const settingsDrawer = document.getElementById('settings-drawer');
   const settingsBackdrop = document.getElementById('settings-backdrop');
   const settingsCloseBtn = document.getElementById('settings-close-btn');
 
+  const sdGuestSection = document.getElementById('sd-guest-section');
+  const sdAccountSection = document.getElementById('sd-account-section');
+  const sdFooterActions = document.getElementById('sd-footer-actions');
+  const sdGateAlert = document.getElementById('sd-gate-alert');
+  const sdAuthError = document.getElementById('sd-auth-error');
+  const sdReceiptBox = document.getElementById('sd-receipt-status-box');
+  const sdHeroHeading = document.getElementById('sd-hero-heading');
+  const sdHeroDesc = document.getElementById('sd-hero-desc');
+  const sdHeroSubBtnText = document.getElementById('sd-hero-sub-btn-text');
+
+  let currentUser = null;
   let currentSub = null;
+  let currentReceipt = null;
   let countdownTimer = null;
   let subRef = null;
   let rcRef = null;
@@ -3338,6 +3582,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
+  }
+
+  function isSubActive() {
+    return Boolean(currentUser && currentSub && currentSub.status === 'active' && Number(currentSub.expiresAt) > Date.now());
   }
 
   function formatDateAr(ms) {
@@ -3359,27 +3607,80 @@ document.addEventListener('DOMContentLoaded', () => {
     return String(Math.max(0, Math.floor(n))).padStart(2, '0');
   }
 
+  function showDrawerAlert(msg, kind) {
+    if (!sdGateAlert) return;
+    if (!msg) {
+      sdGateAlert.classList.add('hidden');
+      return;
+    }
+    sdGateAlert.className = 'sd-gate-alert' + (kind === 'pending' ? ' pending' : '');
+    sdGateAlert.textContent = msg;
+    sdGateAlert.classList.remove('hidden');
+  }
+
+  function openSettingsDrawer(alertMsg, alertKind) {
+    if (alertMsg) showDrawerAlert(alertMsg, alertKind);
+    settingsDrawer.classList.add('open');
+    settingsBackdrop.classList.add('open');
+    if (settingsToggleBtn) settingsToggleBtn.classList.remove('pulse-attention');
+    refreshLucide();
+  }
+
+  function closeSettingsDrawer() {
+    settingsDrawer.classList.remove('open');
+    settingsBackdrop.classList.remove('open');
+  }
+
+  // Called before opening player or trailer
+  window.zexCheckCanPlay = function () {
+    if (!currentUser) {
+      if (settingsToggleBtn) settingsToggleBtn.classList.add('pulse-attention');
+      openSettingsDrawer('لتشغيل الأفلام والمسلسلات، يرجى تسجيل الدخول بحساب Google أولاً من هنا.');
+      if (typeof toast === 'function') toast('يرجى تسجيل الدخول بحساب Google أولاً');
+      return false;
+    }
+    if (!isSubActive()) {
+      if (settingsToggleBtn) settingsToggleBtn.classList.add('pulse-attention');
+      if (currentReceipt && currentReceipt.status === 'pending') {
+        openSettingsDrawer('إيصالك قيد المراجعة الآن من الإدارة. فور الموافقة سيفتح التشغيل تلقائياً.', 'pending');
+      } else {
+        openSettingsDrawer('تم تسجيل دخولك بنجاح! يرجى تفعيل الاشتراك الشهري ($4.00) لتشغيل الأفلام والمسلسلات.');
+      }
+      if (typeof toast === 'function') toast('يجب تفعيل الاشتراك الشهري لتشغيل المحتوى');
+      return false;
+    }
+    return true;
+  };
+
   function updateCountdownUI() {
     const cdDays = document.getElementById('cd-days');
     const cdHours = document.getElementById('cd-hours');
     const cdMins = document.getElementById('cd-mins');
     const cdSecs = document.getElementById('cd-secs');
     const badge = document.getElementById('sd-sub-badge');
+    if (!cdDays || !badge) return;
 
     const expiresAt = currentSub ? Number(currentSub.expiresAt || 0) : 0;
-    const isActive = currentSub && currentSub.status === 'active' && expiresAt > Date.now();
+    const active = currentSub && currentSub.status === 'active' && expiresAt > Date.now();
 
-    if (!isActive) {
+    if (!active) {
       cdDays.textContent = '00';
       cdHours.textContent = '00';
       cdMins.textContent = '00';
       cdSecs.textContent = '00';
+      badge.className = 'sd-badge inactive';
+      badge.textContent = (expiresAt > 0 && expiresAt <= Date.now()) ? 'منتهي' : 'غير مفعّل';
+      if (sdHeroHeading) sdHeroHeading.textContent = 'اشترك لتفعيل التشغيل';
+      if (sdHeroDesc) sdHeroDesc.textContent = 'اشتراك شهري واحد ($4.00) يفتح لك مشاهدة جميع الأفلام والمسلسلات فوراً.';
+      if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
+      // Stop playback immediately if subscription expires while watching
       if (expiresAt > 0 && expiresAt <= Date.now()) {
-        badge.className = 'sd-badge inactive';
-        badge.textContent = 'منتهي';
-        // Lock app when subscription expires in real time
-        document.body.classList.add('zex-locked');
-        subLockOverlay.classList.remove('hidden');
+        const playerScreen = document.getElementById('player-screen');
+        if (playerScreen && !playerScreen.classList.contains('hidden')) {
+          if (typeof stopPlayer === 'function') stopPlayer();
+          if (typeof showHome === 'function') showHome();
+          openSettingsDrawer('انتهت مدة اشتراكك. يرجى التجديد لمواصلة المشاهدة.');
+        }
       }
       return;
     }
@@ -3396,20 +3697,17 @@ document.addEventListener('DOMContentLoaded', () => {
     cdSecs.textContent = pad2(secs);
     badge.className = 'sd-badge active';
     badge.textContent = 'مفعّل';
+    if (sdHeroHeading) sdHeroHeading.textContent = 'اشتراكك مفعّل';
+    if (sdHeroDesc) sdHeroDesc.textContent = 'يمكنك مشاهدة جميع الأفلام والمسلسلات دون قيود طوال فترة اشتراكك.';
+    if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'تمديد الاشتراك شهر إضافي';
   }
 
-  function openSettingsDrawer() {
-    settingsDrawer.classList.add('open');
-    settingsBackdrop.classList.add('open');
-    refreshLucide();
+  if (settingsToggleBtn) {
+    settingsToggleBtn.addEventListener('click', () => {
+      showDrawerAlert('');
+      openSettingsDrawer();
+    });
   }
-
-  function closeSettingsDrawer() {
-    settingsDrawer.classList.remove('open');
-    settingsBackdrop.classList.remove('open');
-  }
-
-  if (settingsToggleBtn) settingsToggleBtn.addEventListener('click', openSettingsDrawer);
   if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettingsDrawer);
   if (settingsBackdrop) settingsBackdrop.addEventListener('click', closeSettingsDrawer);
 
@@ -3419,61 +3717,71 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Google Sign-In
-  const loginBtn = document.getElementById('zex-google-login-btn');
-  if (loginBtn) {
-    loginBtn.addEventListener('click', async () => {
-      authErrorBox.classList.add('hidden');
-      loginBtn.disabled = true;
+  // Google Sign-In button inside Side Settings Drawer
+  const drawerLoginBtn = document.getElementById('sd-google-login-btn');
+  if (drawerLoginBtn) {
+    drawerLoginBtn.addEventListener('click', async () => {
+      sdAuthError.classList.add('hidden');
+      drawerLoginBtn.disabled = true;
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         await auth.signInWithPopup(provider);
+        showDrawerAlert('');
+        if (typeof toast === 'function') toast('تم تسجيل الدخول بنجاح');
       } catch (err) {
-        authErrorBox.textContent = 'تعذّر تسجيل الدخول: ' + (err.message || err.code);
-        authErrorBox.classList.remove('hidden');
+        sdAuthError.textContent = 'تعذّر تسجيل الدخول: ' + (err.message || err.code);
+        sdAuthError.classList.remove('hidden');
       } finally {
-        loginBtn.disabled = false;
+        drawerLoginBtn.disabled = false;
       }
     });
   }
 
   async function doLogout() {
-    closeSettingsDrawer();
     if (subRef) { subRef.off(); subRef = null; }
     if (rcRef) { rcRef.off(); rcRef = null; }
     if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
     await auth.signOut();
+    if (typeof stopPlayer === 'function') stopPlayer();
+    if (typeof showHome === 'function') showHome();
+    if (typeof toast === 'function') toast('تم تسجيل الخروج');
   }
 
-  document.getElementById('zex-lock-logout-btn').addEventListener('click', doLogout);
-  document.getElementById('sd-logout-btn').addEventListener('click', doLogout);
+  const sdLogoutBtn = document.getElementById('sd-logout-btn');
+  if (sdLogoutBtn) sdLogoutBtn.addEventListener('click', doLogout);
 
   auth.onAuthStateChanged((user) => {
-    loadingOverlay.classList.add('hidden');
     if (subRef) { subRef.off(); subRef = null; }
     if (rcRef) { rcRef.off(); rcRef = null; }
     if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
 
+    currentUser = user || null;
+    currentSub = null;
+    currentReceipt = null;
+    document.body.classList.remove('zex-locked');
+
     if (!user) {
-      currentSub = null;
-      document.body.classList.add('zex-locked');
-      subLockOverlay.classList.add('hidden');
-      authOverlay.classList.remove('hidden');
+      sdGuestSection.classList.remove('hidden');
+      sdAccountSection.classList.add('hidden');
+      sdFooterActions.classList.add('hidden');
+      sdReceiptBox.classList.add('hidden');
+      if (sdHeroHeading) sdHeroHeading.textContent = 'عضوية Zexflix';
+      if (sdHeroDesc) sdHeroDesc.textContent = 'تصفّح الأفلام والمسلسلات بحرية، وسجّل الدخول ثم اشترك لتشغيل جميع الأعمال مباشرة.';
+      if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
       refreshLucide();
       return;
     }
 
-    authOverlay.classList.add('hidden');
+    // Signed in: show account & subscription panel inside drawer
+    sdGuestSection.classList.add('hidden');
+    sdAccountSection.classList.remove('hidden');
+    sdFooterActions.classList.remove('hidden');
 
     const userName = user.displayName || 'مستخدم Zexflix';
     const userEmail = user.email || '';
     const userPhoto = user.photoURL || fallbackAvatar;
 
-    // Populate lock screen & side drawer profile
-    document.getElementById('zex-lock-name').textContent = userName;
-    document.getElementById('zex-lock-email').textContent = userEmail;
-    document.getElementById('zex-lock-photo').src = userPhoto;
     document.getElementById('sd-user-name').textContent = userName;
     document.getElementById('sd-user-email').textContent = userEmail;
     document.getElementById('sd-user-photo').src = userPhoto;
@@ -3498,50 +3806,43 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('sd-start-date').textContent = (sub && sub.startedAt) ? formatDateAr(sub.startedAt) : '—';
       document.getElementById('sd-end-date').textContent = (sub && sub.expiresAt) ? formatDateAr(sub.expiresAt) : '—';
 
-      const isActive = sub && sub.status === 'active' && Number(sub.expiresAt) > Date.now();
-      const badge = document.getElementById('sd-sub-badge');
-
-      if (isActive) {
-        document.body.classList.remove('zex-locked');
-        subLockOverlay.classList.add('hidden');
-        badge.className = 'sd-badge active';
-        badge.textContent = 'مفعّل';
+      if (sub && sub.status === 'active' && Number(sub.expiresAt) > Date.now()) {
+        showDrawerAlert('');
         if (!countdownTimer) {
           countdownTimer = setInterval(updateCountdownUI, 1000);
         }
-        updateCountdownUI();
-      } else {
-        document.body.classList.add('zex-locked');
-        subLockOverlay.classList.remove('hidden');
-        badge.className = 'sd-badge inactive';
-        badge.textContent = (sub && sub.expiresAt && Number(sub.expiresAt) <= Date.now()) ? 'منتهي' : 'غير مفعّل';
-        updateCountdownUI();
       }
+      updateCountdownUI();
       refreshLucide();
     });
 
-    // Listen to user's latest receipt status for lock screen feedback
+    // Listen to user's latest receipt status
     rcRef = db.ref('zexflix_receipts').orderByChild('uid').equalTo(user.uid);
     rcRef.on('value', (snap) => {
       const val = snap.val();
       if (!val) {
-        lockStatusBox.classList.add('hidden');
+        currentReceipt = null;
+        sdReceiptBox.classList.add('hidden');
         return;
       }
       const list = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       const latest = list[0];
-      if (!latest) return;
+      currentReceipt = latest || null;
+      if (!latest) {
+        sdReceiptBox.classList.add('hidden');
+        return;
+      }
 
       if (latest.status === 'pending') {
-        lockStatusBox.className = 'zex-status-banner pending';
-        lockStatusBox.textContent = 'إيصال الدفع الخاص بك قيد المراجعة الآن من الإدارة. سيُفتح الموقع تلقائياً فور الموافقة.';
-        lockStatusBox.classList.remove('hidden');
+        sdReceiptBox.className = 'sd-gate-alert pending';
+        sdReceiptBox.textContent = 'إيصال الدفع قيد المراجعة الآن من الإدارة. سيُفتح التشغيل تلقائياً فور الموافقة.';
+        sdReceiptBox.classList.remove('hidden');
       } else if (latest.status === 'rejected') {
-        lockStatusBox.className = 'zex-status-banner rejected';
-        lockStatusBox.textContent = 'تم رفض آخر إيصال دفع.' + (latest.adminNote ? ' السبب: ' + latest.adminNote : ' يرجى إعادة إرفاق صورة واضحة.');
-        lockStatusBox.classList.remove('hidden');
+        sdReceiptBox.className = 'sd-gate-alert';
+        sdReceiptBox.textContent = 'تم رفض آخر إيصال دفع.' + (latest.adminNote ? ' السبب: ' + latest.adminNote : ' يرجى إعادة إرفاق صورة واضحة.');
+        sdReceiptBox.classList.remove('hidden');
       } else {
-        lockStatusBox.classList.add('hidden');
+        sdReceiptBox.classList.add('hidden');
       }
     });
   });
