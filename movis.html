@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1778,6 +1777,169 @@ body.dark .sd-ads-nav-btn {
   border-color: var(--clr-border-dark);
 }
 
+
+/* === Square Crossfade Ads (4s if >=3, static if <=2), Subscribe Invite & Support/AI Buttons === */
+.sd-ads-viewport.is-square {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, #101326, #1d1634);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+.sd-ads-viewport.is-square .sd-ad-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.06);
+  transition: opacity 0.85s ease, transform 0.95s ease, visibility 0.85s ease;
+  animation: none !important;
+}
+.sd-ads-viewport.is-square .sd-ad-card.active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  z-index: 2;
+}
+.sd-ads-viewport.is-square .sd-ad-img-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.sd-ads-viewport.is-square .sd-ad-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sd-ads-viewport.is-square .sd-ad-body {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(10, 12, 26, 0.94) 0%, rgba(10, 12, 26, 0.68) 65%, transparent 100%);
+  padding: 24px 14px 14px;
+}
+
+/* Static mode for 1 or 2 ads */
+.sd-ads-static-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.sd-ads-static-grid.cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.sd-ads-static-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, #101326, #1d1634);
+  text-decoration: none;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+}
+.sd-ads-static-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sd-ads-static-card .sd-ad-body {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(10, 12, 26, 0.94) 0%, rgba(10, 12, 26, 0.55) 70%, transparent 100%);
+  padding: 18px 10px 10px;
+}
+.sd-ads-static-card .sd-ad-title { font-size: 0.82rem; }
+.sd-ads-static-card .sd-ad-text { font-size: 0.72rem; }
+
+/* Elegant Invite-to-Subscribe Callout */
+.sd-invite-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 14px 14px 13px;
+  background: linear-gradient(135deg, rgba(255, 107, 107, 0.14), rgba(78, 205, 196, 0.12));
+  border: 1px solid rgba(255, 107, 107, 0.34);
+  text-align: center;
+}
+.sd-invite-box h4 {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--clr-text);
+}
+body.dark .sd-invite-box h4 { color: #fff; }
+.sd-invite-box p {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--clr-text-muted);
+}
+body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
+.sd-invite-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(95deg, #ff6b6b, #ff8e53);
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.32);
+}
+
+/* Support (WhatsApp) & AI Advisor side-by-side buttons */
+.sd-quick-support-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sd-action-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 10px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: #fff;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.sd-action-pill:hover {
+  transform: translateY(-2px);
+}
+.sd-action-pill.whatsapp {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.28);
+}
+.sd-action-pill.ai-advisor {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.28);
+}
+
 </style>
 </head>
 <body>
@@ -2004,6 +2166,30 @@ body.dark .sd-ads-nav-btn {
         <div id="sd-ads-dots" style="display:flex;align-items:center;gap:5px;"></div>
         <button type="button" class="sd-ads-nav-btn" id="sd-ads-next" title="التالي">›</button>
       </div>
+    </div>
+
+    <!-- Elegant Invite to Subscribe Box -->
+    <div id="sd-invite-box" class="sd-invite-box">
+      <h4>استمتع بتجربة Zexflix الكاملة</h4>
+      <p>أحدث الأفلام والمسلسلات في مكان واحد مع سيرفرات متعددة وتحديث مستمر يومياً بسعر $4.00 شهرياً فقط.</p>
+      <a href="zexo.html" class="sd-invite-link">
+        <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+        <span>فعّل اشتراكك الآن</span>
+      </a>
+    </div>
+
+    <!-- Quick Support (WhatsApp) & AI Advisor Buttons -->
+    <div class="sd-quick-support-row">
+      <a href="https://wa.me/90524678123" target="_blank" rel="noopener noreferrer" class="sd-action-pill whatsapp">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.1-.23-.17-.48-.29z"/>
+        </svg>
+        <span>الدعم الفني واتساب</span>
+      </a>
+      <a href="sfadai.html" class="sd-action-pill ai-advisor">
+        <i data-lucide="bot" style="width:16px;height:16px;"></i>
+        <span>مستشار الذكاء</span>
+      </a>
     </div>
   </div>
   <div id="sd-footer-actions" class="sd-footer-actions hidden">
@@ -4144,23 +4330,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function startAdRotation() {
     stopAdRotation();
-    if (adsList.length > 1) {
-      adTimer = setInterval(() => showAdAt(adIdx + 1), 4500);
+    // Auto-rotate every 4 seconds ONLY when there are 3 or more images (up to 4)
+    if (adsList.length >= 3) {
+      adTimer = setInterval(() => showAdAt(adIdx + 1), 4000);
     }
   }
 
   function renderDrawerAds(items) {
-    adsList = items || [];
+    adsList = (items || []).slice(0, 4);
     stopAdRotation();
     if (!sdAdsSection || !sdAdsViewport) return;
 
     if (adsList.length === 0) {
       sdAdsSection.classList.add('hidden');
       sdAdsViewport.innerHTML = '';
+      sdAdsControls.classList.add('hidden');
       return;
     }
 
     sdAdsSection.classList.remove('hidden');
+
+    // 1 or 2 images: STATIC layout (no rotation)
+    if (adsList.length <= 2) {
+      sdAdsViewport.classList.remove('is-square');
+      sdAdsViewport.style.background = 'transparent';
+      sdAdsViewport.style.border = 'none';
+      sdAdsViewport.style.boxShadow = 'none';
+      sdAdsControls.classList.add('hidden');
+      sdAdsDots.innerHTML = '';
+      if (sdAdsCounter) sdAdsCounter.textContent = adsList.length === 1 ? 'إعلان' : 'إعلانان';
+
+      const gridClass = adsList.length === 2 ? 'sd-ads-static-grid cols-2' : 'sd-ads-static-grid';
+      sdAdsViewport.innerHTML = `<div class="${gridClass}">` + adsList.map((ad) => {
+        const hasImg = Boolean(ad.imageData);
+        const hasTitle = Boolean((ad.title || '').trim());
+        const hasText = Boolean((ad.text || '').trim());
+        const badge = (ad.badge || '').trim();
+        const link = safeAdUrl(ad.linkUrl);
+        const tag = link ? 'a' : 'div';
+        const linkAttrs = link
+          ? `href="${safeAdHtml(link)}" ${/^https?:\/\//i.test(link) ? 'target="_blank" rel="noopener noreferrer"' : ''}`
+          : '';
+        return `<${tag} class="sd-ads-static-card" ${linkAttrs}>
+          ${hasImg ? `<img src="${ad.imageData}" alt="${safeAdHtml(ad.title || 'إعلان Zexflix')}" loading="lazy">` : ''}
+          ${badge ? `<span class="sd-ad-badge">${safeAdHtml(badge)}</span>` : ''}
+          ${(hasTitle || hasText || link) ? `
+            <div class="sd-ad-body">
+              ${hasTitle ? `<h4 class="sd-ad-title">${safeAdHtml(ad.title)}</h4>` : ''}
+              ${hasText ? `<p class="sd-ad-text">${safeAdHtml(ad.text)}</p>` : ''}
+              ${link ? `<span class="sd-ad-link-hint">المزيد ←</span>` : ''}
+            </div>
+          ` : ''}
+        </${tag}>`;
+      }).join('') + `</div>`;
+      refreshLucide();
+      return;
+    }
+
+    // 3 or 4 images: SQUARE crossfade animation switching every 4 seconds
+    sdAdsViewport.classList.add('is-square');
+    sdAdsViewport.style.background = '';
+    sdAdsViewport.style.border = '';
+    sdAdsViewport.style.boxShadow = '';
+
     sdAdsViewport.innerHTML = adsList.map((ad, i) => {
       const hasImg = Boolean(ad.imageData);
       const hasTitle = Boolean((ad.title || '').trim());
@@ -4190,21 +4422,16 @@ document.addEventListener('DOMContentLoaded', () => {
       </${tag}>`;
     }).join('');
 
-    if (adsList.length > 1) {
-      sdAdsControls.classList.remove('hidden');
-      sdAdsDots.innerHTML = adsList.map((_, i) =>
-        `<button type="button" class="sd-ad-dot ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="إعلان ${i + 1}"></button>`
-      ).join('');
-      sdAdsDots.querySelectorAll('.sd-ad-dot').forEach(btn => {
-        btn.addEventListener('click', () => {
-          showAdAt(Number(btn.dataset.i) || 0);
-          startAdRotation();
-        });
+    sdAdsControls.classList.remove('hidden');
+    sdAdsDots.innerHTML = adsList.map((_, i) =>
+      `<button type="button" class="sd-ad-dot ${i === 0 ? 'active' : ''}" data-i="${i}" aria-label="إعلان ${i + 1}"></button>`
+    ).join('');
+    sdAdsDots.querySelectorAll('.sd-ad-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        showAdAt(Number(btn.dataset.i) || 0);
+        startAdRotation();
       });
-    } else {
-      sdAdsControls.classList.add('hidden');
-      sdAdsDots.innerHTML = '';
-    }
+    });
 
     adIdx = 0;
     showAdAt(0);
