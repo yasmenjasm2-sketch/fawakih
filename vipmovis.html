@@ -213,6 +213,154 @@ header {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 4000;
 }
+
+/* === Ads / Announcements Manager Styles === */
+.ads-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 430px) 1fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .ads-layout { grid-template-columns: 1fr; }
+}
+.ads-form-card {
+  background: var(--clr-card, rgba(25,28,48,0.94));
+  border: 1px solid var(--clr-border, rgba(255,255,255,0.1));
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ads-form-card h3 { margin: 0 0 4px; font-size: 1.08rem; }
+.ads-field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+  opacity: 0.88;
+}
+.ads-field input[type="text"],
+.ads-field input[type="url"],
+.ads-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(15,17,32,0.55);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 10px 12px;
+  outline: none;
+}
+.ads-field textarea { min-height: 78px; resize: vertical; }
+.ads-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(255,107,107,0.45);
+  background: rgba(255,107,107,0.08);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: center;
+}
+.ads-preview-card {
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #101326, #16122a);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #fff;
+}
+.ads-preview-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #1e223d;
+  overflow: hidden;
+}
+.ads-preview-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ads-preview-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+  color: #fff;
+}
+.ads-preview-body { padding: 11px 13px; }
+.ads-preview-body h4 { margin: 0 0 4px; font-size: 0.92rem; }
+.ads-preview-body p { margin: 0; font-size: 0.8rem; opacity: 0.82; white-space: pre-line; line-height: 1.55; }
+.ads-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+.ad-admin-card {
+  background: var(--clr-card, rgba(25,28,48,0.94));
+  border: 1px solid var(--clr-border, rgba(255,255,255,0.1));
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ad-admin-card.is-hidden { opacity: 0.58; }
+.ad-admin-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  margin-top: auto;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+
+.quick-ads-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: rgba(25, 28, 48, 0.85);
+  border: 1px solid rgba(255, 107, 107, 0.28);
+}
+.quick-ads-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quick-ad-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: #14172b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  text-align: center;
+  cursor: pointer;
+}
+.quick-ad-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 </style>
 </head>
 <body>
@@ -236,6 +384,7 @@ header {
       </div>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button type="button" id="quick-attach-ad-btn" class="btn primary"><i data-lucide="image-plus" style="width:16px;height:16px;"></i> إرفاق إعلان كصورة</button>
       <a href="movis.html" class="btn"><i data-lucide="film" style="width:15px;height:15px;"></i> فتح الأفلام</a>
       <a href="zexo.html" class="btn"><i data-lucide="credit-card" style="width:15px;height:15px;"></i> صفحة الدفع</a>
       <button id="admin-logout-btn" class="btn reject">خروج</button>
@@ -249,14 +398,83 @@ header {
     <div class="stat-card"><strong id="stat-active" style="color:var(--clr-accent);">0</strong><span>مشتركون نشطون حالياً</span></div>
   </div>
 
+  <div class="quick-ads-bar" id="quick-ads-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <strong style="font-size:0.88rem;">الإعلانات المعروضة في زر الترس (<span id="quick-ads-count">0</span>/4):</strong>
+      <div class="quick-ads-thumbs" id="quick-ads-thumbs"></div>
+    </div>
+    <button type="button" id="strip-attach-ad-btn" class="btn primary" style="padding:7px 14px;font-size:0.82rem;">
+      <i data-lucide="image-plus" style="width:15px;height:15px;"></i>
+      إضافة / إدارة الإعلانات
+    </button>
+  </div>
+
   <div class="tabs">
     <button class="tab-btn active" data-tab="pending">قيد المراجعة</button>
     <button class="tab-btn" data-tab="approved">المقبولة</button>
     <button class="tab-btn" data-tab="rejected">المرفوضة</button>
     <button class="tab-btn" data-tab="users">المشتركون والمستخدمون</button>
+    <button class="tab-btn" data-tab="ads">الإعلانات والبنرات</button>
   </div>
 
   <div id="content-grid" class="grid"></div>
+  <div id="ads-panel" class="hidden">
+    <div class="ads-layout">
+      <div class="ads-form-card">
+        <h3>إضافة إعلان جديد للترس الجانبي</h3>
+        <div class="ads-field">
+          <label for="ad-image-input">صورة الإعلان (اختياري)</label>
+          <label class="ads-upload-box" for="ad-image-input">
+            <i data-lucide="image-plus" style="width:18px;height:18px;"></i>
+            <span id="ad-file-label">اختر صورة من الجهاز أو المعرض</span>
+          </label>
+          <input type="file" id="ad-image-input" accept="image/*" class="hidden">
+          <button type="button" id="ad-clear-img-btn" class="btn hidden" style="margin-top:8px;padding:6px 12px;font-size:0.78rem;">إزالة الصورة</button>
+        </div>
+        <div class="ads-field">
+          <label for="ad-badge-input">شارة صغيرة على الإعلان (اختياري)</label>
+          <input type="text" id="ad-badge-input" placeholder="مثال: جديد • عرض خاص • إعلان">
+        </div>
+        <div class="ads-field">
+          <label for="ad-title-input">عنوان الإعلان (اختياري)</label>
+          <input type="text" id="ad-title-input" placeholder="مثال: خصم خاص أو فيلم جديد وصل الآن">
+        </div>
+        <div class="ads-field">
+          <label for="ad-text-input">نص الإعلان (اختياري)</label>
+          <textarea id="ad-text-input" placeholder="اكتب وصفاً جميلاً يظهر تحت الصورة في قائمة الترس الجانبية..."></textarea>
+        </div>
+        <div class="ads-field">
+          <label for="ad-link-input">رابط عند الضغط (اختياري)</label>
+          <input type="text" id="ad-link-input" placeholder="مثال: zexo.html أو https://...">
+        </div>
+
+        <div class="ads-field">
+          <label>معاينة مباشرة كما سيظهر للمستخدم:</label>
+          <div class="ads-preview-card" id="ad-live-preview">
+            <div class="ads-preview-img-wrap hidden" id="ad-prev-img-wrap">
+              <img id="ad-prev-img" src="" alt="معاينة">
+              <span class="ads-preview-badge hidden" id="ad-prev-badge"></span>
+            </div>
+            <div class="ads-preview-body">
+              <span class="ads-preview-badge hidden" id="ad-prev-badge-inline" style="position:static;display:inline-block;margin-bottom:6px;"></span>
+              <h4 id="ad-prev-title">عنوان الإعلان</h4>
+              <p id="ad-prev-text">اكتب نص الإعلان أو أرفق صورة للمعاينة...</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="ad-publish-btn" class="btn primary" style="width:100%;padding:11px 16px;">
+          <i data-lucide="send" style="width:16px;height:16px;"></i>
+          <span>نشر الإعلان الآن</span>
+        </button>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">الإعلانات المنشورة (<span id="ads-count-badge">0</span>)</h3>
+        <div id="ads-list-grid" class="ads-list-grid"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="lightbox" class="lightbox hidden"><img id="lightbox-img" src="" alt="إيصال"></div>
@@ -393,6 +611,15 @@ async function revokeUser(uid) {
 function render() {
   updateStats();
   const grid = $('#content-grid');
+  const adsPanel = $('#ads-panel');
+  if (activeTab === 'ads') {
+    hide(grid);
+    if (adsPanel) show(adsPanel);
+    renderAdsAdmin();
+    return;
+  }
+  show(grid);
+  if (adsPanel) hide(adsPanel);
   grid.innerHTML = '';
 
   if (activeTab === 'users') {
@@ -500,6 +727,11 @@ function startListening() {
     usersMap = snap.val() || {};
     render();
   });
+  db.ref('zexflix_ads').on('value', snap => {
+    adsMap = snap.val() || {};
+    refreshQuickAdsStrip();
+    if (activeTab === 'ads') renderAdsAdmin();
+  });
 }
 
 auth.onAuthStateChanged(user => {
@@ -547,6 +779,249 @@ $$('.tab-btn').forEach(btn => {
 
 $('#lightbox').addEventListener('click', () => hide($('#lightbox')));
 refreshIcons();
+
+
+let adsMap = {};
+let pendingAdImageData = '';
+
+function compressAdImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('ملف الصورة غير صالح'));
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updateAdPreview() {
+  const title = ($('#ad-title-input')?.value || '').trim();
+  const text = ($('#ad-text-input')?.value || '').trim();
+  const badge = ($('#ad-badge-input')?.value || '').trim();
+
+  const imgWrap = $('#ad-prev-img-wrap');
+  const prevImg = $('#ad-prev-img');
+  const prevBadge = $('#ad-prev-badge');
+  const prevBadgeInline = $('#ad-prev-badge-inline');
+
+  if (pendingAdImageData) {
+    prevImg.src = pendingAdImageData;
+    show(imgWrap);
+    hide(prevBadgeInline);
+    if (badge) { prevBadge.textContent = badge; show(prevBadge); } else hide(prevBadge);
+  } else {
+    hide(imgWrap);
+    hide(prevBadge);
+    if (badge) { prevBadgeInline.textContent = badge; show(prevBadgeInline); } else hide(prevBadgeInline);
+  }
+
+  $('#ad-prev-title').textContent = title || 'عنوان الإعلان';
+  $('#ad-prev-text').textContent = text || (pendingAdImageData ? '' : 'اكتب نص الإعلان أو أرفق صورة للمعاينة...');
+}
+
+function renderAdsAdmin() {
+  const listEl = $('#ads-list-grid');
+  if (!listEl) return;
+  const items = Object.values(adsMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const badgeEl = $('#ads-count-badge');
+  if (badgeEl) badgeEl.textContent = String(items.length);
+
+  listEl.innerHTML = '';
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="empty">لا توجد إعلانات منشورة بعد. أضف أول إعلان من النموذج بجانبه.</div>';
+    return;
+  }
+
+  items.forEach(ad => {
+    const isActive = ad.active !== false;
+    const card = document.createElement('div');
+    card.className = 'ad-admin-card' + (isActive ? '' : ' is-hidden');
+    card.innerHTML = `
+      ${ad.imageData ? `
+        <div class="ads-preview-img-wrap">
+          <img src="${ad.imageData}" alt="${esc(ad.title || '')}" style="cursor:zoom-in;" class="ad-zoom-img">
+          ${ad.badge ? `<span class="ads-preview-badge">${esc(ad.badge)}</span>` : ''}
+        </div>
+      ` : ''}
+      <div class="ads-preview-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <strong style="font-size:0.9rem;">${esc(ad.title || 'بدون عنوان')}</strong>
+          <span style="font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:${isActive ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'};color:${isActive ? '#34d399' : '#fca5a5'};">${isActive ? 'ظاهر' : 'مخفي'}</span>
+        </div>
+        ${ad.text ? `<p>${esc(ad.text)}</p>` : ''}
+        ${ad.linkUrl ? `<small style="display:block;margin-top:6px;color:#7ae5dd;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ad.linkUrl)}</small>` : ''}
+      </div>
+      <div class="ad-admin-actions">
+        <button type="button" class="btn ad-toggle-btn" style="flex:1;padding:7px 10px;font-size:0.8rem;">${isActive ? 'إخفاء' : 'إظهار'}</button>
+        <button type="button" class="btn danger ad-del-btn" style="padding:7px 12px;font-size:0.8rem;">حذف</button>
+      </div>
+    `;
+    const zimg = card.querySelector('.ad-zoom-img');
+    if (zimg) {
+      zimg.addEventListener('click', () => {
+        $('#lightbox-img').src = ad.imageData;
+        show($('#lightbox'));
+      });
+    }
+    card.querySelector('.ad-toggle-btn').addEventListener('click', async () => {
+      await db.ref(`zexflix_ads/${ad.id}/active`).set(!isActive);
+      toast(!isActive ? 'تم إظهار الإعلان' : 'تم إخفاء الإعلان');
+    });
+    card.querySelector('.ad-del-btn').addEventListener('click', async () => {
+      if (!confirm('هل تريد حذف هذا الإعلان نهائياً؟')) return;
+      await db.ref(`zexflix_ads/${ad.id}`).remove();
+      toast('تم حذف الإعلان');
+    });
+    listEl.appendChild(card);
+  });
+}
+
+// Wire Ads UI events
+const adImgInput = $('#ad-image-input');
+if (adImgInput) {
+  adImgInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      $('#ad-file-label').textContent = 'جاري ضغط الصورة...';
+      pendingAdImageData = await compressAdImage(file);
+      $('#ad-file-label').textContent = 'تم اختيار الصورة ✓ (' + file.name + ')';
+      show($('#ad-clear-img-btn'));
+      updateAdPreview();
+    } catch (err) {
+      toast(err.message || 'فشل تحميل الصورة');
+      $('#ad-file-label').textContent = 'اختر صورة من الجهاز أو المعرض';
+    }
+  });
+}
+const adClearBtn = $('#ad-clear-img-btn');
+if (adClearBtn) {
+  adClearBtn.addEventListener('click', () => {
+    pendingAdImageData = '';
+    if (adImgInput) adImgInput.value = '';
+    $('#ad-file-label').textContent = 'اختر صورة من الجهاز أو المعرض';
+    hide(adClearBtn);
+    updateAdPreview();
+  });
+}
+['#ad-title-input', '#ad-text-input', '#ad-badge-input'].forEach(sel => {
+  const el = $(sel);
+  if (el) el.addEventListener('input', updateAdPreview);
+});
+const adPublishBtn = $('#ad-publish-btn');
+if (adPublishBtn) {
+  adPublishBtn.addEventListener('click', async () => {
+    const title = ($('#ad-title-input').value || '').trim();
+    const text = ($('#ad-text-input').value || '').trim();
+    const badge = ($('#ad-badge-input').value || '').trim();
+    const linkUrl = ($('#ad-link-input').value || '').trim();
+
+    if (!pendingAdImageData && !title && !text) {
+      toast('أرفق صورة أو اكتب عنواناً/نصاً للإعلان أولاً');
+      return;
+    }
+
+    adPublishBtn.disabled = true;
+    try {
+      const ref = db.ref('zexflix_ads').push();
+      await ref.set({
+        id: ref.key,
+        title,
+        text,
+        badge,
+        linkUrl,
+        imageData: pendingAdImageData,
+        active: true,
+        createdAt: Date.now(),
+        createdBy: (currentAdmin && currentAdmin.email) || ''
+      });
+      pendingAdImageData = '';
+      if (adImgInput) adImgInput.value = '';
+      $('#ad-title-input').value = '';
+      $('#ad-text-input').value = '';
+      $('#ad-badge-input').value = '';
+      $('#ad-link-input').value = '';
+      $('#ad-file-label').textContent = 'اختر صورة من الجهاز أو المعرض';
+      if (adClearBtn) hide(adClearBtn);
+      updateAdPreview();
+      toast('تم نشر الإعلان بنجاح — سيظهر الآن في زر الترس بموقع الأفلام!');
+    } catch (err) {
+      toast('تعذّر نشر الإعلان: ' + (err.message || err.code));
+    } finally {
+      adPublishBtn.disabled = false;
+    }
+  });
+}
+
+
+
+function refreshQuickAdsStrip() {
+  const thumbs = $('#quick-ads-thumbs');
+  const countEl = $('#quick-ads-count');
+  if (!thumbs || !countEl) return;
+  const active = Object.values(adsMap)
+    .filter(a => a && a.active !== false && (a.imageData || a.title || a.text))
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, 4);
+  countEl.textContent = String(active.length);
+  thumbs.innerHTML = '';
+  if (active.length === 0) {
+    thumbs.innerHTML = '<small style="opacity:0.65;">لا توجد صور إعلانية مرفقة حالياً</small>';
+    return;
+  }
+  active.forEach(ad => {
+    const box = document.createElement('div');
+    box.className = 'quick-ad-thumb';
+    box.title = ad.title || ad.text || 'إعلان';
+    if (ad.imageData) {
+      box.innerHTML = `<img src="${ad.imageData}" alt="">`;
+    } else {
+      box.textContent = (ad.title || 'نص').slice(0, 8);
+    }
+    box.addEventListener('click', () => {
+      if (ad.imageData) {
+        $('#lightbox-img').src = ad.imageData;
+        show($('#lightbox'));
+      }
+    });
+    thumbs.appendChild(box);
+  });
+}
+
+function openAdsTabAndPickImage(triggerFilePicker) {
+  activeTab = 'ads';
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'ads'));
+  render();
+  if (triggerFilePicker) {
+    const inp = $('#ad-image-input');
+    if (inp) inp.click();
+  }
+}
+
+const quickAttachBtn = $('#quick-attach-ad-btn');
+if (quickAttachBtn) {
+  quickAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(true));
+}
+const stripAttachBtn = $('#strip-attach-ad-btn');
+if (stripAttachBtn) {
+  stripAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(false));
+}
+
 </script>
 </body>
 </html>
