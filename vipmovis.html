@@ -84,6 +84,8 @@ header {
 .btn:hover { transform: translateY(-1px); }
 .btn.approve { background: var(--clr-green); color: #052e16; border: none; }
 .btn.reject { background: rgba(239, 68, 68, 0.2); color: #fecaca; border-color: rgba(239, 68, 68, 0.4); }
+.btn.danger { background: rgba(239, 68, 68, 0.2); color: #fecaca; border-color: rgba(239, 68, 68, 0.4); }
+.btn.gold { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(245, 158, 11, 0.48); }
 .btn.primary { background: linear-gradient(135deg, var(--clr-primary), #ff8260); color: #fff; border: none; }
 .btn.google { background: #fff; color: #161829; border: none; padding: 0.72rem 1.4rem; }
 
@@ -243,6 +245,7 @@ header {
 }
 .ads-field input[type="text"],
 .ads-field input[type="url"],
+.ads-field input[type="number"],
 .ads-field textarea {
   width: 100%;
   box-sizing: border-box;
@@ -321,7 +324,6 @@ header {
   border-top: 1px solid rgba(255,255,255,0.08);
 }
 
-
 .quick-ads-bar {
   display: flex;
   align-items: center;
@@ -361,6 +363,107 @@ header {
   display: block;
 }
 
+/* === Subscription Plans Manager Styles (exact same VIP card as zexo.html) === */
+.plan-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+.plan-toggle-row.featured {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.plan-toggle-row strong { display: block; font-size: 0.85rem; }
+.plan-toggle-row small { display: block; font-size: 0.74rem; color: var(--clr-muted); }
+.plan-toggle-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.vip-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 1.2rem 1.3rem 1.15rem;
+  background: linear-gradient(135deg, #1a1033 0%, #2a1448 38%, #162447 72%, #0f3460 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55),
+              0 0 36px rgba(176, 38, 255, 0.2),
+              inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+.vip-card.is-featured {
+  border-color: rgba(253, 230, 138, 0.48);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6),
+              0 0 42px rgba(245, 158, 11, 0.28),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.vip-card-glow {
+  position: absolute;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  top: -70px; right: -40px;
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.36), transparent 70%);
+  pointer-events: none;
+}
+.vip-card-top {
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; z-index: 1; margin-bottom: 1rem;
+}
+.vip-chip-wrap { display: flex; align-items: center; gap: 0.55rem; }
+.vip-badge {
+  font-size: 0.68rem; font-weight: 800; padding: 0.22rem 0.62rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fde68a;
+}
+.vip-badge.featured {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(255, 107, 107, 0.3));
+  border-color: rgba(253, 230, 138, 0.55);
+  color: #fef08a;
+}
+.vip-price-row {
+  position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between;
+  gap: 0.6rem; margin-bottom: 0.85rem;
+}
+.vip-amount { font-size: 2rem; font-weight: 900; color: #fff; line-height: 1; direction: ltr; }
+.vip-old-price { font-size: 0.92rem; font-weight: 700; color: rgba(255,255,255,0.55); text-decoration: line-through; direction: ltr; }
+.vip-period { font-size: 0.8rem; font-weight: 700; color: #7ae5dd; }
+.vip-card-bottom {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+  gap: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 0.7rem;
+}
+.vip-cta-hint { font-size: 0.76rem; font-weight: 700; color: rgba(255,255,255,0.92); display: inline-flex; align-items: center; gap: 0.35rem; }
+.payment-logos { display: flex; align-items: center; gap: 0.45rem; }
+.visa-word { font-family: Arial Black, system-ui, sans-serif; font-size: 0.9rem; font-style: italic; font-weight: 900; color: #fff; }
+.plan-admin-box {
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plan-admin-meta {
+  font-size: 0.78rem;
+  color: var(--clr-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  word-break: break-all;
+}
+.plan-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 </style>
 </head>
 <body>
@@ -384,6 +487,7 @@ header {
       </div>
     </div>
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button type="button" id="quick-add-plan-btn" class="btn gold"><i data-lucide="plus-circle" style="width:16px;height:16px;"></i> إضافة بطاقة اشتراك</button>
       <button type="button" id="quick-attach-ad-btn" class="btn primary"><i data-lucide="image-plus" style="width:16px;height:16px;"></i> إرفاق إعلان كصورة</button>
       <a href="movis.html" class="btn"><i data-lucide="film" style="width:15px;height:15px;"></i> فتح الأفلام</a>
       <a href="zexo.html" class="btn"><i data-lucide="credit-card" style="width:15px;height:15px;"></i> صفحة الدفع</a>
@@ -415,9 +519,11 @@ header {
     <button class="tab-btn" data-tab="rejected">المرفوضة</button>
     <button class="tab-btn" data-tab="users">المشتركون والمستخدمون</button>
     <button class="tab-btn" data-tab="ads">الإعلانات والبنرات</button>
+    <button class="tab-btn" data-tab="plans">بطاقات الاشتراك</button>
   </div>
 
   <div id="content-grid" class="grid"></div>
+
   <div id="ads-panel" class="hidden">
     <div class="ads-layout">
       <div class="ads-form-card">
@@ -475,6 +581,126 @@ header {
       </div>
     </div>
   </div>
+
+  <!-- Subscription Plans Manager Panel (zexflix_plans -> zexo.html) -->
+  <div id="plans-panel" class="hidden">
+    <div class="ads-layout">
+      <form id="plan-form" class="ads-form-card">
+        <h3 id="plan-form-title">إضافة بطاقة اشتراك جديدة</h3>
+        <input type="hidden" id="plan-edit-id" value="">
+
+        <div class="ads-field">
+          <label for="plan-name-input">اسم الباقة (يظهر في الإيصال)</label>
+          <input type="text" id="plan-name-input" placeholder="مثال: Zexflix - عرض الشهر المخفّض" required>
+        </div>
+
+        <div class="ads-field">
+          <label for="plan-badge-input">نص الشارة أعلى البطاقة</label>
+          <input type="text" id="plan-badge-input" placeholder="مثال: خصم مميز أو اضغط للدفع الآمن">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="ads-field">
+            <label for="plan-price-input">السعر الحالي</label>
+            <input type="text" id="plan-price-input" placeholder="مثال: $2.50" required>
+          </div>
+          <div class="ads-field">
+            <label for="plan-old-price-input">السعر قبل الخصم (اختياري)</label>
+            <input type="text" id="plan-old-price-input" placeholder="مثال: $4.00">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="ads-field">
+            <label for="plan-period-input">نص المدة على البطاقة</label>
+            <input type="text" id="plan-period-input" placeholder="مثال: USD • اشتراك شهر" required>
+          </div>
+          <div class="ads-field">
+            <label for="plan-days-input">مدة الاشتراك بالأيام</label>
+            <input type="number" id="plan-days-input" min="1" value="30" required>
+          </div>
+        </div>
+
+        <div class="ads-field">
+          <label for="plan-url-input">رابط الدفع (PayPal / Visa / Mastercard)</label>
+          <input type="url" id="plan-url-input" placeholder="https://www.paypal.com/ncp/payment/..." required>
+        </div>
+
+        <div class="ads-field">
+          <label for="plan-cta-input">نص أسفل البطاقة</label>
+          <input type="text" id="plan-cta-input" value="الانتقال لبوابة الدفع">
+        </div>
+
+        <label class="plan-toggle-row featured">
+          <div>
+            <strong>بطاقة مميزة (خصم مميز)</strong>
+            <small>عند التفعيل تظهر فوق بطاقة $4.00 في صفحة الاشتراك</small>
+          </div>
+          <input type="checkbox" id="plan-featured-input">
+        </label>
+
+        <label class="plan-toggle-row">
+          <div>
+            <strong>البطاقة مفعّلة وظاهرة للمستخدمين</strong>
+            <small>يمكنك إخفاؤها مؤقتاً دون حذفها</small>
+          </div>
+          <input type="checkbox" id="plan-active-input" checked>
+        </label>
+
+        <div class="ads-field">
+          <label>معاينة مباشرة بنفس تصميم بطاقة $4.00:</label>
+          <div class="vip-card" id="plan-preview-card">
+            <div class="vip-card-glow"></div>
+            <div class="vip-card-top">
+              <div class="vip-chip-wrap">
+                <svg width="34" height="25" viewBox="0 0 38 28" fill="none">
+                  <rect width="38" height="28" rx="6" fill="url(#chipPlanPrev)"/>
+                  <path d="M12 0V28M26 0V28M0 10H12M26 10H38M0 18H12M26 18H38" stroke="#7c5612" stroke-width="1.2" opacity="0.65"/>
+                  <defs>
+                    <linearGradient id="chipPlanPrev" x1="0" y1="0" x2="38" y2="28">
+                      <stop offset="0%" stop-color="#fde68a"/>
+                      <stop offset="100%" stop-color="#d97706"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <span class="vip-badge" id="plan-prev-badge">اضغط للدفع الآمن</span>
+            </div>
+            <div class="vip-price-row">
+              <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                <div class="vip-amount" id="plan-prev-price">$2.50</div>
+                <span class="vip-old-price hidden" id="plan-prev-old-price">$4.00</span>
+              </div>
+              <div class="vip-period" id="plan-prev-period">USD • اشتراك شهر</div>
+            </div>
+            <div class="vip-card-bottom">
+              <span class="vip-cta-hint" id="plan-prev-cta">الانتقال لبوابة الدفع</span>
+              <div class="payment-logos" dir="ltr">
+                <span class="visa-word">VISA</span>
+                <svg width="30" height="19" viewBox="0 0 32 20" fill="none">
+                  <circle cx="11" cy="10" r="9" fill="#EB001B"/>
+                  <circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity="0.9"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" id="plan-save-btn" class="btn primary" style="flex:1;padding:11px 16px;">
+            <i data-lucide="save" style="width:16px;height:16px;"></i>
+            <span>حفظ ونشر البطاقة</span>
+          </button>
+          <button type="button" id="plan-cancel-edit-btn" class="btn hidden">إلغاء التعديل</button>
+        </div>
+      </form>
+
+      <div>
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">بطاقات الاشتراك المضافة (<span id="plans-count-badge">0</span>)</h3>
+        <div id="plans-list-grid" class="ads-list-grid"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="lightbox" class="lightbox hidden"><img id="lightbox-img" src="" alt="إيصال"></div>
@@ -522,6 +748,7 @@ function fmtDate(ts) {
 let activeTab = 'pending';
 let receiptsMap = {};
 let usersMap = {};
+let plansMap = {};
 let currentAdmin = null;
 
 function isAllowedAdmin(user) {
@@ -543,7 +770,8 @@ function updateStats() {
 async function approveReceipt(r) {
   try {
     const now = Date.now();
-    const monthMs = 30 * 24 * 60 * 60 * 1000;
+    const durationDays = Math.max(1, Number(r.durationDays) || 30);
+    const periodMs = durationDays * 24 * 60 * 60 * 1000;
     const existingSub = usersMap[r.uid] && usersMap[r.uid].subscription;
     const baseTime = (existingSub && existingSub.status === 'active' && Number(existingSub.expiresAt) > now)
       ? Number(existingSub.expiresAt)
@@ -560,11 +788,11 @@ async function approveReceipt(r) {
         plan: r.plan || 'Zexflix - 1 Month',
         amount: r.amount || '$4.00 USD',
         startedAt: now,
-        expiresAt: baseTime + monthMs,
+        expiresAt: baseTime + periodMs,
         receiptId: r.id
       })
     ]);
-    toast(`تم قبول الإيصال وتفعيل اشتراك ${r.email || r.name} لمدة 30 يوماً`);
+    toast(`تم قبول الإيصال وتفعيل اشتراك ${r.email || r.name} لمدة ${durationDays} يوماً`);
   } catch (err) {
     toast('حدث خطأ أثناء القبول — تحقق من صلاحيات Firebase');
   }
@@ -612,14 +840,24 @@ function render() {
   updateStats();
   const grid = $('#content-grid');
   const adsPanel = $('#ads-panel');
+  const plansPanel = $('#plans-panel');
   if (activeTab === 'ads') {
     hide(grid);
+    if (plansPanel) hide(plansPanel);
     if (adsPanel) show(adsPanel);
     renderAdsAdmin();
     return;
   }
+  if (activeTab === 'plans') {
+    hide(grid);
+    if (adsPanel) hide(adsPanel);
+    if (plansPanel) show(plansPanel);
+    renderPlansAdmin();
+    return;
+  }
   show(grid);
   if (adsPanel) hide(adsPanel);
+  if (plansPanel) hide(plansPanel);
   grid.innerHTML = '';
 
   if (activeTab === 'users') {
@@ -731,6 +969,10 @@ function startListening() {
     adsMap = snap.val() || {};
     refreshQuickAdsStrip();
     if (activeTab === 'ads') renderAdsAdmin();
+  });
+  db.ref('zexflix_plans').on('value', snap => {
+    plansMap = snap.val() || {};
+    if (activeTab === 'plans') renderPlansAdmin();
   });
 }
 
@@ -968,8 +1210,6 @@ if (adPublishBtn) {
   });
 }
 
-
-
 function refreshQuickAdsStrip() {
   const thumbs = $('#quick-ads-thumbs');
   const countEl = $('#quick-ads-count');
@@ -1022,6 +1262,199 @@ if (stripAttachBtn) {
   stripAttachBtn.addEventListener('click', () => openAdsTabAndPickImage(false));
 }
 
+/* === Subscription Plans Manager Logic (zexflix_plans -> zexo.html) === */
+function updatePlanPreview() {
+  const featured = Boolean($('#plan-featured-input')?.checked);
+  const price = ($('#plan-price-input')?.value || '').trim() || '$2.50';
+  const oldPrice = ($('#plan-old-price-input')?.value || '').trim();
+  const period = ($('#plan-period-input')?.value || '').trim() || 'USD • اشتراك شهر';
+  const badge = ($('#plan-badge-input')?.value || '').trim() || (featured ? 'خصم مميز' : 'اضغط للدفع الآمن');
+  const cta = ($('#plan-cta-input')?.value || '').trim() || 'الانتقال لبوابة الدفع';
+
+  if ($('#plan-prev-price')) $('#plan-prev-price').textContent = price;
+  if ($('#plan-prev-period')) $('#plan-prev-period').textContent = period;
+  if ($('#plan-prev-badge')) {
+    $('#plan-prev-badge').textContent = badge;
+    $('#plan-prev-badge').classList.toggle('featured', featured);
+  }
+  if ($('#plan-prev-cta')) $('#plan-prev-cta').textContent = cta;
+  if ($('#plan-preview-card')) $('#plan-preview-card').classList.toggle('is-featured', featured);
+
+  const oldEl = $('#plan-prev-old-price');
+  if (oldEl) {
+    if (oldPrice) { oldEl.textContent = oldPrice; show(oldEl); }
+    else hide(oldEl);
+  }
+}
+
+['#plan-name-input', '#plan-badge-input', '#plan-price-input', '#plan-old-price-input', '#plan-period-input', '#plan-cta-input', '#plan-featured-input'].forEach(sel => {
+  const el = $(sel);
+  if (el) {
+    el.addEventListener('input', updatePlanPreview);
+    el.addEventListener('change', updatePlanPreview);
+  }
+});
+
+function resetPlanForm() {
+  const form = $('#plan-form');
+  if (form) form.reset();
+  if ($('#plan-edit-id')) $('#plan-edit-id').value = '';
+  if ($('#plan-days-input')) $('#plan-days-input').value = '30';
+  if ($('#plan-cta-input')) $('#plan-cta-input').value = 'الانتقال لبوابة الدفع';
+  if ($('#plan-active-input')) $('#plan-active-input').checked = true;
+  if ($('#plan-featured-input')) $('#plan-featured-input').checked = false;
+  if ($('#plan-form-title')) $('#plan-form-title').textContent = 'إضافة بطاقة اشتراك جديدة';
+  if ($('#plan-save-btn')) $('#plan-save-btn').innerHTML = '<i data-lucide="save" style="width:16px;height:16px;"></i><span>حفظ ونشر البطاقة</span>';
+  hide($('#plan-cancel-edit-btn'));
+  updatePlanPreview();
+  refreshIcons();
+}
+
+function startEditPlan(p) {
+  $('#plan-edit-id').value = p.id || '';
+  $('#plan-name-input').value = p.name || '';
+  $('#plan-badge-input').value = p.badge || '';
+  $('#plan-price-input').value = p.price || '';
+  $('#plan-old-price-input').value = p.oldPrice || '';
+  $('#plan-period-input').value = p.period || '';
+  $('#plan-days-input').value = p.durationDays || 30;
+  $('#plan-url-input').value = p.paymentUrl || '';
+  $('#plan-cta-input').value = p.ctaText || 'الانتقال لبوابة الدفع';
+  $('#plan-featured-input').checked = Boolean(p.featured);
+  $('#plan-active-input').checked = p.active !== false;
+  $('#plan-form-title').textContent = 'تعديل بطاقة الاشتراك';
+  $('#plan-save-btn').innerHTML = '<i data-lucide="save" style="width:16px;height:16px;"></i><span>تحديث البطاقة</span>';
+  show($('#plan-cancel-edit-btn'));
+  updatePlanPreview();
+  refreshIcons();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPlansAdmin() {
+  const listEl = $('#plans-list-grid');
+  const countEl = $('#plans-count-badge');
+  if (!listEl) return;
+  const items = Object.values(plansMap)
+    .filter(p => p && p.id)
+    .sort((a, b) => (Number(Boolean(b.featured)) - Number(Boolean(a.featured))) || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+  if (countEl) countEl.textContent = String(items.length);
+  listEl.innerHTML = '';
+
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="empty">لا توجد بطاقات اشتراك مضافة بعد. أضف أول بطاقة من النموذج بجانبه.</div>';
+    return;
+  }
+
+  items.forEach((p, idx) => {
+    const isFeatured = Boolean(p.featured);
+    const isActive = p.active !== false;
+    const chipId = `chipAdmPlan_${idx}`;
+    const box = document.createElement('div');
+    box.className = 'plan-admin-box';
+    box.innerHTML = `
+      <div class="vip-card ${isFeatured ? 'is-featured' : ''}" style="${isActive ? '' : 'opacity:0.5;'}">
+        <div class="vip-card-glow"></div>
+        <div class="vip-card-top">
+          <div class="vip-chip-wrap">
+            <svg width="30" height="22" viewBox="0 0 38 28" fill="none">
+              <rect width="38" height="28" rx="6" fill="url(#${chipId})"/>
+              <defs><linearGradient id="${chipId}" x1="0" y1="0" x2="38" y2="28"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+            </svg>
+          </div>
+          <span class="vip-badge ${isFeatured ? 'featured' : ''}">${esc(p.badge || (isFeatured ? 'خصم مميز' : 'اضغط للدفع الآمن'))}</span>
+        </div>
+        <div class="vip-price-row">
+          <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+            <div class="vip-amount" style="font-size:1.65rem;">${esc(p.price)}</div>
+            ${p.oldPrice ? `<span class="vip-old-price">${esc(p.oldPrice)}</span>` : ''}
+          </div>
+          <div class="vip-period">${esc(p.period)}</div>
+        </div>
+        <div class="vip-card-bottom">
+          <span class="vip-cta-hint">${esc(p.ctaText || 'الانتقال لبوابة الدفع')}</span>
+          <span class="visa-word">VISA</span>
+        </div>
+      </div>
+      <div class="plan-admin-meta">
+        <strong>${esc(p.name)}</strong>
+        <span>المدة: ${esc(p.durationDays || 30)} يوم • ${isActive ? 'ظاهرة' : 'مخفية'} • ${isFeatured ? 'مميزة (فوق بطاقة $4.00)' : 'عادية (أسفل بطاقة $4.00)'}</span>
+        <span style="direction:ltr;text-align:right;opacity:0.75;">${esc(p.paymentUrl)}</span>
+      </div>
+      <div class="plan-admin-actions">
+        <button type="button" class="btn gold p-feat-btn" style="padding:6px 10px;font-size:0.76rem;">${isFeatured ? 'إزالة التمييز' : 'مميزة (خصم)'}</button>
+        <button type="button" class="btn p-toggle-btn" style="padding:6px 10px;font-size:0.76rem;">${isActive ? 'إخفاء' : 'إظهار'}</button>
+        <button type="button" class="btn p-edit-btn" style="padding:6px 10px;font-size:0.76rem;">تعديل</button>
+        <button type="button" class="btn danger p-del-btn" style="padding:6px 10px;font-size:0.76rem;">حذف</button>
+      </div>
+    `;
+    box.querySelector('.p-feat-btn').addEventListener('click', () => {
+      db.ref(`zexflix_plans/${p.id}/featured`).set(!isFeatured)
+        .then(() => toast(!isFeatured ? 'تم تمييز البطاقة (تظهر فوق بطاقة $4.00)' : 'تمت إزالة التمييز'))
+        .catch(() => toast('تعذّر التحديث — تحقق من قواعد zexflix_plans في Firebase'));
+    });
+    box.querySelector('.p-toggle-btn').addEventListener('click', () => {
+      db.ref(`zexflix_plans/${p.id}/active`).set(!isActive)
+        .then(() => toast(!isActive ? 'تم إظهار البطاقة' : 'تم إخفاء البطاقة'))
+        .catch(() => toast('تعذّر التحديث'));
+    });
+    box.querySelector('.p-edit-btn').addEventListener('click', () => startEditPlan(p));
+    box.querySelector('.p-del-btn').addEventListener('click', () => {
+      if (!confirm('هل تريد حذف بطاقة الاشتراك هذه؟')) return;
+      db.ref(`zexflix_plans/${p.id}`).remove()
+        .then(() => toast('تم حذف البطاقة'))
+        .catch(() => toast('تعذّر الحذف'));
+    });
+    listEl.appendChild(box);
+  });
+}
+
+const planForm = $('#plan-form');
+if (planForm) {
+  planForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const editId = ($('#plan-edit-id').value || '').trim();
+    const ref = editId ? db.ref(`zexflix_plans/${editId}`) : db.ref('zexflix_plans').push();
+    const payload = {
+      id: editId || ref.key,
+      name: $('#plan-name-input').value.trim(),
+      badge: $('#plan-badge-input').value.trim(),
+      price: $('#plan-price-input').value.trim(),
+      oldPrice: $('#plan-old-price-input').value.trim(),
+      period: $('#plan-period-input').value.trim(),
+      durationDays: Math.max(1, parseInt($('#plan-days-input').value, 10) || 30),
+      paymentUrl: $('#plan-url-input').value.trim(),
+      ctaText: $('#plan-cta-input').value.trim() || 'الانتقال لبوابة الدفع',
+      featured: $('#plan-featured-input').checked,
+      active: $('#plan-active-input').checked,
+      createdAt: (editId && plansMap[editId] && plansMap[editId].createdAt) ? plansMap[editId].createdAt : Date.now(),
+      updatedAt: Date.now()
+    };
+    try {
+      await ref.set(payload);
+      toast(editId ? 'تم تحديث بطاقة الاشتراك بنجاح' : 'تمت إضافة بطاقة الاشتراك ونشرها في صفحة الدفع!');
+      resetPlanForm();
+    } catch {
+      toast('تعذّر الحفظ — تأكد من إضافة قواعد zexflix_plans في Firebase');
+    }
+  });
+}
+
+const planCancelBtn = $('#plan-cancel-edit-btn');
+if (planCancelBtn) planCancelBtn.addEventListener('click', resetPlanForm);
+
+const quickAddPlanBtn = $('#quick-add-plan-btn');
+if (quickAddPlanBtn) {
+  quickAddPlanBtn.addEventListener('click', () => {
+    activeTab = 'plans';
+    $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'plans'));
+    render();
+    const inp = $('#plan-name-input');
+    if (inp) inp.focus();
+  });
+}
+
+updatePlanPreview();
 </script>
 </body>
 </html>
