@@ -742,6 +742,148 @@ body {
   .vip-amount { font-size: 1.85rem; }
   .step-item span.label { display: none; }
 }
+
+/* Bulletproof LTR ZEXFLIX brand logo (fixes RTL SVG overlap) */
+.zex-brand-pill {
+  direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.55rem 1rem 0.55rem 0.65rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 2px solid transparent;
+  background-image: linear-gradient(rgba(18, 22, 40, 0.96), rgba(18, 22, 40, 0.96)),
+                    linear-gradient(135deg, #ff6b6b, #ff8e53, #b026ff);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 10px 28px rgba(255, 107, 107, 0.25);
+  animation: logoFloat 4s ease-in-out infinite;
+}
+.zex-play-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53, #b026ff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(255, 107, 107, 0.45);
+}
+.zex-brand-word {
+  font-size: 1.85rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+}
+.zex-brand-word .zex-part {
+  background: linear-gradient(135deg, #ff6b6b, #ff8e53, #b026ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.zex-brand-word .flix-part {
+  color: #f5f7ff;
+}
+.zex-mini-orb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4ecdc4, #b026ff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.visa-word {
+  font-family: Arial Black, system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.6px;
+  line-height: 1;
+}
+
+/* Waiting approval dual-ring spinner */
+.approval-spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0;
+}
+.approval-ring {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.approval-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3.5px solid rgba(245, 158, 11, 0.2);
+  border-top-color: #f59e0b;
+  border-right-color: #ff6b6b;
+  animation: spinRing 1s linear infinite;
+}
+.approval-ring::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 3px solid rgba(78, 205, 196, 0.16);
+  border-bottom-color: #4ecdc4;
+  animation: spinRing 1.5s linear infinite reverse;
+}
+.approval-ring.approved::before {
+  border-color: rgba(16, 185, 129, 0.25);
+  border-top-color: #10b981;
+  border-right-color: #4ecdc4;
+}
+.approval-ring i,
+.approval-ring svg {
+  width: 20px;
+  height: 20px;
+  color: #fde68a;
+}
+.approval-ring.approved svg { color: #6ee7b7; }
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+
+/* WhatsApp Support Button */
+.btn.whatsapp {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.18), rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(37, 211, 102, 0.48);
+  color: #4ade80;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.16);
+}
+.btn.whatsapp:hover {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.28), rgba(16, 185, 129, 0.24));
+}
+.support-footer-wrap {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+.support-footer-wrap p {
+  margin: 0 0 0.55rem;
+  font-size: 0.76rem;
+  color: var(--clr-muted);
+}
+
 </style>
 </head>
 <body>
@@ -754,26 +896,15 @@ body {
   <div class="card">
     <!-- Animated Programmatic ZEXFLIX Logo -->
     <div class="brand">
-      <svg class="zex-logo-svg" viewBox="0 0 320 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zexflix">
-        <defs>
-          <linearGradient id="zexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ff6b6b"/>
-            <stop offset="50%" stop-color="#ff8e53"/>
-            <stop offset="100%" stop-color="#b026ff"/>
-          </linearGradient>
-          <linearGradient id="zexPlayGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#4ecdc4"/>
-            <stop offset="100%" stop-color="#b026ff"/>
-          </linearGradient>
-        </defs>
-        <rect x="6" y="7" width="308" height="60" rx="20" fill="rgba(255,255,255,0.04)" stroke="url(#zexGrad)" stroke-width="2.2"/>
-        <rect x="18" y="17" width="40" height="40" rx="12" fill="url(#zexGrad)"/>
-        <path d="M33 26.5L48 37L33 47.5V26.5Z" fill="#ffffff"/>
-        <text x="74" y="48" font-family="Cairo, system-ui, sans-serif" font-size="36" font-weight="900" letter-spacing="2" fill="url(#zexGrad)">ZEX</text>
-        <text x="150" y="48" font-family="Cairo, system-ui, sans-serif" font-size="36" font-weight="900" letter-spacing="2" fill="#f5f7ff">FLIX</text>
-        <circle cx="286" cy="37" r="11" fill="url(#zexPlayGrad)" opacity="0.95"/>
-        <path d="M283.5 32.5L290.5 37L283.5 41.5V32.5Z" fill="#fff"/>
-      </svg>
+      <div class="zex-brand-pill" dir="ltr" role="img" aria-label="Zexflix">
+        <span class="zex-play-badge">
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="none"><path d="M1 1.5L14.5 9L1 16.5V1.5Z" fill="#fff"/></svg>
+        </span>
+        <span class="zex-brand-word"><span class="zex-part">ZEX</span><span class="flix-part">FLIX</span></span>
+        <span class="zex-mini-orb">
+          <svg width="9" height="10" viewBox="0 0 10 12" fill="none"><path d="M1 1L9 6L1 11V1Z" fill="#fff"/></svg>
+        </span>
+      </div>
       <div class="brand-tagline">
         <span class="dot"></span>
         <span>بوابة الاشتراك الشهري وتفعيل الحساب الفوري</span>
@@ -796,58 +927,14 @@ body {
       </div>
     </div>
 
-    <!-- Step 0: Google Sign-In -->
+    <!-- Step 0: Google Sign-In (Mandatory before showing any payment options) -->
     <div id="auth-screen">
-      <!-- Preview Card right on first entry -->
-      <a href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="pay-card-link" id="auth-card-preview">
-        <div class="vip-card">
-          <div class="vip-card-glow"></div>
-          <div class="vip-card-top">
-            <div class="vip-chip-wrap">
-              <!-- Programmatic Gold EMV Chip -->
-              <svg width="38" height="28" viewBox="0 0 38 28" fill="none">
-                <rect width="38" height="28" rx="6" fill="url(#chipG1)"/>
-                <path d="M12 0V28M26 0V28M0 10H12M26 10H38M0 18H12M26 18H38" stroke="#7c5612" stroke-width="1.2" opacity="0.65"/>
-                <defs>
-                  <linearGradient id="chipG1" x1="0" y1="0" x2="38" y2="28">
-                    <stop offset="0%" stop-color="#fde68a"/>
-                    <stop offset="100%" stop-color="#d97706"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-              <!-- Contactless Wave -->
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round">
-                <path d="M8.5 14.5A4 4 0 0 0 8.5 9.5"/>
-                <path d="M12 17a7.5 7.5 0 0 0 0-10"/>
-                <path d="M15.5 19.5a11 11 0 0 0 0-15"/>
-              </svg>
-            </div>
-            <span class="vip-badge">ZEXFLIX VIP</span>
-          </div>
-          <div class="vip-price-row">
-            <div class="vip-amount">$4.00</div>
-            <div class="vip-period">شهرياً • 30 يوماً كاملة</div>
-          </div>
-          <div class="vip-card-bottom">
-            <span class="vip-cta-hint">دفع آمن عبر البطاقة أو PayPal</span>
-            <div class="payment-logos">
-              <!-- VISA SVG -->
-              <svg width="46" height="16" viewBox="0 0 46 16" fill="none">
-                <text x="0" y="13.5" font-family="Arial Black, sans-serif" font-size="14" font-style="italic" font-weight="900" fill="#ffffff" letter-spacing="0.5">VISA</text>
-              </svg>
-              <!-- Mastercard SVG -->
-              <svg width="32" height="20" viewBox="0 0 32 20" fill="none">
-                <circle cx="11" cy="10" r="9" fill="#EB001B"/>
-                <circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity="0.9"/>
-              </svg>
-            </div>
-          </div>
+      <div class="subscribe-callout" style="margin-bottom:1.15rem;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:rgba(255,107,107,0.16);border:1px solid rgba(255,107,107,0.38);margin-bottom:0.65rem;">
+          <i data-lucide="lock" style="width:26px;height:26px;color:var(--clr-primary);"></i>
         </div>
-      </a>
-
-      <div class="subscribe-callout">
-        <strong>اشترك الآن للوصول الكامل لجميع الأفلام والمسلسلات</strong>
-        <span>سجّل دخولك بحساب Google أولاً لربط اشتراكك بحسابك، ثم انتقل مباشرة للدفع وإرفاق الإيصال لتفعيل الحساب تلقائياً.</span>
+        <strong>يجب تسجيل الدخول بحساب Google أولاً</strong>
+        <span>خيارات الدفع والاشتراك مخفية حتى تسجّل دخولك، وذلك لربط عملية الدفع وإيصال التحويل بحسابك وتفعيل اشتراكك تلقائياً فور الموافقة.</span>
       </div>
 
       <button id="google-login-btn" class="btn google">
@@ -870,16 +957,28 @@ body {
       </div>
 
       <div id="active-sub-box" class="status-box approved hidden">
-        <strong>اشتراكك مفعّل الآن!</strong><br>
-        جاري تحويلك تلقائياً إلى منصة الأفلام...
-        <div style="margin-top:0.75rem;">
-          <a href="movis.html" class="btn primary small">الدخول إلى الأفلام الآن</a>
+        <div class="approval-spinner-wrap">
+          <div class="approval-ring approved">
+            <i data-lucide="check"></i>
+          </div>
+          <strong style="font-size:1.02rem;">تمت الموافقة! اشتراكك مفعّل الآن</strong>
+          <span>جاري تحويلك تلقائياً إلى منصة الأفلام...</span>
+          <a href="movis.html" class="btn primary small" style="margin-top:0.25rem;">الدخول إلى الأفلام الآن</a>
         </div>
       </div>
 
       <div id="pending-box" class="status-box pending hidden">
-        <strong>تم استلام إيصال الدفع بنجاح</strong><br>
-        إشعارك قيد المراجعة الآن. فور موافقة الإدارة سيتم فتح اشتراكك وتحويلك تلقائياً إلى منصة الأفلام.
+        <div class="approval-spinner-wrap">
+          <div class="approval-ring">
+            <i data-lucide="clock"></i>
+          </div>
+          <strong style="font-size:1rem;">جاري انتظار موافقة الإدارة على الإيصال...</strong>
+          <span>تم إرسال إيصالك بنجاح. ستستمر هذه الحلقة بالدوران حتى يتم القبول أو الرفض، وسيتم تحويلك تلقائياً فور الموافقة.</span>
+          <a href="https://wa.me/905424678123" target="_blank" rel="noopener noreferrer" class="btn whatsapp small" style="margin-top:0.35rem;">
+            <i data-lucide="message-circle" style="width:15px;height:15px;"></i>
+            تواصل مع الدعم الفني واتساب
+          </a>
+        </div>
       </div>
 
       <div id="rejected-box" class="status-box rejected hidden">
@@ -921,10 +1020,8 @@ body {
                 <i data-lucide="external-link" style="width:14px;height:14px;"></i>
                 الانتقال لبوابة الدفع
               </span>
-              <div class="payment-logos">
-                <svg width="46" height="16" viewBox="0 0 46 16" fill="none">
-                  <text x="0" y="13.5" font-family="Arial Black, sans-serif" font-size="14" font-style="italic" font-weight="900" fill="#ffffff" letter-spacing="0.5">VISA</text>
-                </svg>
+              <div class="payment-logos" dir="ltr">
+                <span class="visa-word">VISA</span>
                 <svg width="32" height="20" viewBox="0 0 32 20" fill="none">
                   <circle cx="11" cy="10" r="9" fill="#EB001B"/>
                   <circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity="0.9"/>
@@ -998,6 +1095,14 @@ body {
           </button>
         </div>
       </div>
+    </div>
+
+    <div class="support-footer-wrap">
+      <p>واجهت أي مشكلة أو تأخر في التفعيل؟ تواصل معنا مباشرة</p>
+      <a href="https://wa.me/905424678123" target="_blank" rel="noopener noreferrer" class="btn whatsapp">
+        <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
+        تواصل مع الدعم الفني واتساب (+905424678123)
+      </a>
     </div>
   </div>
 
@@ -1142,7 +1247,15 @@ function cleanupListeners() {
   if (userReceiptUnsub) { userReceiptUnsub(); userReceiptUnsub = null; }
 }
 
-function handlePayLinkClick() {
+function handlePayLinkClick(e) {
+  if (!currentUser) {
+    if (e && e.preventDefault) e.preventDefault();
+    hide($('#main-panel'));
+    show($('#auth-screen'));
+    updateSteps(1);
+    toast('يجب تسجيل الدخول بحساب Google أولاً');
+    return;
+  }
   markPaymentOpened();
   toast('بعد إتمام الدفع، ارجع إلى هذه الصفحة لإرفاق الإيصال تلقائياً');
 }
@@ -1151,7 +1264,8 @@ function handlePayLinkClick() {
 function checkReturnFromPayment() {
   if (!currentUser) return;
   const activeVisible = !$('#active-sub-box').classList.contains('hidden');
-  if (activeVisible) return;
+  const pendingVisible = !$('#pending-box').classList.contains('hidden');
+  if (activeVisible || pendingVisible) return;
   if (window.location.search.includes('upload=1') || hasOpenedPayment()) {
     goToUploadScreen();
   }
@@ -1207,8 +1321,12 @@ auth.onAuthStateChanged(user => {
       setTimeout(() => { window.location.href = 'movis.html'; }, 1200);
     } else {
       hide($('#active-sub-box'));
-      // Show upload screen ONLY if user already opened the payment link and returned
-      if (window.location.search.includes('upload=1') || hasOpenedPayment()) {
+      const isPendingVisible = !$('#pending-box').classList.contains('hidden');
+      if (isPendingVisible) {
+        hide($('#step-pay'));
+        hide($('#step-upload'));
+        updateSteps(3);
+      } else if (window.location.search.includes('upload=1') || hasOpenedPayment()) {
         goToUploadScreen();
       } else {
         goToPayScreen();
@@ -1233,6 +1351,10 @@ auth.onAuthStateChanged(user => {
     if (latest.status === 'pending') {
       show($('#pending-box'));
       hide($('#rejected-box'));
+      hide($('#step-pay'));
+      hide($('#step-upload'));
+      updateSteps(3);
+      refreshIcons();
     } else if (latest.status === 'rejected') {
       hide($('#pending-box'));
       show($('#rejected-box'));
@@ -1314,7 +1436,11 @@ $('#send-receipt-btn').addEventListener('click', async () => {
     hide($('#preview-wrap'));
     $('#receipt-file-input').value = '';
     show($('#pending-box'));
-    goToPayScreen();
+    hide($('#rejected-box'));
+    hide($('#step-pay'));
+    hide($('#step-upload'));
+    updateSteps(3);
+    refreshIcons();
     toast('تم إرسال الإيصال بنجاح! بانتظار موافقة الإدارة');
   } catch (err) {
     toast('تعذّر إرسال الإيصال — تحقق من قواعد قاعدة البيانات في Firebase');
