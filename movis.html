@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1280">
+<meta name="viewport" content="width=1280, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Zexflix - مشاهدة أحدث الأفلام والمسلسلات مترجمة | موقع أفلام ومسلسلات</title>
 <meta name="google-site-verification" content="google655585b368c174a5">
@@ -98,7 +98,6 @@ body.dark {
   color: var(--clr-text-dark);
 }
 
-/* Floating background orbs */
 .orb {
   position: fixed;
   border-radius: 50%;
@@ -129,7 +128,6 @@ body.dark {
 
 .hidden { display: none !important; }
 
-/* Header */
 header {
   display: flex;
   flex-wrap: nowrap;
@@ -234,7 +232,6 @@ body.dark .search-wrap {
   flex-shrink: 0;
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -291,7 +288,6 @@ body.dark .btn.secondary { color: #7ae5dd; }
   padding: 0 5px;
 }
 
-/* Quick Chips */
 .quick-chips {
   display: flex;
   flex-wrap: wrap;
@@ -323,7 +319,6 @@ body.dark .chip-btn {
   color: var(--clr-primary);
 }
 
-/* Source Tabs */
 .source-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -359,7 +354,6 @@ body.dark .source-tab {
   box-shadow: 0 6px 16px rgba(255, 107, 107, 0.28);
 }
 
-/* Filter Bar */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -412,7 +406,6 @@ body.dark .category-btn.active {
 }
 body.dark .status-pill { color: var(--clr-text-muted-dark); }
 
-/* Screens */
 .screen {
   animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -421,7 +414,6 @@ body.dark .status-pill { color: var(--clr-text-muted-dark); }
   to { opacity: 1; transform: none; }
 }
 
-/* Hero Featured */
 .hero-banner {
   position: relative;
   border-radius: 24px;
@@ -550,7 +542,6 @@ body.dark .server-btn {
   gap: 0.6rem;
 }
 
-/* Movie Grid */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -683,7 +674,6 @@ body.dark .card-sub-title { color: var(--clr-text-muted-dark); }
 }
 body.dark .card-meta { color: var(--clr-text-muted-dark); }
 
-/* Directory Grid */
 .dir-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -729,7 +719,6 @@ body.dark .dir-card p { color: var(--clr-text-muted-dark); }
   flex-wrap: wrap;
 }
 
-/* Detail Screen */
 .detail-card {
   max-width: 960px;
   margin: 0.8rem auto 0;
@@ -819,7 +808,6 @@ body.dark .detail-info p { color: var(--clr-text-muted-dark); }
   gap: 0.65rem;
 }
 
-/* Extended Movie/Series Details & Cast/Crew */
 .detail-extra {
   padding: 0 1.5rem 1.65rem;
   display: flex;
@@ -1011,7 +999,6 @@ body.dark .cast-card {
 }
 body.dark .cast-info small { color: var(--clr-text-muted-dark); }
 
-/* Player Screen */
 .player-container {
   max-width: 980px;
   margin: 0.75rem auto 0;
@@ -1054,7 +1041,6 @@ body.dark .player-container {
   background: #000;
   transform: translateZ(0);
 }
-/* Episodes & Movie Parts Panel inside Player */
 .ep-panel {
   margin-top: 0.9rem;
   padding: 0.95rem 1rem;
@@ -1249,7 +1235,6 @@ body.dark .empty-state {
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Toast */
 #toast-container {
   position: fixed;
   bottom: 20px;
@@ -1275,8 +1260,6 @@ body.dark .empty-state {
   to { opacity: 1; transform: none; }
 }
 
-/* === Zexflix Firebase Auth, Subscription Gate & Side Settings Drawer === */
-/* Browsing is open to all visitors; playback requires Google Sign-In + active subscription */
 body.zex-locked #app { display: block !important; }
 
 .zex-overlay {
@@ -1438,7 +1421,6 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
 }
 @keyframes zexSpin { to { transform: rotate(360deg); } }
 
-/* Side Settings Drawer */
 .settings-backdrop {
   position: fixed;
   inset: 0;
@@ -1458,7 +1440,7 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
   position: fixed;
   top: 0;
   left: 0;
-  width: 360px;
+  width: 410px;
   max-width: 92vw;
   height: 100vh;
   background: var(--clr-surface);
@@ -1490,7 +1472,7 @@ body.dark .settings-drawer {
 body.dark .settings-drawer-head { border-bottom-color: var(--clr-border-dark); }
 .settings-drawer-head h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -1528,13 +1510,13 @@ body.dark .sd-profile-card { border-color: var(--clr-border-dark); }
 .sd-profile-info { min-width: 0; }
 .sd-profile-name {
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 1.08rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .sd-profile-email {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--clr-text-muted);
   direction: ltr;
   text-align: right;
@@ -1553,7 +1535,7 @@ body.dark .sd-profile-email { color: var(--clr-text-muted-dark); }
 body.dark .sd-section { border-color: var(--clr-border-dark); }
 .sd-section-title {
   margin: 0 0 12px;
-  font-size: 0.9rem;
+  font-size: 0.98rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -1564,9 +1546,9 @@ body.dark .sd-section { border-color: var(--clr-border-dark); }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 .sd-badge.active { background: rgba(16, 185, 129, 0.16); color: #059669; }
@@ -1594,14 +1576,14 @@ body.dark .sd-time-box {
   border-color: var(--clr-border-dark);
 }
 .sd-time-num {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: var(--clr-primary);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .sd-time-lbl {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   color: var(--clr-text-muted);
   margin-top: 2px;
   font-weight: 700;
@@ -1612,9 +1594,9 @@ body.dark .sd-time-lbl { color: var(--clr-text-muted-dark); }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
+  padding: 9px 0;
   border-bottom: 1px dashed var(--clr-border);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
 }
 body.dark .sd-detail-row { border-bottom-color: var(--clr-border-dark); }
 .sd-detail-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -1631,17 +1613,18 @@ body.dark .sd-detail-label { color: var(--clr-text-muted-dark); }
 }
 body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
 
-
-/* === Animated ZEX Logo & Subscription Card in Side Drawer === */
 .sd-zex-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  padding: 18px 16px;
+  border-radius: 22px;
+  padding: 20px 16px 18px;
   text-align: center;
-  background: linear-gradient(135deg, #12152a 0%, #1f1938 55%, #2d1832 100%);
-  border: 1px solid rgba(255, 107, 107, 0.35);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 107, 107, 0.28), transparent 46%),
+    radial-gradient(circle at 90% 90%, rgba(78, 205, 196, 0.24), transparent 50%),
+    linear-gradient(145deg, #0d1024 0%, #1a1536 52%, #29132e 100%);
+  border: 1px solid rgba(255, 154, 154, 0.34);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: #fff;
 }
 .sd-zex-hero::before {
@@ -1686,15 +1669,76 @@ body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
 
 .sd-zex-hero h3 {
   margin: 0 0 4px;
-  font-size: 1.05rem;
+  font-size: 1.18rem;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 .sd-zex-hero p {
   margin: 0 0 12px;
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.8);
-  line-height: 1.55;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.6;
+}
+
+.sd-zex-price-pill {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 15px;
+  margin: 4px auto 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+}
+.sd-zex-price-pill strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.sd-zex-price-pill span {
+  font-size: 0.82rem;
+  color: #a5f3ec;
+  font-weight: 700;
+}
+
+.sd-trial-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2);
+}
+
+.sd-zex-perks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.sd-perk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .sd-sub-cta {
@@ -1704,21 +1748,26 @@ body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-radius: 999px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   text-decoration: none;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 800;
   color: #fff;
   cursor: pointer;
   overflow: hidden;
-  background: linear-gradient(90deg, #ff6b6b, #ff8e53, #ff5252);
-  background-size: 200% 100%;
-  box-shadow: 0 8px 22px rgba(255, 107, 107, 0.42);
+  background: linear-gradient(95deg, #ff5f6d 0%, #ff8a5b 45%, #ff4b6e 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 10px 26px rgba(255, 95, 109, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   animation: sdGradMove 3.2s ease infinite, sdPulse 2.4s ease-in-out infinite;
   transition: transform 0.18s ease;
+}
+.sd-sub-cta.is-renew {
+  background: linear-gradient(95deg, #10b981 0%, #14b8a6 50%, #0ea5e9 100%);
+  background-size: 220% 100%;
+  box-shadow: 0 10px 26px rgba(20, 184, 166, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .sd-sub-cta::after {
   content: '';
@@ -1745,9 +1794,9 @@ body.dark .sd-footer-actions { border-top-color: var(--clr-border-dark); }
 }
 
 .sd-gate-alert {
-  padding: 11px 13px;
+  padding: 12px 14px;
   border-radius: 14px;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.6;
   text-align: right;
@@ -1767,9 +1816,9 @@ body.dark .sd-gate-alert.pending { color: #fcd34d; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
   background: rgba(78, 205, 196, 0.16);
   color: #7ae5dd;
@@ -1786,77 +1835,6 @@ body.dark .sd-gate-alert.pending { color: #fcd34d; }
   50% { box-shadow: 0 0 0 8px rgba(255, 107, 107, 0); }
 }
 
-
-/* === Upgraded Subscription Card & Animated Ads Carousel (Side Drawer) === */
-.sd-zex-hero {
-  border-radius: 22px;
-  padding: 20px 16px 18px;
-  background:
-    radial-gradient(circle at 12% 10%, rgba(255, 107, 107, 0.28), transparent 46%),
-    radial-gradient(circle at 90% 90%, rgba(78, 205, 196, 0.24), transparent 50%),
-    linear-gradient(145deg, #0d1024 0%, #1a1536 52%, #29132e 100%);
-  border: 1px solid rgba(255, 154, 154, 0.34);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-.sd-zex-price-pill {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 5px;
-  padding: 4px 14px;
-  margin: 4px auto 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-}
-.sd-zex-price-pill strong {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: -0.02em;
-}
-.sd-zex-price-pill span {
-  font-size: 0.74rem;
-  color: #a5f3ec;
-  font-weight: 700;
-}
-.sd-zex-perks {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 14px;
-}
-.sd-perk-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.71rem;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.92);
-}
-.sd-sub-cta {
-  padding: 13px 18px;
-  font-size: 0.94rem;
-  letter-spacing: 0.01em;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: linear-gradient(95deg, #ff5f6d 0%, #ff8a5b 45%, #ff4b6e 100%);
-  background-size: 220% 100%;
-  box-shadow: 0 10px 26px rgba(255, 95, 109, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.sd-sub-cta.is-renew {
-  background: linear-gradient(95deg, #10b981 0%, #14b8a6 50%, #0ea5e9 100%);
-  background-size: 220% 100%;
-  box-shadow: 0 10px 26px rgba(20, 184, 166, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-}
-
-/* Ads / Announcements Carousel inside Side Drawer */
 .sd-ads-section {
   display: flex;
   flex-direction: column;
@@ -1866,7 +1844,7 @@ body.dark .sd-gate-alert.pending { color: #fcd34d; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.88rem;
+  font-size: 0.94rem;
   font-weight: 800;
 }
 .sd-ads-header-left {
@@ -1934,7 +1912,7 @@ body.dark .sd-ads-viewport { border-color: rgba(255, 255, 255, 0.12); }
   right: 10px;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #fff;
   background: linear-gradient(135deg, #ff6b6b, #ff8e53);
@@ -1947,14 +1925,14 @@ body.dark .sd-ads-viewport { border-color: rgba(255, 255, 255, 0.12); }
 }
 .sd-ad-title {
   margin: 0 0 4px;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-weight: 800;
   color: #fff;
   line-height: 1.4;
 }
 .sd-ad-text {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: rgba(255, 255, 255, 0.82);
   line-height: 1.6;
   white-space: pre-line;
@@ -1964,7 +1942,7 @@ body.dark .sd-ads-viewport { border-color: rgba(255, 255, 255, 0.12); }
   align-items: center;
   gap: 5px;
   margin-top: 8px;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: #7ae5dd;
 }
@@ -1989,8 +1967,8 @@ body.dark .sd-ads-viewport { border-color: rgba(255, 255, 255, 0.12); }
   background: var(--clr-primary);
 }
 .sd-ads-nav-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 1px solid var(--clr-border);
   background: var(--clr-bg);
@@ -1999,7 +1977,7 @@ body.dark .sd-ads-viewport { border-color: rgba(255, 255, 255, 0.12); }
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   padding: 0;
 }
 body.dark .sd-ads-nav-btn {
@@ -2007,8 +1985,6 @@ body.dark .sd-ads-nav-btn {
   border-color: var(--clr-border-dark);
 }
 
-
-/* === Square Crossfade Ads (4s if >=3, static if <=2), Subscribe Invite & Support/AI Buttons === */
 .sd-ads-viewport.is-square {
   position: relative;
   width: 100%;
@@ -2057,7 +2033,6 @@ body.dark .sd-ads-nav-btn {
   padding: 24px 14px 14px;
 }
 
-/* Static mode for 1 or 2 ads */
 .sd-ads-static-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -2094,30 +2069,29 @@ body.dark .sd-ads-nav-btn {
   background: linear-gradient(to top, rgba(10, 12, 26, 0.94) 0%, rgba(10, 12, 26, 0.55) 70%, transparent 100%);
   padding: 18px 10px 10px;
 }
-.sd-ads-static-card .sd-ad-title { font-size: 0.82rem; }
-.sd-ads-static-card .sd-ad-text { font-size: 0.72rem; }
+.sd-ads-static-card .sd-ad-title { font-size: 0.86rem; }
+.sd-ads-static-card .sd-ad-text { font-size: 0.76rem; }
 
-/* Elegant Invite-to-Subscribe Callout */
 .sd-invite-box {
   position: relative;
   overflow: hidden;
   border-radius: 18px;
-  padding: 14px 14px 13px;
+  padding: 15px 15px 14px;
   background: linear-gradient(135deg, rgba(255, 107, 107, 0.14), rgba(78, 205, 196, 0.12));
   border: 1px solid rgba(255, 107, 107, 0.34);
   text-align: center;
 }
 .sd-invite-box h4 {
-  margin: 0 0 4px;
-  font-size: 0.9rem;
+  margin: 0 0 5px;
+  font-size: 0.98rem;
   font-weight: 800;
   color: var(--clr-text);
 }
 body.dark .sd-invite-box h4 { color: #fff; }
 .sd-invite-box p {
-  margin: 0 0 10px;
-  font-size: 0.76rem;
-  line-height: 1.55;
+  margin: 0 0 11px;
+  font-size: 0.84rem;
+  line-height: 1.6;
   color: var(--clr-text-muted);
 }
 body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
@@ -2126,9 +2100,9 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 9px 18px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 800;
   text-decoration: none;
   color: #fff;
@@ -2136,7 +2110,6 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
   box-shadow: 0 6px 16px rgba(255, 107, 107, 0.32);
 }
 
-/* Support (WhatsApp) & AI Advisor side-by-side buttons */
 .sd-quick-support-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2147,10 +2120,10 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 10px;
+  padding: 12px 10px;
   border-radius: 14px;
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 800;
   text-decoration: none;
   color: #fff;
@@ -2170,8 +2143,6 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
   box-shadow: 0 6px 16px rgba(139, 92, 246, 0.28);
 }
 
-
-/* === Last Search Thumbnail & Wrong-Name X Badge === */
 .search-outer {
   flex: 1;
   min-width: 240px;
@@ -2221,7 +2192,7 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   width: fit-content;
   max-width: 100%;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
   animation: fadeUp 0.28s ease;
   cursor: pointer;
@@ -2286,7 +2257,6 @@ body.dark .last-search-pill {
   color: #fff;
 }
 
-/* === Floating Draggable Continue Watching Mini-Card (matches reference screenshot) === */
 .zex-float-card {
   position: fixed;
   bottom: 24px;
@@ -2374,7 +2344,7 @@ body.dark .last-search-pill {
   bottom: 7px;
   z-index: 2;
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
@@ -2384,7 +2354,6 @@ body.dark .last-search-pill {
   text-align: center;
 }
 
-/* === Enhanced Smooth Site Animations === */
 @keyframes popBounce {
   0% { transform: scale(0.5); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
@@ -2415,6 +2384,23 @@ body.dark .last-search-pill {
   transform: translateY(-2px);
 }
 
+/* Comfortable desktop-mode sizing on mobile screens */
+body { font-size: 16px; }
+.btn { font-size: 1rem; padding: 0.62rem 1.2rem; }
+.btn.icon-only { width: 46px; height: 46px; }
+#search-input { font-size: 1.04rem; padding: 0.35rem 0; }
+.chip-btn { font-size: 0.9rem; padding: 0.36rem 0.9rem; }
+.source-tab { font-size: 0.98rem; padding: 0.62rem 1.1rem; }
+.category-btn { font-size: 0.95rem; padding: 0.44rem 1rem; }
+.card .info h3 { font-size: 1.06rem; }
+.card-sub-title { font-size: 0.82rem; }
+.card-meta { font-size: 0.86rem; }
+.card-badge { font-size: 0.8rem; padding: 0.25rem 0.65rem; }
+.hero-banner h2 { font-size: 2.3rem; }
+.hero-banner p { font-size: 1.08rem; }
+.detail-info p { font-size: 1.05rem; }
+.detail-info h2 { font-size: 1.85rem; }
+.tag { font-size: 0.86rem; padding: 0.3rem 0.82rem; }
 </style>
 </head>
 <body>
@@ -2497,7 +2483,6 @@ body.dark .last-search-pill {
     </button>
   </div>
   <div class="settings-drawer-body">
-    <!-- Prompt banner shown when redirected from Play button -->
     <div id="sd-gate-alert" class="sd-gate-alert hidden"></div>
 
     <!-- Animated ZEX Brand Card -->
@@ -2515,14 +2500,11 @@ body.dark .last-search-pill {
               <stop offset="100%" stop-color="#4ecdc4" stop-opacity="0.25"/>
             </linearGradient>
           </defs>
-          <!-- Outer cinematic ticket frame -->
           <rect x="8" y="12" width="204" height="96" rx="22" fill="url(#zexFilm)" stroke="url(#zexGrad)" stroke-width="2.5"/>
-          <!-- Film reel dots -->
           <circle cx="24" cy="30" r="3" fill="#ff9a9a" opacity="0.8"/>
           <circle cx="24" cy="90" r="3" fill="#4ecdc4" opacity="0.8"/>
           <circle cx="196" cy="30" r="3" fill="#4ecdc4" opacity="0.8"/>
           <circle cx="196" cy="90" r="3" fill="#ff9a9a" opacity="0.8"/>
-          <!-- Programmatic ZEX Vector Letters with animated stroke -->
           <path class="sd-zex-stroke" d="M40 38 H86 L40 82 H88" fill="none" stroke="url(#zexGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="sd-zex-stroke" d="M104 38 H134 M104 60 H128 M104 82 H134 M104 38 V82" fill="none" stroke="url(#zexGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
           <path class="sd-zex-stroke" d="M148 38 L182 82 M182 38 L148 82" fill="none" stroke="url(#zexGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2542,6 +2524,10 @@ body.dark .last-search-pill {
         <span class="sd-perk-chip"><i data-lucide="zap" style="width:11px;height:11px;color:#fcd34d;"></i> سيرفرات متعددة</span>
         <span class="sd-perk-chip"><i data-lucide="shield-check" style="width:11px;height:11px;color:#7ae5dd;"></i> 30 يوماً كاملة</span>
       </div>
+      <div class="sd-trial-pill">
+        <i data-lucide="gift" style="width:15px;height:15px;"></i>
+        <span>جرّبه مجاناً لمدة يوم واحد</span>
+      </div>
       <p id="sd-hero-desc">تصفّح الأفلام والمسلسلات بحرية، وسجّل الدخول ثم اشترك لتشغيل جميع الأعمال مباشرة.</p>
       <a href="zexo.html" id="sd-hero-sub-btn" class="sd-sub-cta">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2551,16 +2537,16 @@ body.dark .last-search-pill {
       </a>
     </div>
 
-    <!-- Guest Login Section (visible when signed out) -->
+    <!-- Guest Login Section -->
     <div id="sd-guest-section" class="sd-section">
       <div class="sd-section-title">
         <span>تسجيل الدخول</span>
         <span class="sd-badge inactive">زائر</span>
       </div>
-      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--clr-text-muted);line-height:1.6;">
+      <p style="margin:0 0 12px;font-size:0.9rem;color:var(--clr-text-muted);line-height:1.6;">
         سجّل الدخول بحساب Google لحفظ اشتراكك وتفعيل تشغيل الأفلام والمسلسلات.
       </p>
-      <button type="button" id="sd-google-login-btn" class="zex-google-btn" style="padding:11px 16px;font-size:0.9rem;">
+      <button type="button" id="sd-google-login-btn" class="zex-google-btn" style="padding:13px 16px;font-size:0.96rem;">
         <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
           <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
@@ -2569,10 +2555,10 @@ body.dark .last-search-pill {
         </svg>
         <span>تسجيل الدخول باستخدام Google</span>
       </button>
-      <div id="sd-auth-error" class="zex-status-banner rejected hidden" style="margin-top:10px;margin-bottom:0;font-size:0.82rem;"></div>
+      <div id="sd-auth-error" class="zex-status-banner rejected hidden" style="margin-top:10px;margin-bottom:0;font-size:0.86rem;"></div>
     </div>
 
-    <!-- Signed-in Profile & Subscription Section (visible when signed in) -->
+    <!-- Signed-in Profile & Subscription Section -->
     <div id="sd-account-section" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
       <div class="sd-profile-card">
         <img id="sd-user-photo" class="sd-avatar" src="" alt="صورة حساب Google">
@@ -2584,7 +2570,8 @@ body.dark .last-search-pill {
 
       <div id="sd-receipt-status-box" class="sd-gate-alert pending hidden"></div>
 
-      <div class="sd-section">
+      <!-- Hidden for non-subscribers; shown ONLY when subscription is active -->
+      <div id="sd-sub-status-card" class="sd-section hidden">
         <div class="sd-section-title">
           <span>حالة الاشتراك</span>
           <span id="sd-sub-badge" class="sd-badge inactive">غير مفعّل</span>
@@ -2633,7 +2620,7 @@ body.dark .last-search-pill {
           <span class="sd-ads-live-dot"></span>
           <span>إعلانات وعروض Zexflix</span>
         </div>
-        <span id="sd-ads-counter" style="font-size:0.72rem;color:var(--clr-text-muted);font-weight:700;"></span>
+        <span id="sd-ads-counter" style="font-size:0.78rem;color:var(--clr-text-muted);font-weight:700;"></span>
       </div>
       <div class="sd-ads-viewport" id="sd-ads-viewport"></div>
       <div class="sd-ads-controls hidden" id="sd-ads-controls">
@@ -2668,11 +2655,11 @@ body.dark .last-search-pill {
     </div>
   </div>
   <div id="sd-footer-actions" class="sd-footer-actions hidden">
-    <a href="zexo.html" class="sd-sub-cta" style="padding:10px 14px;font-size:0.86rem;">
+    <a href="zexo.html" class="sd-sub-cta" style="padding:12px 16px;font-size:0.94rem;">
       <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i>
       <span>تجديد / إدارة الاشتراك</span>
     </a>
-    <button type="button" id="sd-logout-btn" class="btn" style="width:100%;padding:10px 16px;">
+    <button type="button" id="sd-logout-btn" class="btn" style="width:100%;padding:12px 16px;">
       <i data-lucide="log-out" style="width:16px;height:16px;"></i>
       <span>تسجيل الخروج</span>
     </button>
@@ -2701,7 +2688,7 @@ body.dark .last-search-pill {
         <i data-lucide="search" style="width:18px;height:18px;opacity:0.6;"></i>
         <input type="text" id="search-input" placeholder="ابحث عن فيلم أو مسلسل (مثل: Captain Marvel, Dracula, Witcher)...">
         <button type="button" id="search-err-x" class="search-err-x hidden" title="مسح البحث غير المطابق">✕</button>
-        <button id="live-search-btn" class="btn primary" style="padding:0.35rem 0.9rem;font-size:0.82rem;">بحث</button>
+        <button id="live-search-btn" class="btn primary" style="padding:0.42rem 1rem;font-size:0.9rem;">بحث</button>
       </div>
       <div id="last-search-container" class="hidden"></div>
     </div>
@@ -2852,39 +2839,36 @@ body.dark .last-search-pill {
           <iframe id="embed-frame" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
 
-        <!-- Streaming Server Switcher (fallback when a server has no source) -->
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
           <div class="controls-group" style="flex-wrap:wrap;">
-            <span style="font-size:0.82rem;font-weight:700;margin-inline-end:0.2rem;">السيرفرات:</span>
+            <span style="font-size:0.86rem;font-weight:700;margin-inline-end:0.2rem;">السيرفرات:</span>
             <button type="button" class="server-btn active" data-server="bingeapi">سيرفر 1 (BingeAPI)</button>
             <button type="button" class="server-btn" data-server="vidlink">سيرفر 2 (VidLink)</button>
             <button type="button" class="server-btn" data-server="vidsrc">سيرفر 3 (VidSrc)</button>
             <button type="button" class="server-btn" data-server="multiembed">سيرفر 4 (MultiEmbed)</button>
           </div>
-          <small style="font-size:0.74rem;opacity:0.75;">إذا لم يعمل الفيلم، جرّب سيرفراً آخر</small>
+          <small style="font-size:0.78rem;opacity:0.75;">إذا لم يعمل الفيلم، جرّب سيرفراً آخر</small>
         </div>
 
-        <!-- Verified Episodes / Movie Collection Parts Panel -->
         <div id="player-episodes-panel" class="ep-panel hidden"></div>
 
-        <!-- TV Episode Switcher Bar (for TMDB TV Shows) -->
         <div class="custom-controls hidden" id="tv-episode-bar">
           <div class="controls-group">
-            <label for="player-season-input" style="font-size:0.82rem;font-weight:700;">الموسم:</label>
+            <label for="player-season-input" style="font-size:0.86rem;font-weight:700;">الموسم:</label>
             <input type="number" id="player-season-input" class="speed-select" style="width:70px;" min="1" value="1">
-            <label for="player-episode-input" style="font-size:0.82rem;font-weight:700;">الحلقة:</label>
+            <label for="player-episode-input" style="font-size:0.86rem;font-weight:700;">الحلقة:</label>
             <input type="number" id="player-episode-input" class="speed-select" style="width:70px;" min="1" value="1">
-            <button id="tv-go-btn" class="btn primary" style="padding:0.35rem 0.85rem;font-size:0.8rem;">تشغيل الحلقة</button>
+            <button id="tv-go-btn" class="btn primary" style="padding:0.42rem 0.95rem;font-size:0.86rem;">تشغيل الحلقة</button>
           </div>
           <div class="controls-group">
-            <button id="tv-prev-btn" class="btn" style="padding:0.35rem 0.75rem;font-size:0.8rem;">الحلقة السابقة</button>
-            <button id="tv-next-btn" class="btn" style="padding:0.35rem 0.75rem;font-size:0.8rem;">الحلقة التالية</button>
+            <button id="tv-prev-btn" class="btn" style="padding:0.42rem 0.85rem;font-size:0.86rem;">الحلقة السابقة</button>
+            <button id="tv-next-btn" class="btn" style="padding:0.42rem 0.85rem;font-size:0.86rem;">الحلقة التالية</button>
           </div>
         </div>
 
         <div class="custom-controls" id="video-controls-bar">
           <div class="controls-group">
-            <button id="play-pause" class="btn primary" style="padding:0.4rem 0.9rem;">
+            <button id="play-pause" class="btn primary" style="padding:0.45rem 0.95rem;">
               <i data-lucide="play" style="width:15px;height:15px;"></i>
               تشغيل / إيقاف
             </button>
@@ -2893,7 +2877,7 @@ body.dark .last-search-pill {
             </button>
           </div>
           <div class="controls-group">
-            <label for="speed-select" style="font-size:0.82rem;font-weight:700;">السرعة:</label>
+            <label for="speed-select" style="font-size:0.86rem;font-weight:700;">السرعة:</label>
             <select id="speed-select" class="speed-select">
               <option value="0.75">0.75x</option>
               <option value="1" selected>1x</option>
@@ -2914,7 +2898,7 @@ body.dark .last-search-pill {
 </div>
 
 <script>
-/* ---------- Force Desktop Viewport Mode on All Devices ---------- */
+/* ---------- Force Fixed Desktop Viewport Mode on All Devices ---------- */
 (function enforceDesktopMode() {
   const desktopWidth = 1280;
   let vp = document.querySelector('meta[name="viewport"]');
@@ -2926,9 +2910,9 @@ body.dark .last-search-pill {
   const screenW = window.screen && window.screen.width ? window.screen.width : desktopWidth;
   if (screenW < desktopWidth) {
     const scale = Math.max(0.25, Math.min(1, Number((screenW / desktopWidth).toFixed(3))));
-    vp.setAttribute('content', `width=${desktopWidth}, initial-scale=${scale}, minimum-scale=0.25, maximum-scale=3, user-scalable=yes`);
+    vp.setAttribute('content', `width=${desktopWidth}, initial-scale=${scale}, minimum-scale=${scale}, maximum-scale=${scale}, user-scalable=no`);
   } else {
-    vp.setAttribute('content', `width=${desktopWidth}, initial-scale=1.0`);
+    vp.setAttribute('content', `width=${desktopWidth}, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no`);
   }
 })();
 
@@ -2959,7 +2943,6 @@ const GENRE_NAMES = {
   10765: 'خيال وفانتازيا'
 };
 
-/* ---------- Multi-Server Embed URL Builder ---------- */
 let currentStreamServer = 'bingeapi';
 
 function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null) {
@@ -2985,7 +2968,6 @@ function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null) 
       ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}`
       : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
   }
-  // Default: BingeAPI
   return isTv
     ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1`
     : `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1`;
@@ -2997,7 +2979,6 @@ function syncServerButtons() {
   });
 }
 
-/* ---------- Legal Free Full-Length / Open-License Movies ---------- */
 const FREE_CURATED = [
   {
     id: 'free-bbb',
@@ -3145,7 +3126,6 @@ const FREE_LIBRARIES = [
   }
 ];
 
-/* ---------- Helpers ---------- */
 function safeGet(k, fb) { try { return localStorage.getItem(k) ?? fb; } catch { return fb; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
 function $(s) { return document.querySelector(s); }
@@ -3176,7 +3156,6 @@ function refreshIcons() {
   }
 }
 
-/* ---------- State ---------- */
 let currentSource = 'tmdb-trending';
 let currentGenre = 'all';
 let currentQuery = '';
@@ -3208,7 +3187,6 @@ try {
   watchlist = [];
 }
 
-/* ---------- TMDB Fetch Helper (Smart Cache, Deduplication & Rate Smoothing) ---------- */
 const _tmdbMemCache = new Map();
 const _tmdbInFlight = new Map();
 const _TMDB_LS_PREFIX = 'zex_tc_v1_';
@@ -3216,9 +3194,9 @@ const _TMDB_LS_MAX_ITEMS = 65;
 let _tmdbLastCallAt = 0;
 
 function _tmdbGetTtl(path) {
-  if (/^\/(movie|tv)\/\d+/.test(path) || path.startsWith('/collection/')) return 24 * 60 * 60 * 1000; // 24h details/seasons/parts/videos
-  if (path.startsWith('/search/')) return 30 * 60 * 1000; // 30m search results
-  return 60 * 60 * 1000; // 60m lists/trending/discover
+  if (/^\/(movie|tv)\/\d+/.test(path) || path.startsWith('/collection/')) return 24 * 60 * 60 * 1000;
+  if (path.startsWith('/search/')) return 30 * 60 * 1000;
+  return 60 * 60 * 1000;
 }
 
 function _tmdbCacheKey(path, params) {
@@ -3251,7 +3229,6 @@ function _tmdbWriteCache(key, data, ttl) {
   const entry = { exp: Date.now() + ttl, data };
   _tmdbMemCache.set(key, entry);
   try {
-    // Prune oldest entries if storage gets full
     const keys = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -3268,12 +3245,9 @@ async function tmdbFetch(path, params = {}, _retry = 0) {
   const cacheKey = _tmdbCacheKey(path, params);
   const cached = _tmdbReadCache(cacheKey, false);
   if (cached !== null) return cached;
-
-  // Share the exact same promise if this endpoint is already being fetched
   if (_tmdbInFlight.has(cacheKey)) return _tmdbInFlight.get(cacheKey);
 
   const reqPromise = (async () => {
-    // Gentle spacing between outbound API calls to avoid bursts
     const minGap = 220;
     const waitMs = Math.max(0, minGap - (Date.now() - _tmdbLastCallAt));
     if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
@@ -3305,7 +3279,6 @@ async function tmdbFetch(path, params = {}, _retry = 0) {
       _tmdbWriteCache(cacheKey, json, _tmdbGetTtl(path));
       return json;
     } catch (err) {
-      // Fallback gracefully to stale cache if offline or rate-limited
       const stale = _tmdbReadCache(cacheKey, true);
       if (stale !== null) return stale;
       throw err;
@@ -3359,7 +3332,6 @@ function normalizeTmdbItem(raw, forcedType = null) {
   };
 }
 
-/* ---------- Load TMDB Content ---------- */
 async function loadTmdb({ reset = true } = {}) {
   const reqId = ++tmdbRequestSeq;
   if (reset) {
@@ -3505,7 +3477,6 @@ async function fetchArchiveMovies() {
   }
 }
 
-/* ---------- Hero Auto-Carousel (every 4 seconds) ---------- */
 function updateHero(item, animate = true) {
   if (!item) return;
   heroItem = item;
@@ -3566,7 +3537,6 @@ function startHeroAutoRotate(items) {
   }
 }
 
-/* ---------- Watchlist ---------- */
 function updateWatchlistCount() {
   $('#watchlist-count').textContent = watchlist.length;
 }
@@ -3587,7 +3557,6 @@ function toggleWatchlist(item) {
   renderCurrentView();
 }
 
-/* ---------- Render ---------- */
 function renderDirectory() {
   const grid = $('#directory-grid');
   grid.innerHTML = '';
@@ -3741,7 +3710,6 @@ function selectSource(src) {
   }
 }
 
-/* ---------- Dynamic SEO & Structured Data (Google Indexing) ---------- */
 const _ZEX_DEFAULT_TITLE = 'Zexflix - مشاهدة أحدث الأفلام والمسلسلات مترجمة | موقع أفلام ومسلسلات';
 const _ZEX_DEFAULT_DESC = 'Zexflix موقع أفلام ومسلسلات لمشاهدة أحدث الأفلام والمسلسلات الأجنبية والعربية المترجمة بجودة عالية: أفلام أكشن، فانتازيا، خيال علمي، رعب، دراما، كوميديا، أنيميشن، ومغامرات مع التقييمات وطاقم التمثيل والتريلر الرسمي.';
 
@@ -3813,7 +3781,6 @@ function zexUpdateSeoForItem(item, mode = 'detail', season = 1, episode = 1) {
   }
 }
 
-/* ---------- Navigation & Details ---------- */
 function showHome() {
   zexResetSeoHome();
   stopPlayer();
@@ -3893,9 +3860,9 @@ async function openDetail(item) {
             </div>
             ${isTv ? `
               <div style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-bottom:1rem;">
-                <label for="season-input" style="font-size:0.86rem;font-weight:700;">الموسم:</label>
+                <label for="season-input" style="font-size:0.9rem;font-weight:700;">الموسم:</label>
                 <input type="number" id="season-input" class="speed-select" style="width:80px;" min="1" max="${maxSeasons}" value="${item.season || 1}">
-                <label for="episode-input" style="font-size:0.86rem;font-weight:700;">الحلقة:</label>
+                <label for="episode-input" style="font-size:0.9rem;font-weight:700;">الحلقة:</label>
                 <input type="number" id="episode-input" class="speed-select" style="width:80px;" min="1" value="${item.episode || 1}">
               </div>
             ` : ''}
@@ -4031,7 +3998,6 @@ async function openDetail(item) {
   renderDetailHtml();
   zexUpdateSeoForItem(item, 'detail');
 
-  // Fetch extra TMDB details + official trailer based on device language with fallback
   if (item.playType === 'tmdb') {
     try {
       const [primaryDetail, primaryVideos, fallbackVideos, creditsData] = await Promise.all([
@@ -4113,7 +4079,6 @@ async function openDetail(item) {
         }
       }
 
-      // Extract Crew (Director, Producers, Writers, Composer) & Cast with photos
       let finalCredits = creditsData;
       if (!finalCredits || (!Array.isArray(finalCredits.cast) || finalCredits.cast.length === 0)) {
         finalCredits = await tmdbFetch(`/${item.mediaType}/${item.tmdbId}/credits`, { language: TMDB_FALLBACK_LANG }).catch(() => null);
@@ -4316,7 +4281,7 @@ function renderTvEpisodesPanel(item, seasons, currentSeason, episodes, currentEp
         <span class="ep-count-badge">${episodes.length} ${IS_ARABIC_DEVICE ? 'حلقة' : 'ep'}</span>
       </div>
       <div style="display:flex;align-items:center;gap:0.45rem;">
-        <label for="panel-season-select" style="font-size:0.8rem;font-weight:700;">${IS_ARABIC_DEVICE ? 'الموسم:' : 'Season:'}</label>
+        <label for="panel-season-select" style="font-size:0.84rem;font-weight:700;">${IS_ARABIC_DEVICE ? 'الموسم:' : 'Season:'}</label>
         <select id="panel-season-select" class="speed-select">${seasonOptions}</select>
       </div>
     </div>
@@ -4493,7 +4458,6 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
     show(iframe);
     setEmbedIframeSrc(overrideEmbedUrl || item.embedUrl);
 
-    // Show server switcher for TMDB items (so user can switch if one server has no source)
     const srvBar = $('#server-switcher-bar');
     if (srvBar) {
       if (item.tmdbId) {
@@ -4504,7 +4468,6 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
       }
     }
 
-    // Verify & load real available TV episodes OR movie collection parts only if available
     if (item.tmdbId && item.mediaType === 'tv') {
       const s = Math.max(1, (tvMeta && tvMeta.season) || item.season || 1);
       const ep = Math.max(1, (tvMeta && tvMeta.episode) || item.episode || 1);
@@ -4560,7 +4523,6 @@ function stopPlayer() {
   activePlayerItem = null;
 }
 
-/* ---------- Theme ---------- */
 function applyTheme() {
   const isDark = safeGet('moviestream_theme', 'dark') === 'dark';
   document.body.classList.toggle('dark', isDark);
@@ -4570,7 +4532,6 @@ function applyTheme() {
   refreshIcons();
 }
 
-/* ---------- Search Trigger ---------- */
 function runSearch(q) {
   const clean = q.trim();
   $('#search-input').value = clean;
@@ -4589,8 +4550,6 @@ function runSearch(q) {
   loadTmdb({ reset: true });
 }
 
-
-/* ---------- Last Search History (with thumbnail & wrong-name X badge) ---------- */
 const LAST_SEARCH_KEY = 'zex_last_search_v1';
 
 function saveLastSearch(query, firstItem) {
@@ -4692,7 +4651,6 @@ function renderLastSearchUI(data) {
   }
 }
 
-/* ---------- Floating Draggable Continue Watching Mini-Card ---------- */
 const LAST_WATCHED_KEY = 'zex_last_watched_v1';
 const FLOAT_POS_KEY = 'zex_float_pos_v1';
 
@@ -4824,7 +4782,6 @@ function initFloatingCard() {
     resumeWatching();
   });
 
-  // Draggable via Pointer Events (Mouse + Touch)
   let dragging = false;
   let moved = false;
   let startX = 0, startY = 0, origL = 0, origT = 0;
@@ -4876,7 +4833,6 @@ function initFloatingCard() {
   window.zexRenderFloatCard();
 }
 
-/* ---------- Init ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   updateWatchlistCount();
@@ -4971,9 +4927,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // TV Series Episode Controls in Player (fixed: uses activePlayerItem directly)
   const loadPlayerEpisode = (season, episode) => {
-    const iframe = $('#embed-frame');
     const item = activePlayerItem;
     if (!item || !item.tmdbId || item.mediaType !== 'tv') return;
     const maxS = item.maxSeasons || 99;
@@ -5035,7 +4989,6 @@ document.addEventListener('DOMContentLoaded', () => {
     loadPlayerEpisode($('#player-season-input').value, ep);
   });
 
-  // Video Controls
   const video = $('#movie-player');
   video.addEventListener('play', () => syncPlayPauseIcon(true));
   video.addEventListener('pause', () => syncPlayPauseIcon(false));
@@ -5089,7 +5042,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderLastSearchUI();
   initFloatingCard();
 
-  // Support Google SearchAction query parameter (?q=...)
   const _urlQ = new URLSearchParams(window.location.search).get('q');
   if (_urlQ && _urlQ.trim()) {
     currentQuery = _urlQ.trim();
@@ -5097,7 +5049,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (_si) _si.value = currentQuery;
   }
 
-  // Initial load from TMDB
   loadTmdb({ reset: true });
   refreshIcons();
 });
@@ -5140,6 +5091,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sdAuthError = document.getElementById('sd-auth-error');
   const sdReceiptBox = document.getElementById('sd-receipt-status-box');
   const sdZexHeroCard = document.getElementById('sd-zex-hero-card');
+  const sdSubStatusCard = document.getElementById('sd-sub-status-card');
   const sdHeroHeading = document.getElementById('sd-hero-heading');
   const sdHeroDesc = document.getElementById('sd-hero-desc');
   const sdHeroSubBtnText = document.getElementById('sd-hero-sub-btn-text');
@@ -5208,7 +5160,6 @@ document.addEventListener('DOMContentLoaded', () => {
     settingsBackdrop.classList.remove('open');
   }
 
-  // Server-time offset so changing the device clock cannot fake an active subscription
   let serverTimeOffset = 0;
   function serverNow() { return Date.now() + serverTimeOffset; }
   try {
@@ -5218,7 +5169,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   } catch (_) {}
 
-  // Strictly lock playback guard against console tampering
   const _checkCanPlayImpl = function () {
     if (!currentUser) {
       if (settingsToggleBtn) settingsToggleBtn.classList.add('pulse-attention');
@@ -5249,7 +5199,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.zexCheckCanPlay = _checkCanPlayImpl;
   }
 
-  // Periodic playback integrity check against live Firebase subscription & server time
   setInterval(() => {
     const playerScreen = document.getElementById('player-screen');
     if (!playerScreen || playerScreen.classList.contains('hidden')) return;
@@ -5260,7 +5209,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, 4000);
 
-  // Soft anti-inspect deterrence
   document.addEventListener('contextmenu', (e) => {
     if (e.target.closest('input, textarea')) return;
     e.preventDefault();
@@ -5289,12 +5237,13 @@ document.addEventListener('DOMContentLoaded', () => {
       cdSecs.textContent = '00';
       badge.className = 'sd-badge inactive';
       badge.textContent = (expiresAt > 0 && expiresAt <= serverNow()) ? 'منتهي' : 'غير مفعّل';
+      // Hide subscription status card for non-subscribers
+      if (sdSubStatusCard) sdSubStatusCard.classList.add('hidden');
       if (sdZexHeroCard) sdZexHeroCard.classList.remove('hidden');
       if (sdHeroHeading) sdHeroHeading.textContent = 'اشترك لتفعيل التشغيل';
       if (sdHeroDesc) sdHeroDesc.textContent = 'اشتراك شهري واحد ($4.00) يفتح لك مشاهدة جميع الأفلام والمسلسلات فوراً.';
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
       const heroBtn = document.getElementById('sd-hero-sub-btn'); if (heroBtn) heroBtn.classList.remove('is-renew');
-      // Stop playback immediately if subscription expires while watching
       if (expiresAt > 0 && expiresAt <= serverNow()) {
         const playerScreen = document.getElementById('player-screen');
         if (playerScreen && !playerScreen.classList.contains('hidden')) {
@@ -5305,6 +5254,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return;
     }
+
+    // Show subscription status card ONLY for active subscribers
+    if (sdSubStatusCard) sdSubStatusCard.classList.remove('hidden');
 
     const diff = Math.max(0, expiresAt - serverNow());
     const days = Math.floor(diff / 86400000);
@@ -5340,7 +5292,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Google Sign-In button inside Side Settings Drawer
   const drawerLoginBtn = document.getElementById('sd-google-login-btn');
   if (drawerLoginBtn) {
     drawerLoginBtn.addEventListener('click', async () => {
@@ -5383,6 +5334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentSub = null;
     currentReceipt = null;
     document.body.classList.remove('zex-locked');
+    if (sdSubStatusCard) sdSubStatusCard.classList.add('hidden');
 
     if (!user) {
       sdGuestSection.classList.remove('hidden');
@@ -5398,7 +5350,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // Signed in: show account & subscription panel inside drawer
     sdGuestSection.classList.add('hidden');
     sdAccountSection.classList.remove('hidden');
     sdFooterActions.classList.remove('hidden');
@@ -5411,7 +5362,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sd-user-email').textContent = userEmail;
     document.getElementById('sd-user-photo').src = userPhoto;
 
-    // Save/update user profile in Firebase RTDB
     db.ref(`zexflix_users/${user.uid}`).update({
       uid: user.uid,
       email: userEmail,
@@ -5420,7 +5370,6 @@ document.addEventListener('DOMContentLoaded', () => {
       lastSeen: Date.now()
     }).catch(() => {});
 
-    // Listen to subscription in real time
     subRef = db.ref(`zexflix_users/${user.uid}/subscription`);
     subRef.on('value', (snap) => {
       const sub = snap.val() || null;
@@ -5441,7 +5390,6 @@ document.addEventListener('DOMContentLoaded', () => {
       refreshLucide();
     });
 
-    // Listen to user's latest receipt status
     rcRef = db.ref('zexflix_receipts').orderByChild('uid').equalTo(user.uid);
     rcRef.on('value', (snap) => {
       const val = snap.val();
@@ -5472,8 +5420,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-
-  // === Live Ads / Announcements Carousel inside Side Settings Drawer ===
   const sdAdsSection = document.getElementById('sd-ads-section');
   const sdAdsViewport = document.getElementById('sd-ads-viewport');
   const sdAdsControls = document.getElementById('sd-ads-controls');
@@ -5519,7 +5465,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function startAdRotation() {
     stopAdRotation();
-    // Auto-rotate every 4 seconds ONLY when there are 3 or more images (up to 4)
     if (adsList.length >= 3) {
       adTimer = setInterval(() => showAdAt(adIdx + 1), 4000);
     }
@@ -5539,7 +5484,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sdAdsSection.classList.remove('hidden');
 
-    // 1 or 2 images: STATIC layout (no rotation)
     if (adsList.length <= 2) {
       sdAdsViewport.classList.remove('is-square');
       sdAdsViewport.style.background = 'transparent';
@@ -5576,7 +5520,6 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 3 or 4 images: SQUARE crossfade animation switching every 4 seconds
     sdAdsViewport.classList.add('is-square');
     sdAdsViewport.style.background = '';
     sdAdsViewport.style.border = '';
@@ -5648,7 +5591,6 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshLucide();
 })();
 </script>
-
 
 <!-- Floating Draggable Continue Watching Mini-Card -->
 <div id="zex-float-card" class="zex-float-card hidden" aria-label="آخر عمل تمت مشاهدته">
