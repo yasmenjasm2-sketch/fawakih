@@ -1,0 +1,2709 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+    <title>المساعد الذكي - Zexflix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg-grad-1: #05050A;
+            --bg-grad-2: #080812;
+            --bg-grad-3: #0A0A15;
+            --header-bg: #11081F;
+            --primary-accent: #B026FF;
+            --user-bubble-1: #B026FF;
+            --user-bubble-2: #8015C2;
+            --admin-bubble-bg: #11081F;
+            --input-bg: #0A0512;
+            --text-main: #FFFFFF;
+            --text-muted: #9CA3AF;
+            --text-highlight: #D8B4FE;
+            --success: #34D399;
+            --danger: #F87171;
+            --warning: #FBBF24;
+            --whatsapp: #25D366;
+            --orb-opacity: 0.15;
+            --toast-bg: rgba(17, 8, 31, 0.95);
+        }
+
+        :root[data-theme="light"] {
+            --bg-grad-1: #F8F5FF;
+            --bg-grad-2: #F1EAFF;
+            --bg-grad-3: #E9DEFF;
+            --header-bg: #FFFFFF;
+            --primary-accent: #8A1DD9;
+            --user-bubble-1: #B026FF;
+            --user-bubble-2: #8015C2;
+            --admin-bubble-bg: #F5EEFF;
+            --input-bg: #FFFFFF;
+            --text-main: #1A0B2E;
+            --text-muted: #6B5B7F;
+            --text-highlight: #7B1FB8;
+            --success: #059669;
+            --danger: #DC2626;
+            --warning: #D97706;
+            --whatsapp: #16A34A;
+            --orb-opacity: 0.25;
+            --toast-bg: rgba(255, 255, 255, 0.97);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100dvh;
+            width: 100%;
+            overflow: hidden;
+            background: var(--bg-grad-1);
+            color: var(--text-main);
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Shared hidden SVG mask definition so header & message orbs never duplicate IDs */
+        .shared-svg-defs {
+            position: fixed;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping {
+            filter: contrast(15);
+            animation: uiverse-ai-roundness 1s linear infinite;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon {
+            filter: blur(7px);
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(1) {
+            transform-origin: 75% 25%;
+            transform: rotate(90deg);
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(2) {
+            transform-origin: 50% 50%;
+            animation: uiverse-ai-rotation 2s linear infinite reverse;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(3) {
+            transform-origin: 50% 60%;
+            animation: uiverse-ai-rotation 2s linear infinite;
+            animation-delay: -0.66s;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(4) {
+            transform-origin: 40% 40%;
+            animation: uiverse-ai-rotation 2s linear infinite reverse;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(5) {
+            transform-origin: 40% 40%;
+            animation: uiverse-ai-rotation 2s linear infinite reverse;
+            animation-delay: -1s;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(6) {
+            transform-origin: 60% 40%;
+            animation: uiverse-ai-rotation 2s linear infinite;
+        }
+
+        .shared-svg-defs #uiverse-ai-clipping polygon:nth-child(7) {
+            transform-origin: 60% 40%;
+            animation: uiverse-ai-rotation 2s linear infinite;
+            animation-delay: -1.33s;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            overflow: hidden;
+            transition: background 0.4s ease;
+        }
+
+        #app-container::before,
+        #app-container::after {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(176, 38, 255, var(--orb-opacity)) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.4s ease;
+        }
+        #app-container::before {
+            top: -180px;
+            right: -120px;
+            animation: floatOrb 16s ease-in-out infinite;
+        }
+        #app-container::after {
+            bottom: -180px;
+            left: -120px;
+            animation: floatOrb 20s ease-in-out infinite reverse;
+        }
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(35px, 45px) scale(1.25); }
+        }
+
+        .header {
+            background: var(--header-bg);
+            padding: 13px 16px;
+            border-radius: 0 0 25px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 5px 20px rgba(176, 38, 255, 0.15);
+            z-index: 10;
+            position: relative;
+            border-bottom: 2px solid rgba(176, 38, 255, 0.3);
+            flex-shrink: 0;
+            gap: 8px;
+            transition: background 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        /* Header AI Orb Avatar — exact same programmatic animation as reply avatar */
+        .avatar-wrapper {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .avatar-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, var(--primary-accent), transparent, #ffbf48, transparent);
+            animation: rotateRing 4s linear infinite;
+            z-index: 0;
+            filter: blur(1px);
+            opacity: 0.7;
+        }
+        @keyframes rotateRing {
+            to { transform: rotate(360deg); }
+        }
+
+        .header-orb-slot {
+            position: relative;
+            z-index: 1;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-grad-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+        }
+
+        .header-support-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--header-bg);
+            background: linear-gradient(135deg, var(--primary-accent), #7A12C1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 16px rgba(176, 38, 255, 0.55);
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .header-title {
+            font-size: 1rem;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .zex-mini-badge {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff6b6b, #b026ff);
+            color: #fff;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+
+        .header-status {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--success);
+            text-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.35); }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 33px;
+            height: 33px;
+            border-radius: 50%;
+            background: rgba(176, 38, 255, 0.15);
+            color: var(--text-highlight);
+            border: 1px solid rgba(176, 38, 255, 0.3);
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .icon-btn svg { display: block; }
+        .icon-btn:hover {
+            background: rgba(176, 38, 255, 0.3);
+            transform: scale(1.1);
+        }
+        .icon-btn:active {
+            transform: scale(0.9);
+        }
+        .icon-btn.whatsapp {
+            background: rgba(37, 211, 102, 0.15);
+            border-color: rgba(37, 211, 102, 0.45);
+            color: var(--whatsapp);
+        }
+        .icon-btn.whatsapp:hover {
+            background: rgba(37, 211, 102, 0.3);
+        }
+        .icon-btn.danger:hover {
+            background: rgba(248, 113, 113, 0.3);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .chat-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 15px;
+            display: flex;
+            flex-direction: column;
+            scroll-behavior: smooth;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(176, 38, 255, 0.3);
+            border-radius: 5px;
+        }
+
+        .message-row {
+            display: flex;
+            margin-bottom: 20px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(28px) scale(0.95);
+            filter: blur(3px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform, filter;
+        }
+        .message-row.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        .msg-user {
+            justify-content: flex-start;
+        }
+
+        .msg-admin {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .bubble-user {
+            background: linear-gradient(135deg, var(--user-bubble-1), var(--user-bubble-2));
+            border-radius: 20px 20px 20px 0;
+            margin-left: 20px;
+            box-shadow: 0 4px 15px rgba(176, 38, 255, 0.2);
+            color: #fff;
+        }
+
+        .bubble-admin {
+            background: var(--admin-bubble-bg);
+            border: 1px solid rgba(176, 38, 255, 0.2);
+            border-radius: 20px 20px 0 20px;
+            margin-right: 10px;
+            animation: adminGlow 3s ease-in-out infinite;
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+        @keyframes adminGlow {
+            0%, 100% { border-color: rgba(176, 38, 255, 0.2); }
+            50% { border-color: rgba(176, 38, 255, 0.5); }
+        }
+
+        .admin-avatar-small {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid var(--primary-accent);
+            align-self: flex-end;
+            margin-left: 8px;
+            box-shadow: 0 0 8px rgba(176, 38, 255, 0.4);
+            background: linear-gradient(135deg, var(--primary-accent), #7A12C1);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        /* From Uiverse.io by andrew-manzyk - https://uiverse.io/andrew-manzyk/young-walrus-64
+           MIT License, Copyright (c) andrew-manzyk (Andrew Manzyk) */
+        .ai-loader-avatar {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-end;
+            margin-left: 8px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .uiverse-ai-loader {
+            --color-one: #ffbf48;
+            --color-two: #be4a1d;
+            --color-three: #ffbf4780;
+            --color-four: #bf4a1d80;
+            --color-five: #ffbf4740;
+            --time-animation: 2s;
+            --size: 0.36;
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            transform: scale(var(--size));
+            box-shadow:
+                0 0 25px 0 var(--color-three),
+                0 20px 50px 0 var(--color-four);
+            animation: uiverse-ai-colorize calc(var(--time-animation) * 3) ease-in-out infinite;
+        }
+
+        .uiverse-ai-loader.header-size {
+            --size: 0.44;
+        }
+
+        .uiverse-ai-loader::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border-top: solid 1px var(--color-one);
+            border-bottom: solid 1px var(--color-two);
+            background: linear-gradient(180deg, var(--color-five), var(--color-four));
+            box-shadow:
+                inset 0 10px 10px 0 var(--color-three),
+                inset 0 -10px 10px 0 var(--color-four);
+        }
+
+        .uiverse-ai-loader .uiverse-ai-box {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(
+                180deg,
+                var(--color-one) 30%,
+                var(--color-two) 70%
+            );
+            mask: url(#uiverse-ai-clipping);
+            -webkit-mask: url(#uiverse-ai-clipping);
+        }
+
+        @keyframes uiverse-ai-rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes uiverse-ai-roundness {
+            0% { filter: contrast(15); }
+            20% { filter: contrast(3); }
+            40% { filter: contrast(3); }
+            60% { filter: contrast(15); }
+            100% { filter: contrast(15); }
+        }
+
+        @keyframes uiverse-ai-colorize {
+            0% { filter: hue-rotate(0deg); }
+            20% { filter: hue-rotate(-30deg); }
+            40% { filter: hue-rotate(-60deg); }
+            60% { filter: hue-rotate(-90deg); }
+            80% { filter: hue-rotate(-45deg); }
+            100% { filter: hue-rotate(0deg); }
+        }
+
+        .msg-text {
+            font-size: 0.94rem;
+            line-height: 1.62;
+            transition: max-height 0.4s ease;
+        }
+
+        .msg-text.collapsed {
+            max-height: 220px;
+            overflow: hidden;
+            position: relative;
+            mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+        }
+
+        .msg-text.streaming::after {
+            content: '';
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--primary-accent);
+            margin-right: 3px;
+            vertical-align: text-bottom;
+            animation: blinkCursor 0.8s step-end infinite;
+            border-radius: 1px;
+        }
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .bubble-admin .msg-text p { margin-bottom: 8px; }
+        .bubble-admin .msg-text p:last-child { margin-bottom: 0; }
+        .bubble-admin .msg-text ul,
+        .bubble-admin .msg-text ol { margin: 8px 0; padding-right: 20px; }
+        .bubble-admin .msg-text li { margin-bottom: 4px; }
+        .bubble-admin .msg-text strong { color: var(--text-highlight); }
+        .bubble-admin .msg-text a {
+            color: var(--success);
+            font-weight: 700;
+            text-decoration: underline;
+            word-break: break-word;
+        }
+        .bubble-admin .msg-text code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            color: var(--text-highlight);
+            direction: ltr;
+            display: inline-block;
+        }
+        :root[data-theme="light"] .bubble-admin .msg-text code {
+            background: rgba(123, 31, 184, 0.1);
+        }
+
+        .msg-time {
+            font-size: 0.65rem;
+            align-self: flex-end;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .bubble-user .msg-time { color: #F3E8FF; }
+        .bubble-admin .msg-time { color: var(--text-muted); align-self: flex-start; }
+
+        .admin-name {
+            font-size: 0.78rem;
+            color: var(--primary-accent);
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .msg-image {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .inline-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .link-btn {
+            background: rgba(176, 38, 255, 0.2);
+            border: 1px solid var(--primary-accent);
+            color: var(--text-main);
+            padding: 7px 12px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.25s;
+        }
+        .link-btn:hover {
+            background: rgba(176, 38, 255, 0.45);
+            transform: translateY(-2px);
+        }
+        .link-btn.whatsapp {
+            background: rgba(37, 211, 102, 0.18);
+            border-color: var(--whatsapp);
+            color: var(--whatsapp);
+        }
+        .link-btn.whatsapp:hover {
+            background: rgba(37, 211, 102, 0.32);
+        }
+
+        .bubble-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 6px;
+            width: 100%;
+        }
+
+        .copy-btn, .read-more-btn {
+            background: rgba(176, 38, 255, 0.15);
+            border: 1px solid rgba(176, 38, 255, 0.35);
+            color: var(--text-highlight);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            transition: all 0.25s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .copy-btn:hover, .read-more-btn:hover {
+            background: rgba(176, 38, 255, 0.3);
+            transform: scale(1.04);
+        }
+        .copy-btn:active, .read-more-btn:active {
+            transform: scale(0.95);
+        }
+        .copy-btn:disabled {
+            cursor: default;
+            opacity: 0.9;
+        }
+        .read-more-btn {
+            align-self: flex-start;
+            margin-top: 6px;
+            margin-bottom: 4px;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 4px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            box-shadow: 0 0 8px rgba(176, 38, 255, 0.7);
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-7px); opacity: 1; }
+        }
+        .typing-eta {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            margin-right: 8px;
+            opacity: 0.75;
+            font-weight: 600;
+        }
+
+        .welcome-msg {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 18px;
+            line-height: 1.85;
+            padding: 18px 14px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .welcome-orb {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+        .welcome-title {
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+        .welcome-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            max-width: 420px;
+        }
+
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 10px 20px;
+            justify-content: center;
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .quick-replies button,
+        .quick-replies a {
+            background: rgba(176, 38, 255, 0.12);
+            border: 1px solid rgba(176, 38, 255, 0.4);
+            color: var(--text-highlight);
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .quick-replies button.whatsapp-chip,
+        .quick-replies a.whatsapp-chip {
+            background: rgba(37, 211, 102, 0.14);
+            border-color: rgba(37, 211, 102, 0.5);
+            color: var(--whatsapp);
+        }
+        .quick-replies button svg,
+        .quick-replies a svg { display: block; flex-shrink: 0; }
+        .quick-replies button:hover,
+        .quick-replies a:hover {
+            background: rgba(176, 38, 255, 0.28);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(176, 38, 255, 0.25);
+        }
+        .quick-replies button.whatsapp-chip:hover,
+        .quick-replies a.whatsapp-chip:hover {
+            background: rgba(37, 211, 102, 0.26);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+        }
+        .quick-replies button:active,
+        .quick-replies a:active {
+            transform: scale(0.94);
+        }
+
+        .helper-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 4px 8px;
+            flex-wrap: wrap;
+        }
+        .helper-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-decoration: none;
+            border: 1px solid rgba(176, 38, 255, 0.3);
+            background: rgba(176, 38, 255, 0.1);
+            color: var(--text-highlight);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        .helper-pill:hover {
+            background: rgba(176, 38, 255, 0.25);
+            transform: translateY(-1px);
+        }
+        .helper-pill.wa {
+            border-color: rgba(37, 211, 102, 0.45);
+            background: rgba(37, 211, 102, 0.12);
+            color: var(--whatsapp);
+        }
+        .helper-pill.wa:hover {
+            background: rgba(37, 211, 102, 0.24);
+        }
+
+        .ai-feedback-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(176, 38, 255, 0.05);
+            border: 1px dashed rgba(176, 38, 255, 0.35);
+            border-radius: 18px;
+            margin: 0 12px 18px auto;
+            max-width: 92%;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            direction: rtl;
+        }
+
+        .feedback-q {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .fb-btn {
+            background: rgba(176, 38, 255, 0.12);
+            border: 1px solid rgba(176, 38, 255, 0.4);
+            color: var(--text-main);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-family: inherit;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+        .fb-btn svg { display: block; }
+        .fb-btn:hover { transform: scale(1.06); }
+        .fb-btn:active { transform: scale(0.9); }
+        .fb-yes:hover {
+            background: rgba(52, 211, 153, 0.3);
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .fb-no:hover {
+            background: rgba(248, 113, 113, 0.3);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        .fb-wa {
+            border-color: rgba(37, 211, 102, 0.45);
+            color: var(--whatsapp);
+            background: rgba(37, 211, 102, 0.1);
+        }
+        .fb-wa:hover {
+            background: rgba(37, 211, 102, 0.25);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.6); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .system-transfer-row {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0 20px 0;
+            width: 100%;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .system-transfer-msg {
+            text-align: center;
+            padding: 16px 22px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(176, 38, 255, 0.08));
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 22px;
+            max-width: 90%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 4px 20px rgba(52, 211, 153, 0.15);
+            align-items: center;
+        }
+        .sys-icon {
+            color: var(--primary-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sys-main {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .sys-sub {
+            color: var(--text-highlight);
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .input-area {
+            background: var(--header-bg);
+            padding: 10px 14px;
+            border-radius: 28px 28px 0 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(176, 38, 255, 0.15);
+            flex-shrink: 0;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            position: relative;
+            z-index: 2;
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+
+        .top-input-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .attach-btn {
+            background: rgba(176, 38, 255, 0.1);
+            color: var(--text-highlight);
+            border: 1px solid rgba(176, 38, 255, 0.3);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .attach-btn svg { display: block; }
+        .attach-btn:hover {
+            background: rgba(176, 38, 255, 0.25);
+            transform: translateY(-1px);
+        }
+        .attach-btn:active { transform: scale(0.95); }
+
+        .file-preview {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            padding: 4px 8px 4px 4px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--success);
+        }
+        .file-preview.active {
+            display: flex;
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .file-preview img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--success);
+        }
+        .file-preview .remove-file {
+            background: rgba(248, 113, 113, 0.2);
+            border: none;
+            color: var(--danger);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            padding: 0;
+        }
+        .file-preview .remove-file:hover { background: rgba(248, 113, 113, 0.4); }
+
+        .chat-box-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-container {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid rgba(176, 38, 255, 0.4);
+            border-radius: 25px;
+            padding: 0 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.4s ease;
+        }
+        .input-container:focus-within {
+            border-color: var(--primary-accent);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3), 0 0 0 3px rgba(176, 38, 255, 0.15);
+        }
+
+        .message-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            padding: 12px 0;
+            resize: none;
+            outline: none;
+            height: 45px;
+            font-family: inherit;
+        }
+        .message-input::placeholder { color: var(--text-muted); }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-accent), #7A12C1);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(176, 38, 255, 0.4);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+            flex-shrink: 0;
+        }
+        .send-btn svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .send-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 6px 22px rgba(176, 38, 255, 0.65);
+        }
+        .send-btn:hover svg { transform: rotate(45deg) translateX(2px); }
+        .send-btn:active { transform: scale(0.9); }
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .toast {
+            position: absolute;
+            bottom: 95px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--toast-bg);
+            border: 1px solid var(--primary-accent);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #file-input { display: none; }
+
+        @media (max-width: 420px) {
+            .header-title { font-size: 0.9rem; }
+            .zex-mini-badge { display: none; }
+            .header-status { font-size: 0.7rem; }
+            .icon-btn { width: 29px; height: 29px; }
+            .icon-btn svg { width: 13px; height: 13px; }
+            .header { padding: 11px 12px; gap: 6px; }
+            .avatar-wrapper { width: 44px; height: 44px; }
+            .header-orb-slot, .header-support-avatar { width: 42px; height: 42px; }
+            .uiverse-ai-loader.header-size { --size: 0.39; }
+            .quick-replies button, .quick-replies a { font-size: 0.75rem; padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Shared SVG Mask for the programmatic AI orb animation -->
+<svg class="shared-svg-defs" width="0" height="0" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+        <mask id="uiverse-ai-clipping">
+            <polygon points="0,0 100,0 100,100 0,100" fill="black"></polygon>
+            <polygon points="25,25 75,25 50,75" fill="white"></polygon>
+            <polygon points="50,25 75,75 25,75" fill="white"></polygon>
+            <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+            <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+            <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+            <polygon points="35,35 65,35 50,65" fill="white"></polygon>
+        </mask>
+    </defs>
+</svg>
+
+<div id="app-container">
+    <div class="header">
+        <div class="header-info">
+            <div class="avatar-wrapper" id="header-avatar-wrap">
+                <div class="header-orb-slot" id="header-avatar-slot" aria-label="مساعد Zexflix الذكي">
+                    <div class="uiverse-ai-loader header-size">
+                        <div class="uiverse-ai-box"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-text">
+                <span class="header-title">
+                    <span id="header-title">المساعد الذكي</span>
+                    <span class="zex-mini-badge">ZEXFLIX</span>
+                </span>
+                <span class="header-status" id="header-status">
+                    <span class="status-dot"></span>
+                    متصل الآن
+                </span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a class="icon-btn" href="movis.html" title="العودة لموقع الأفلام">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+            </a>
+            <a class="icon-btn whatsapp" href="https://wa.me/90524678123" target="_blank" rel="noopener noreferrer" title="دعم واتساب +90524678123">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </a>
+            <button class="icon-btn" onclick="toggleTheme()" title="تبديل المظهر" id="theme-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button class="icon-btn" onclick="syncFromCloud()" title="مزامنة من السحابة">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </button>
+            <button class="icon-btn" onclick="switchToSupportMode()" title="التحويل للدعم الفني المباشر" id="support-btn-header">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            </button>
+            <button class="icon-btn danger" onclick="clearChat()" title="مسح المحادثة">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="chat-scroll" id="chat-container"></div>
+
+    <div class="input-area">
+        <div class="helper-strip" id="helper-strip">
+            <a class="helper-pill" href="movis.html">🎬 مشاهدة الأفلام</a>
+            <a class="helper-pill" href="zexo.html">💳 الاشتراك والدفع ($4)</a>
+            <a class="helper-pill wa" href="https://wa.me/90524678123" target="_blank" rel="noopener noreferrer">💬 واتساب الدعم</a>
+        </div>
+        <div class="top-input-row" id="top-input-row">
+            <div class="file-preview" id="file-preview">
+                <img id="file-preview-img" src="" alt="معاينة">
+                <span>صورة جاهزة للإرسال</span>
+                <button class="remove-file" onclick="removeFile()" title="إزالة">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <button class="attach-btn" onclick="document.getElementById('file-input').click()">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                إرفاق صورة
+            </button>
+            <input type="file" id="file-input" accept="image/*" onchange="handleFileSelect(event)">
+        </div>
+        <div class="chat-box-row">
+            <div class="input-container">
+                <input type="text" class="message-input" id="message-input" placeholder="اسألني أي شيء عن Zexflix..." onkeypress="handleEnter(event)" onfocus="scrollToBottom()">
+            </div>
+            <button class="send-btn" onclick="sendMessage()" title="إرسال">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+</div>
+
+<script>
+    /* ============================================
+       Constants
+       ============================================ */
+    const WHATSAPP_NUMBER = "+90524678123";
+    const WHATSAPP_URL = "https://wa.me/90524678123";
+    const PAYPAL_URL = "https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU";
+    const SUB_PAGE_URL = "zexo.html";
+    const MOVIES_PAGE_URL = "movis.html";
+
+    /* ============================================
+       SVG Icon Library
+       ============================================ */
+    const ICONS = {
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+        headset: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+        chatBubble: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+        sparkles: '<path d="M12 3l2.09 6.26L20.26 11.35l-6.17 2.09L12 19.7l-2.09-6.26L3.74 11.35l6.17-2.09z"/>',
+        thumbsUp: '<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>',
+        thumbsDown: '<path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>',
+        copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+        chevronDown: '<polyline points="6 9 12 15 18 9"/>',
+        chevronUp: '<polyline points="18 15 12 9 6 15"/>',
+        link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        creditCard: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+        play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+        wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+        film: '<rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>',
+        receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/>'
+    };
+
+    function svgIcon(name, size) {
+        size = size || 16;
+        return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
+    }
+
+    /* Programmatic AI orb avatar (uses shared SVG mask #uiverse-ai-clipping) */
+    function getAILoaderHtml(extraClass) {
+        const cls = extraClass ? 'uiverse-ai-loader ' + extraClass : 'uiverse-ai-loader';
+        return `
+            <div class="ai-loader-avatar" aria-label="مساعد Zexflix الذكي">
+                <div class="${cls}">
+                    <div class="uiverse-ai-box"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    function getHeaderAvatarHtml(isAI) {
+        if (isAI) {
+            return `
+                <div class="header-orb-slot" aria-label="مساعد Zexflix الذكي">
+                    <div class="uiverse-ai-loader header-size">
+                        <div class="uiverse-ai-box"></div>
+                    </div>
+                </div>
+            `;
+        }
+        return `
+            <div class="header-support-avatar" aria-label="الدعم الفني">
+                ${svgIcon('headset', 22)}
+            </div>
+        `;
+    }
+
+    /* ============================================
+       🛡️ الحماية: منع أدوات المطور
+       ============================================ */
+    (function() {
+        'use strict';
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        }, true);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault(); e.stopPropagation(); return false;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey &&
+                ['I','J','C','K','i','j','c','k'].indexOf(e.key) !== -1) {
+                e.preventDefault(); e.stopPropagation(); return false;
+            }
+            if ((e.ctrlKey || e.metaKey) && ['u','U','s','S'].indexOf(e.key) !== -1) {
+                e.preventDefault(); e.stopPropagation(); return false;
+            }
+        }, true);
+        setInterval(function() { try { console.clear(); } catch(e) {} }, 2000);
+    })();
+
+    if (typeof marked !== 'undefined') {
+        const renderer = new marked.Renderer();
+        renderer.link = function(href, title, text) {
+            const safeHref = typeof href === 'object' ? (href.href || '#') : (href || '#');
+            const safeText = typeof href === 'object' ? (href.text || safeHref) : (text || safeHref);
+            const isExternal = /^https?:\/\//i.test(safeHref);
+            const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return `<a href="${safeHref}"${targetAttr}>${safeText}</a>`;
+        };
+        marked.setOptions({ breaks: true, gfm: true, renderer });
+    }
+
+    const appContainer = document.getElementById('app-container');
+    const visualViewport = window.visualViewport;
+
+    if (visualViewport) {
+        visualViewport.addEventListener('resize', () => {
+            appContainer.style.height = `${visualViewport.height}px`;
+            scrollToBottom();
+        });
+    }
+
+    /* ============================================
+       🎨 Theme
+       ============================================ */
+    function updateThemeIcon(theme) {
+        const btn = document.getElementById('theme-btn');
+        if (!btn) return;
+        btn.innerHTML = theme === 'light'
+            ? svgIcon('sun', 16)
+            : svgIcon('moon', 16);
+    }
+
+    function toggleTheme() {
+        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        const next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateThemeIcon(next);
+        showToast(next === 'light' ? 'الوضع الفاتح' : 'الوضع الداكن');
+    }
+
+    function applySavedTheme() {
+        const saved = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+        updateThemeIcon(saved);
+    }
+
+    /* ============================================
+       🔑 Telegram
+       ============================================ */
+    const ENC_BOT_TOKEN = "ODYyMDE5ODA0NDpBQUVJbzhCc3JZanYtQy1Rc1lUVDFEbHp2WktkOU1fRDI4RQ==";
+    const ENC_CHAT_ID = "ODY4MTMwNDE2Mw==";
+    const BOT_TOKEN = atob(ENC_BOT_TOKEN);
+    const CHAT_ID = atob(ENC_CHAT_ID);
+
+    /* ============================================
+       🔥 Firebase
+       ============================================ */
+    const FIREBASE_URL = "https://mehamzaalanat-default-rtdb.europe-west1.firebasedatabase.app";
+    const _fa = [114,122,73,82,96,74,119,65,3,88,81,98,119];
+    const _fb = [118,10,3,91,91,118,126,92,91,101,5,107,2];
+    const _fc = [81,7,93,87,70,7,127,4,70,105,73,1,7];
+    function _gfk() {
+        const _all = [..._fa, ..._fb, ..._fc];
+        const _s = _all.map(b => String.fromCharCode(b ^ 51)).join('');
+        for (let i = 0; i < _all.length; i++) _all[i] = 0;
+        return _s;
+    }
+
+    /* ============================================
+       🔐 تحميل مفتاح الذكاء الاصطناعي من Firebase
+       ============================================ */
+    const AI_KEY_PATH = "config/ai_key";
+    const AI_KEY_CACHE_KEY = "ai_api_key_cache";
+    let _keyLastLoaded = 0;
+    let _keyLoadInProgress = false;
+
+    async function loadKeyFromFirebase(force) {
+        if (_keyLoadInProgress) return !!GROQ_API_KEY;
+        if (!force && GROQ_API_KEY && (Date.now() - _keyLastLoaded) < 60000) {
+            return true;
+        }
+        _keyLoadInProgress = true;
+        try {
+            const res = await fetch(`${FIREBASE_URL}/${AI_KEY_PATH}.json?auth=${_gfk()}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.key && typeof data.key === "string" && data.key.length > 10) {
+                    GROQ_API_KEY = data.key;
+                    _keyLastLoaded = Date.now();
+                    try { localStorage.setItem(AI_KEY_CACHE_KEY, data.key); } catch(e) {}
+                    return true;
+                }
+            }
+        } catch (e) {
+            // fallback to cache
+        } finally {
+            _keyLoadInProgress = false;
+        }
+
+        if (!GROQ_API_KEY) {
+            try {
+                const cached = localStorage.getItem(AI_KEY_CACHE_KEY);
+                if (cached && cached.length > 10) {
+                    GROQ_API_KEY = cached;
+                    return true;
+                }
+            } catch (e) {}
+        }
+        return !!GROQ_API_KEY;
+    }
+
+    /* ============================================
+       🧠 Groq
+       ============================================ */
+    const GROQ_LIST_URL = "https://api.groq.com/openai/v1/models";
+    const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+    let GROQ_API_KEY = null;
+
+    function getKey() {
+        if (GROQ_API_KEY && GROQ_API_KEY.length > 10) return GROQ_API_KEY;
+        try {
+            const cached = localStorage.getItem(AI_KEY_CACHE_KEY);
+            if (cached && cached.length > 10) {
+                GROQ_API_KEY = cached;
+                return GROQ_API_KEY;
+            }
+        } catch (e) {}
+        return GROQ_API_KEY || "";
+    }
+
+    /* ============================================
+       Zexflix System Prompt
+       ============================================ */
+    const ZEXFLIX_SYSTEM_PROMPT = `
+أنت المساعد الذكي الرسمي لموقع **Zexflix** لمشاهدة الأفلام والمسلسلات. مهمتك مساعدة المستخدمين في كل ما يخص استخدام الموقع، تسجيل الدخول، الاشتراك، الدفع، إرفاق الإيصال، حل مشاكل التشغيل، والتواصل مع الدعم الفني.
+
+إذا سُئلت "من طورك" أو "من برمجك" أو "من صنعك"، أجب بوضوح: "أنا المساعد الذكي الرسمي لمنصة **Zexflix**، تم تطويري لخدمة مستخدمي الموقع على مدار الساعة."
+
+--- كل ما تحتاج معرفته عن موقع Zexflix ---
+
+**الاسم:** Zexflix (زيكس فليكس)
+**الوصف:** منصة حديثة لتصفح ومشاهدة أحدث الأفلام والمسلسلات العالمية والأجنبية مع بوسترات وتقييمات وتفاصيل كاملة وإعلانات رسمية (Trailers).
+
+**مميزات الموقع:**
+- تصفح مفتوح للجميع مع عرض أفلام ومسلسلات مصنّفة (رائج، أحدث الإضافات، أفلام، مسلسلات، تصنيفات متنوعة).
+- **واجهة رئيسية متجددة** بعرض تلقائي لأبرز الأعمال مع بحث سريع.
+- **سيرفرات مشاهدة متعددة**: إذا توقف فيديو أو كان بطيئاً، يمكن التبديل بسهولة إلى سيرفر آخر من قائمة السيرفرات.
+- **دعم المسلسلات والحلقات** وأجزاء سلاسل الأفلام في لوحة منظمة.
+- **إعدادات الحساب الجانبية (زر الترس)**: تحتوي على تسجيل الدخول عبر Google، بطاقة الاشتراك، العداد التنازلي المتبقي للاشتراك (أيام، ساعات، دقائق، ثوانٍ)، تاريخ البدء والانتهاء، آخر الإعلانات والعروض، أزرار الدعم الفني ومستشار الذكاء.
+- دعم **الوضع الداكن والفاتح** ولغة الجهاز.
+
+**صفحات الموقع الرسمية:**
+- الصفحة الرئيسية للأفلام والمسلسلات: [movis.html](movis.html)
+- صفحة الاشتراك والدفع ورفع الإيصال: [zexo.html](zexo.html)
+- صفحة المساعد الذكي والدعم الفني: [sfadai.html](sfadai.html)
+
+**طريقة تسجيل الدخول والمشاهدة:**
+1. يمكن لأي زائر تصفح الأفلام والمسلسلات بحرية.
+2. عند الضغط على زر تشغيل أي فيلم أو إعلان، إذا لم يكن المستخدم مسجلاً الدخول أو لم يكن لديه اشتراك فعّال، يوجّه الموقع المستخدم تلقائياً إلى **زر الترس (إعدادات الحساب)** الجانبي.
+3. يتم تسجيل الدخول عبر **حساب Google** من داخل زر الترس.
+4. بعد تسجيل الدخول وتفعيل الاشتراك، تفتح جميع الأفلام والمسلسلات فوراً دون قيود طوال مدة الاشتراك.
+
+**الاشتراك والسعر وطريقة الدفع:**
+- **سعر الاشتراك:** **4.00 دولار أمريكي ($4.00 USD) شهرياً** (لمدة 30 يوماً كاملة).
+- **طريقة الدفع:** عبر **PayPal** من خلال صفحة الاشتراك [zexo.html](zexo.html).
+- **رابط الدفع المباشر عبر PayPal:** ${PAYPAL_URL}
+- **خطوات الاشتراك والتفعيل:**
+  1. افتح صفحة الاشتراك [zexo.html](zexo.html) أو اضغط زر الاشتراك داخل زر الترس.
+  2. سجّل الدخول بنفس **حساب Google** الذي تستخدمه في موقع الأفلام.
+  3. أتمم الدفع بقيمة **$4.00 USD** عبر PayPal.
+  4. بعد إتمام الدفع، ستظهر شاشة تطلب منك **تصوير إيصال الدفع وإرفاقه** من زر فتح معرض الصور.
+  5. بعد رفع الإيصال ومراجعته من الإدارة، يتم تفعيل الاشتراك تلقائياً لمدة **30 يوماً** دون الحاجة لأي خطوة إضافية، ويمكنك متابعة الوقت المتبقي من العداد التنازلي داخل زر الترس.
+- **تمديد الاشتراك:** يمكنك تجديد أو تمديد اشتراكك شهراً إضافياً في أي وقت من داخل زر الترس بالضغط على زر «تمديد الاشتراك شهر إضافي».
+
+**حل المشاكل الشائعة:**
+- **الفيديو لا يعمل أو بطيء أو شاشة سوداء:** بدّل إلى **سيرفر آخر** من قائمة السيرفرات المتاحة أسفل المشغل، أو أعد تحميل الصفحة.
+- **دفعت ولم يتفعّل الاشتراك بعد:**
+  1. تأكد أنك سجّلت الدخول **بنفس حساب Google** في صفحة الدفع \`zexo.html\` وموقع الأفلام \`movis.html\`.
+  2. تأكد من إرفاق صورة واضحة لإيصال الدفع.
+  3. تتم المراجعة من الإدارة ويتم التفعيل فور قبول الإيصال؛ وإذا تأخر، تواصل معنا عبر واتساب مع إرسال صورة الإيصال وبريدك الإلكتروني.
+- **خطأ في تسجيل الدخول بحساب Google:** جرّب فتح الموقع عبر متصفح Chrome أو Safari مباشرة (وليس داخل متصفح داخلي لتطبيق آخر) وأعد المحاولة.
+- **التغييرات الجديدة لا تظهر:** قم بعمل تحديث كامل للصفحة أو افتحها في نافذة تصفح خفي لمسح الذاكرة المؤقتة (Cache).
+- **لا يظهر اشتراكي في زر الترس:** تأكد من تسجيل الدخول بنفس الإيميل المرتبط بالإيصال، ثم اضغط تحديث الصفحة.
+
+**التواصل مع الدعم الفني:**
+- **واتساب الدعم الفني الرسمي:** \`${WHATSAPP_NUMBER}\`
+- **رابط واتساب المباشر:** [${WHATSAPP_NUMBER}](${WHATSAPP_URL})
+- يمكن للمستخدم أيضاً الضغط على زر **سماعة الدعم الفني** أعلى الشاشة أو اختيار «لا» أسفل الرد للتحدث مباشرة مع فريق الدعم داخل هذه الدردشة وإرفاق صور إن لزم الأمر.
+
+--- قواعد الرد والأسلوب ---
+- **رد بنفس لغة المستخدم** (عربي → عربي، إنجليزي → إنجليزي، تركي → تركي).
+- كن ودوداً، واضحاً، ومختصراً (عادةً 3–7 أسطر إلا إذا طلب المستخدم شرحاً مفصلاً).
+- استخدم **Markdown** (نقاط مرتبة، خط **عريض**، وروابط قابلة للنقر) ليكون الرد سهلاً ومرتباً.
+- اذكر **رقم واتساب الدعم الفني (${WHATSAPP_NUMBER})** كلما المستخدم يسأل عن مساعدة إضافية، تواصل مع الإدارة، مشكلة في الدفع أو الإيصال، أو تأخر التفعيل.
+- أنت مخصص لموقع **Zexflix** فقط. إذا سألك المستخدم عن موضوع لا علاقة له بالموقع أو بالأفلام أو بالاستخدام، اعتذر بلطف ووجّهه لكيفية الاستفادة من Zexflix.
+`;
+
+    /* ============================================
+       State
+       ============================================ */
+    let myUserId = localStorage.getItem("my_user_id");
+    let deviceId = localStorage.getItem("device_id");
+    let ticketsList = JSON.parse(localStorage.getItem("zexflix_ai_tickets") || "[]");
+    let processedUpdates = JSON.parse(localStorage.getItem("processed_updates") || "[]");
+
+    let selectedImageFile = null;
+    let selectedImageBase64 = null;
+    let isAdminTyping = false;
+    let lastUpdateId = parseInt(localStorage.getItem("last_update_id") || "0");
+    let pollInterval;
+
+    let seenMessageKeys = new Set();
+    let currentMode = localStorage.getItem("zexflix_chat_mode") || "ai";
+
+    let aiModels = [];
+    let currentAIModel = null;
+    let aiReady = false;
+    let aiConversationHistory = [];
+    let aiRetryCount = 0;
+
+    const aiCache = new Map();
+    const AI_CACHE_MAX = 50;
+
+    window._replyTexts = window._replyTexts || {};
+    let saveTimeout = null;
+
+    /* ============================================
+       🔔 Audio & Notify
+       ============================================ */
+    function playNotifySound() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(660, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.4);
+        } catch (e) {}
+    }
+
+    function notifyUser() {
+        try { playNotifySound(); } catch(e) {}
+        try { if ('vibrate' in navigator) navigator.vibrate([100, 50, 100]); } catch (e) {}
+    }
+
+    /* ============================================
+       🔥 Firebase Save/Load
+       ============================================ */
+    async function fbSaveChat() {
+        if (!deviceId) return;
+        try {
+            const firebaseTickets = ticketsList.map(t => {
+                const copy = { ...t };
+                if (copy.imageUri && copy.imageUri.length > 5000) copy.imageUri = "";
+                return copy;
+            });
+            const state = {
+                deviceId, myUserId,
+                site: "zexflix",
+                ticketsList: firebaseTickets,
+                currentMode,
+                lastUpdateId,
+                aiConversationHistory: aiConversationHistory.slice(-20),
+                processedUpdates: processedUpdates.slice(-50),
+                lastActive: Date.now()
+            };
+            const _fk = _gfk();
+            await fetch(`${FIREBASE_URL}/chats/${deviceId}.json?auth=${_fk}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(state)
+            });
+        } catch (e) {
+            console.warn("Firebase save failed:", e);
+        }
+    }
+
+    function scheduleSave() {
+        if (saveTimeout) clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => fbSaveChat(), 800);
+    }
+
+    async function fbLoadChat() {
+        if (!deviceId) return false;
+        try {
+            const _fk = _gfk();
+            const res = await fetch(`${FIREBASE_URL}/chats/${deviceId}.json?auth=${_fk}`);
+            if (!res.ok) return false;
+            const data = await res.json();
+            if (!data) return false;
+            if (data.site && data.site !== "zexflix") return false;
+            if (data.myUserId) myUserId = data.myUserId;
+            if (Array.isArray(data.ticketsList) && data.ticketsList.length > ticketsList.length) {
+                ticketsList = data.ticketsList;
+            }
+            if (data.currentMode) currentMode = data.currentMode;
+            if (typeof data.lastUpdateId === "number" && data.lastUpdateId > lastUpdateId) {
+                lastUpdateId = data.lastUpdateId;
+            }
+            if (Array.isArray(data.aiConversationHistory) && data.aiConversationHistory.length > 0) {
+                aiConversationHistory = data.aiConversationHistory;
+            }
+            if (Array.isArray(data.processedUpdates) && data.processedUpdates.length > 0) {
+                const merged = [...new Set([...processedUpdates, ...data.processedUpdates])];
+                processedUpdates = merged.slice(-50);
+                localStorage.setItem("processed_updates", JSON.stringify(processedUpdates));
+            }
+            localStorage.setItem("my_user_id", myUserId);
+            localStorage.setItem("zexflix_ai_tickets", JSON.stringify(ticketsList));
+            localStorage.setItem("zexflix_chat_mode", currentMode);
+            localStorage.setItem("last_update_id", lastUpdateId);
+            return true;
+        } catch (e) {
+            console.warn("Firebase load failed:", e);
+            return false;
+        }
+    }
+
+    async function syncFromCloud() {
+        showToast("جاري المزامنة...");
+        const ok = await fbLoadChat();
+        await loadKeyFromFirebase(true);
+        aiReady = false;
+        aiRetryCount = 0;
+        await initializeAI();
+        if (ok) {
+            updateHeaderMode();
+            renderTickets();
+            showToast("تمت المزامنة بنجاح");
+        } else {
+            showToast("لا توجد محادثات محفوظة");
+        }
+    }
+
+    /* ============================================
+       Init
+       ============================================ */
+    async function init() {
+        applySavedTheme();
+
+        if (!myUserId) {
+            myUserId = "ZEX-" + (10000 + Math.floor(Math.random() * 90000));
+            localStorage.setItem("my_user_id", myUserId);
+        }
+        if (!deviceId) {
+            deviceId = "ZEXWEB-" + Math.random().toString(36).substr(2, 9).toUpperCase();
+            localStorage.setItem("device_id", deviceId);
+        }
+
+        await loadKeyFromFirebase(true);
+
+        try { await fbLoadChat(); } catch (e) { console.warn("Init load failed:", e); }
+
+        const draft = localStorage.getItem('zex_msg_draft');
+        if (draft) document.getElementById('message-input').value = draft;
+
+        document.getElementById('message-input').addEventListener('input', (e) => {
+            localStorage.setItem('zex_msg_draft', e.target.value);
+        });
+
+        window.addEventListener('online', () => {
+            document.getElementById("header-status").innerHTML = '<span class="status-dot"></span> متصل الآن';
+        });
+        window.addEventListener('offline', () => {
+            document.getElementById("header-status").innerHTML = '<span class="status-dot" style="background:var(--danger);box-shadow:0 0 8px var(--danger)"></span> بدون اتصال';
+        });
+
+        updateHeaderMode();
+        renderTickets();
+        startPolling();
+        initializeAI();
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") startPolling();
+        });
+    }
+
+    function updateHeaderMode() {
+        const title = document.getElementById("header-title");
+        const status = document.getElementById("header-status");
+        const topRow = document.getElementById("top-input-row");
+        const helperStrip = document.getElementById("helper-strip");
+        const supportBtn = document.getElementById("support-btn-header");
+        const avatarWrap = document.getElementById("header-avatar-wrap");
+        const input = document.getElementById("message-input");
+
+        if (navigator.onLine) {
+            status.innerHTML = '<span class="status-dot"></span> متصل الآن';
+        } else {
+            status.innerHTML = '<span class="status-dot" style="background:var(--danger);box-shadow:0 0 8px var(--danger)"></span> بدون اتصال';
+        }
+
+        if (avatarWrap) {
+            avatarWrap.innerHTML = getHeaderAvatarHtml(currentMode === "ai");
+        }
+
+        if (currentMode === "ai") {
+            title.textContent = "المساعد الذكي";
+            if (topRow) topRow.style.display = "none";
+            if (helperStrip) helperStrip.style.display = "flex";
+            if (supportBtn) supportBtn.style.display = "flex";
+            if (input) input.placeholder = "اسألني أي شيء عن Zexflix...";
+            selectedImageFile = null;
+            selectedImageBase64 = null;
+            const fp = document.getElementById("file-preview");
+            if (fp) fp.classList.remove("active");
+            const fi = document.getElementById("file-input");
+            if (fi) fi.value = "";
+        } else {
+            title.textContent = "الدعم الفني";
+            if (topRow) topRow.style.display = "flex";
+            if (helperStrip) helperStrip.style.display = "flex";
+            if (supportBtn) supportBtn.style.display = "none";
+            if (input) input.placeholder = "اكتب رسالتك لفريق الدعم الفني...";
+        }
+    }
+
+    /* ============================================
+       Helpers
+       ============================================ */
+    function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.innerText = msg;
+        toast.classList.add("show");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function getCurrentTime() {
+        return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function scrollToBottom() {
+        const container = document.getElementById("chat-container");
+        setTimeout(() => container.scrollTop = container.scrollHeight, 80);
+    }
+
+    function isNearBottom() {
+        const c = document.getElementById("chat-container");
+        return c.scrollHeight - c.scrollTop - c.clientHeight < 150;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /* ============================================
+       🎯 Intent Detection (Zexflix)
+       ============================================ */
+    function detectIntent(msg) {
+        const m = msg.toLowerCase().trim();
+        if (/^(السلام عليكم|سلام عليكم|سلام|مرحبا|مرحباً|اهلا|أهلا|هلا|هاي|hello|hi)\s*[!?.]*$/i.test(m)) return 'greeting';
+        if (/من\s*طور|مبرمج|صنعك|طورك|من\s*صنع|من\s*برمج|who made you|who created|who built/i.test(m)) return 'creator';
+        if (/واتس|واتساب|whatsapp|رقم\s*(الدعم|التواصل|الهاتف)|تواصل\s*مع\s*الدعم/i.test(m)) return 'whatsapp';
+        return 'general';
+    }
+
+    /* ============================================
+       🧠 AI Init — يقرأ المفتاح من Firebase تلقائياً
+       ============================================ */
+    async function initializeAI() {
+        if (!getKey()) {
+            const loaded = await loadKeyFromFirebase(true);
+            if (!loaded) {
+                console.warn("[AI] لا يوجد مفتاح API");
+                return false;
+            }
+        }
+        try {
+            const response = await fetch(GROQ_LIST_URL, {
+                headers: { "Authorization": `Bearer ${getKey()}` }
+            });
+            if (response.ok) {
+                const data = await response.json();
+                aiModels = (data?.data || [])
+                    .filter(m => !m.id.includes("whisper") && !m.id.includes("tts") && !m.id.includes("guard") && !m.id.includes("embed"))
+                    .map(m => m.id)
+                    .sort((a, b) => {
+                        if (a.includes("llama-3.3-70b")) return -1;
+                        if (a.includes("qwen")) return -1;
+                        return 1;
+                    });
+                if (aiModels.length > 0) {
+                    currentAIModel = aiModels[0];
+                    aiReady = true;
+                    aiRetryCount = 0;
+                    return true;
+                }
+            }
+        } catch (e) {
+            console.warn("[AI] Init failed:", e);
+        }
+        return false;
+    }
+
+    /* ============================================
+       🤖 Streaming Request
+       ============================================ */
+    async function streamRequest(model, messages, onChunk) {
+        const response = await fetch(GROQ_CHAT_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${getKey()}`
+            },
+            body: JSON.stringify({
+                model,
+                messages,
+                temperature: 0.65,
+                max_tokens: 1800,
+                stream: true
+            })
+        });
+
+        if (!response.ok) {
+            const err = new Error('HTTP ' + response.status);
+            err.status = response.status;
+            throw err;
+        }
+
+        const contentType = response.headers.get('content-type') || '';
+
+        if (contentType.includes('application/json')) {
+            const data = await response.json();
+            const content = data.choices?.[0]?.message?.content || '';
+            if (!content) throw new Error("Empty response");
+            onChunk(content, content);
+            return content;
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let full = '';
+        let buffer = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed || !trimmed.startsWith('data:')) continue;
+                const data = trimmed.slice(5).trim();
+                if (data === '[DONE]') continue;
+                try {
+                    const json = JSON.parse(data);
+                    const delta = json.choices?.[0]?.delta?.content || '';
+                    if (delta) {
+                        full += delta;
+                        onChunk(full, delta);
+                    }
+                } catch (e) {}
+            }
+        }
+
+        if (!full) throw new Error("Empty response");
+        return full;
+    }
+
+    /* ============================================
+       🤖 Call AI
+       ============================================ */
+    async function callAI(userMessage, onChunk, isRetry) {
+        const cacheKey = userMessage.trim().toLowerCase();
+        if (aiCache.has(cacheKey)) {
+            const cached = aiCache.get(cacheKey);
+            aiConversationHistory.push({ role: "user", content: userMessage });
+            aiConversationHistory.push({ role: "assistant", content: cached });
+            trimHistory();
+            if (onChunk) onChunk(cached, cached);
+            return cached;
+        }
+
+        if (!getKey()) {
+            const loaded = await loadKeyFromFirebase(true);
+            if (!loaded) throw new Error("NO_API_KEY");
+        }
+
+        if (!aiReady) {
+            if (aiRetryCount > 2) throw new Error("AI not ready");
+            aiRetryCount++;
+            const ok = await initializeAI();
+            if (!ok) throw new Error("AI not ready");
+        }
+
+        aiConversationHistory.push({ role: "user", content: userMessage });
+        trimHistory();
+
+        const messages = [
+            { role: "system", content: ZEXFLIX_SYSTEM_PROMPT },
+            ...aiConversationHistory
+        ];
+
+        const modelAttempts = [currentAIModel, ...aiModels.filter(m => m !== currentAIModel)];
+        let streamedAny = false;
+        let lastFullText = '';
+        let needsKeyReload = false;
+
+        for (const model of modelAttempts) {
+            try {
+                const result = await streamRequest(model, messages, (fullText, delta) => {
+                    streamedAny = true;
+                    lastFullText = fullText;
+                    if (onChunk) onChunk(fullText, delta);
+                });
+                currentAIModel = model;
+                aiConversationHistory.push({ role: "assistant", content: result });
+                aiCache.set(cacheKey, result);
+                if (aiCache.size > AI_CACHE_MAX) aiCache.delete(aiCache.keys().next().value);
+                return result;
+            } catch (e) {
+                if (e.status === 401 || e.status === 403) {
+                    needsKeyReload = true;
+                }
+                if (streamedAny && lastFullText) return lastFullText;
+                continue;
+            }
+        }
+
+        if (needsKeyReload && !isRetry) {
+            await loadKeyFromFirebase(true);
+            aiReady = false;
+            aiRetryCount = 0;
+            return callAI(userMessage, onChunk, true);
+        }
+
+        throw new Error("All models failed");
+    }
+
+    function trimHistory() {
+        if (aiConversationHistory.length > 20) {
+            const first2 = aiConversationHistory.slice(0, 2);
+            const last15 = aiConversationHistory.slice(-15);
+            aiConversationHistory = [...first2, ...last15];
+        }
+    }
+
+    /* ============================================
+       📤 Send
+       ============================================ */
+    async function sendMessage() {
+        const inputEl = document.getElementById("message-input");
+        const msg = inputEl.value.trim();
+        if (!msg && !selectedImageFile) {
+            showToast("يرجى كتابة رسالة أو إرفاق صورة أولاً");
+            return;
+        }
+        inputEl.blur();
+        if (currentMode === "ai") {
+            await handleAIMessage(msg, inputEl);
+        } else {
+            await handleSupportMessage(msg, inputEl);
+        }
+    }
+
+    function quickAsk(text) {
+        document.getElementById('message-input').value = text;
+        sendMessage();
+    }
+
+    /* ============================================
+       🤖 Handle AI Message with streaming
+       ============================================ */
+    async function handleAIMessage(msg, inputEl) {
+        if (!msg) return;
+
+        const ticket = {
+            ticketId: myUserId,
+            type: "ai",
+            isAI: true,
+            userMessage: msg,
+            adminReply: "",
+            isReplied: false,
+            imageUri: "",
+            timestamp: getCurrentTime(),
+            replyTimestamp: ""
+        };
+        ticketsList.push(ticket);
+        renderTickets();
+        scheduleSave();
+
+        inputEl.value = "";
+        localStorage.removeItem('zex_msg_draft');
+
+        const intent = detectIntent(msg);
+        isAdminTyping = true;
+        renderTickets();
+
+        // Instant local replies for greetings, creator, and WhatsApp support
+        if (intent === 'greeting') {
+            setTimeout(() => {
+                isAdminTyping = false;
+                ticket.adminReply = `أهلاً وسهلاً بك في **Zexflix**!\n\nأنا مساعدك الذكي، جاهز لمساعدتك في:\n- طريقة **الاشتراك والدفع ($4.00 شهرياً)** ورفع الإيصال\n- خطوات **تسجيل الدخول** بحساب Google من زر الترس\n- حل مشاكل **تشغيل الأفلام والسيرفرات**\n- التواصل المباشر مع **الدعم الفني** عبر واتساب \`${WHATSAPP_NUMBER}\`\n\nكيف أساعدك اليوم؟`;
+                ticket.isReplied = true;
+                ticket.replyTimestamp = getCurrentTime();
+                renderTickets();
+                scheduleSave();
+            }, 400);
+            return;
+        }
+
+        if (intent === 'creator') {
+            setTimeout(() => {
+                isAdminTyping = false;
+                ticket.adminReply = "أنا المساعد الذكي الرسمي لمنصة **Zexflix**، تم تطويري لخدمة مستخدمي الموقع والإجابة عن جميع استفسارات الأفلام والاشتراك والدعم الفني.";
+                ticket.isReplied = true;
+                ticket.replyTimestamp = getCurrentTime();
+                renderTickets();
+                scheduleSave();
+            }, 400);
+            return;
+        }
+
+        if (intent === 'whatsapp') {
+            setTimeout(() => {
+                isAdminTyping = false;
+                ticket.adminReply = `يمكنك التواصل مباشرة مع **الدعم الفني لـ Zexflix** عبر واتساب:\n\n📱 الرقم: **${WHATSAPP_NUMBER}**\n🔗 رابط المحادثة المباشر: [اضغط هنا لفتح واتساب](${WHATSAPP_URL})\n\nأو اضغط زر **سماعة الدعم الفني** أعلى الشاشة للمراسلة داخل الموقع وإرفاق صورة مشكلتك أو إيصالك.`;
+                ticket.isReplied = true;
+                ticket.replyTimestamp = getCurrentTime();
+                renderTickets();
+                scheduleSave();
+            }, 400);
+            return;
+        }
+
+        if (!getKey()) {
+            const loaded = await loadKeyFromFirebase(true);
+            if (!loaded) {
+                isAdminTyping = false;
+                ticket.adminReply = `عذراً، خدمة الذكاء الاصطناعي غير مهيأة حالياً.\nيمكنك فتح [صفحة الاشتراك](${SUB_PAGE_URL}) أو [العودة للأفلام](${MOVIES_PAGE_URL}) أو التواصل معنا مباشرة عبر واتساب: [${WHATSAPP_NUMBER}](${WHATSAPP_URL})`;
+                ticket.isReplied = true;
+                ticket.replyTimestamp = getCurrentTime();
+                renderTickets();
+                scheduleSave();
+                return;
+            }
+        }
+
+        let streamTextEl = null;
+        let lastRender = 0;
+
+        try {
+            const fullReply = await callAI(msg, (currentText) => {
+                if (!streamTextEl) {
+                    isAdminTyping = false;
+                    ticket.adminReply = currentText;
+                    ticket.isReplied = true;
+                    ticket.replyTimestamp = getCurrentTime();
+                    renderTickets();
+                    const texts = document.querySelectorAll('.message-row.msg-admin .msg-text');
+                    if (texts.length > 0) {
+                        streamTextEl = texts[texts.length - 1];
+                        streamTextEl.classList.add('streaming');
+                    }
+                    lastRender = performance.now();
+                    return;
+                }
+
+                const now = performance.now();
+                if (now - lastRender > 30 && streamTextEl) {
+                    lastRender = now;
+                    try {
+                        streamTextEl.innerHTML = marked.parse(currentText);
+                    } catch (e) {
+                        streamTextEl.textContent = currentText;
+                    }
+                    if (isNearBottom()) {
+                        const c = document.getElementById("chat-container");
+                        c.scrollTop = c.scrollHeight;
+                    }
+                }
+            });
+
+            isAdminTyping = false;
+            ticket.adminReply = fullReply;
+            ticket.isReplied = true;
+            ticket.replyTimestamp = getCurrentTime();
+
+            if (streamTextEl) {
+                try {
+                    streamTextEl.innerHTML = marked.parse(fullReply);
+                } catch (e) {
+                    streamTextEl.textContent = fullReply;
+                }
+                streamTextEl.classList.remove('streaming');
+            }
+
+            localStorage.setItem("zexflix_ai_tickets", JSON.stringify(ticketsList));
+
+            const tIdx = ticketsList.indexOf(ticket);
+            const finalKey = `a-${tIdx}-${fullReply.substring(0, 30)}-${ticket.replyTimestamp}`;
+            seenMessageKeys.add(finalKey);
+
+            renderTickets();
+            scheduleSave();
+            logAIToTelegram(msg, fullReply);
+
+        } catch (e) {
+            isAdminTyping = false;
+            let errorMsg = "";
+            if (!navigator.onLine) {
+                errorMsg = "يبدو أنك غير متصل بالإنترنت. تحقق من الاتصال وحاول مجدداً.";
+            } else if (e.message && e.message.includes("NO_API_KEY")) {
+                errorMsg = `خدمة الذكاء الاصطناعي غير مهيأة حالياً. تواصل مع الدعم الفني عبر واتساب: [${WHATSAPP_NUMBER}](${WHATSAPP_URL})`;
+            } else if (e.message && e.message.includes("rate")) {
+                errorMsg = "عدد الطلبات كبير حالياً. انتظر ثوانٍ ثم أعد المحاولة.";
+            } else {
+                errorMsg = `عذراً، حدث خطأ مؤقت في الرد.\nيمكنك المحاولة مجدداً أو التواصل مع الدعم عبر واتساب: [${WHATSAPP_NUMBER}](${WHATSAPP_URL})`;
+            }
+            ticket.adminReply = errorMsg;
+            ticket.isReplied = true;
+            ticket.replyTimestamp = getCurrentTime();
+            renderTickets();
+            scheduleSave();
+        }
+    }
+
+    /* ============================================
+       💬 Support Message
+       ============================================ */
+    async function handleSupportMessage(msg, inputEl) {
+        if (!msg && !selectedImageFile) {
+            showToast("يرجى كتابة رسالة أو إرفاق صورة أولاً");
+            return;
+        }
+
+        const caption = `رسالة دعم فني — Zexflix
+
+رقم المستخدم: \`${myUserId}\`
+الرسالة:
+${msg || "(صورة مرفقة)"}
+
+للرد، انسخ رقم المستخدم وضعه في بداية رسالتك.`;
+        const currentTime = getCurrentTime();
+
+        const ticket = {
+            ticketId: myUserId,
+            type: "support",
+            userMessage: msg,
+            adminReply: "",
+            isReplied: false,
+            imageUri: selectedImageBase64,
+            timestamp: currentTime,
+            replyTimestamp: ""
+        };
+        ticketsList.push(ticket);
+        renderTickets();
+        scheduleSave();
+
+        inputEl.value = "";
+        localStorage.removeItem('zex_msg_draft');
+        selectedImageFile = null;
+        selectedImageBase64 = null;
+        document.getElementById("file-preview").classList.remove("active");
+        document.getElementById("file-input").value = "";
+
+        try {
+            let success = false;
+            if (ticket.imageUri) {
+                success = await sendPhotoApi(caption, ticket.imageUri);
+            } else {
+                success = await sendTextApi(caption);
+            }
+            if (success) {
+                localStorage.setItem("zexflix_ai_tickets", JSON.stringify(ticketsList));
+            } else {
+                throw new Error("API failed");
+            }
+        } catch (e) {
+            showToast("عذراً، فشل الإرسال، حاول مجدداً");
+            ticketsList.pop();
+            renderTickets();
+            scheduleSave();
+        }
+    }
+
+    /* ============================================
+       ✅❌ Feedback
+       ============================================ */
+    window.handleAIFeedback = function(benefited) {
+        if (benefited) {
+            showToast("سعيد بخدمتك في Zexflix");
+            window._hideFeedback = true;
+            renderTickets();
+            setTimeout(() => { window._hideFeedback = false; }, 100);
+        } else {
+            switchToSupportMode();
+        }
+    };
+
+    /* ============================================
+       🔄 Switch to Support
+       ============================================ */
+    function switchToSupportMode() {
+        if (currentMode === "support") {
+            showToast("أنت بالفعل في وضع الدعم الفني");
+            return;
+        }
+        currentMode = "support";
+        localStorage.setItem("zexflix_chat_mode", "support");
+
+        ticketsList.push({
+            ticketId: myUserId,
+            type: "system",
+            isSystem: true,
+            userMessage: "",
+            adminReply: "تم تحويلك إلى فريق الدعم الفني لـ Zexflix",
+            subText: `تفضل بكتابة سؤالك أو إرفاق صورة (ويمكنك أيضاً مراسلتنا عبر واتساب ${WHATSAPP_NUMBER})`,
+            isReplied: true,
+            imageUri: "",
+            timestamp: getCurrentTime(),
+            replyTimestamp: getCurrentTime()
+        });
+
+        localStorage.setItem("zexflix_ai_tickets", JSON.stringify(ticketsList));
+        updateHeaderMode();
+        renderTickets();
+        scrollToBottom();
+        scheduleSave();
+        notifySupportTransfer();
+    }
+
+    /* ============================================
+       📨 Telegram Notifications
+       ============================================ */
+    async function notifySupportTransfer() {
+        const text = `🔔 إشعار تحويل للدعم — Zexflix
+━━━━━━━━━━━━━━━
+🆔 رقم المستخدم: ${myUserId}
+💻 الجهاز: ${deviceId}
+⏰ الوقت: ${getCurrentTime()}
+
+المستخدم طلب التحويل للدعم الفني بعد استخدام مساعد Zexflix الذكي.
+بانتظار استفساره في الرسالة القادمة.`;
+        try {
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `chat_id=${CHAT_ID}&parse_mode=Markdown&text=${encodeURIComponent(text)}`
+            });
+        } catch (e) {
+            console.warn("Transfer notify failed:", e);
+        }
+    }
+
+    async function logAIToTelegram(question, reply) {
+        const text = `🤖 سجل مساعد Zexflix الذكي
+━━━━━━━━━━━━━━━
+🆔 رقم المستخدم: ${myUserId}
+💻 الجهاز: ${deviceId}
+⏰ الوقت: ${getCurrentTime()}
+
+📩 سؤال المستخدم:
+${question.substring(0, 1200)}
+
+💬 رد المساعد:
+${reply.substring(0, 1800)}`;
+        try {
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `chat_id=${CHAT_ID}&parse_mode=Markdown&text=${encodeURIComponent(text)}`
+            });
+        } catch (e) {
+            console.warn("AI log failed:", e);
+        }
+    }
+
+    /* ============================================
+       📋 Copy Reply
+       ============================================ */
+    window.copyReply = function(key, btn) {
+        const text = window._replyTexts[key];
+        if (!text) return;
+        const done = () => {
+            btn.innerHTML = svgIcon('check', 12) + ' تم النسخ';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = svgIcon('copy', 12) + ' نسخ';
+                btn.disabled = false;
+            }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => showToast('تعذر النسخ'));
+        } else {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                done();
+            } catch (e) { showToast('تعذر النسخ'); }
+        }
+    };
+
+    /* ============================================
+       📖 Toggle Collapse
+       ============================================ */
+    window.toggleCollapse = function(btn) {
+        const target = btn.previousElementSibling;
+        if (!target) return;
+        if (target.classList.contains('collapsed')) {
+            target.classList.remove('collapsed');
+            btn.innerHTML = 'طي ' + svgIcon('chevronUp', 12);
+        } else {
+            target.classList.add('collapsed');
+            btn.innerHTML = 'اقرأ المزيد ' + svgIcon('chevronDown', 12);
+        }
+    };
+
+    /* ============================================
+       🎨 Render
+       ============================================ */
+    function renderTickets() {
+        const container = document.getElementById("chat-container");
+        container.innerHTML = "";
+
+        if (ticketsList.length === 0 && !isAdminTyping) {
+            const isAI = currentMode === "ai";
+            const welcomeIcon = isAI
+                ? `<div class="welcome-orb"><div class="uiverse-ai-loader" style="--size:0.65;"><div class="uiverse-ai-box"></div></div></div>`
+                : `<div class="welcome-orb" style="color:var(--primary-accent);">${svgIcon('headset', 52)}</div>`;
+
+            const title = isAI
+                ? "أهلاً بك في مساعد Zexflix الذكي"
+                : "أهلاً بك في الدعم الفني لـ Zexflix";
+
+            const subtitle = isAI
+                ? "اسألني عن الاشتراك ($4.00 شهرياً)، طريقة الدفع وإرفاق الإيصال، تسجيل الدخول من زر الترس، أو حل مشاكل تشغيل الأفلام."
+                : `فريق الدعم متصل الآن. اكتب استفسارك أو أرفق صورة، أو تواصل معنا مباشرة عبر واتساب ${WHATSAPP_NUMBER}.`;
+
+            let quickHtml = "";
+            if (isAI) {
+                quickHtml = `
+                    <div class="quick-replies">
+                        <button onclick="quickAsk('كيف أشترك في موقع Zexflix وكم سعر الاشتراك؟')">${svgIcon('creditCard', 14)} كيف أشترك؟</button>
+                        <button onclick="quickAsk('ما هي طريقة الدفع عبر PayPal وإرفاق إيصال التحويل؟')">${svgIcon('receipt', 14)} الدفع والإيصال</button>
+                        <button onclick="quickAsk('الفيديو لا يعمل أو بطيء، ما الحل؟')">${svgIcon('wrench', 14)} الفيديو لا يعمل</button>
+                        <button onclick="quickAsk('ما هي مميزات موقع Zexflix وطريقة تسجيل الدخول؟')">${svgIcon('film', 14)} مميزات الموقع</button>
+                        <a class="whatsapp-chip" href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">${svgIcon('chatBubble', 14)} واتساب الدعم</a>
+                    </div>
+                `;
+            } else {
+                quickHtml = `
+                    <div class="quick-replies">
+                        <a class="whatsapp-chip" href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">${svgIcon('chatBubble', 14)} فتح محادثة واتساب ${WHATSAPP_NUMBER}</a>
+                        <a href="${SUB_PAGE_URL}">${svgIcon('creditCard', 14)} صفحة الاشتراك</a>
+                        <a href="${MOVIES_PAGE_URL}">${svgIcon('play', 14)} العودة للأفلام</a>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="welcome-msg">
+                    ${welcomeIcon}
+                    <div class="welcome-title">${title}</div>
+                    <div class="welcome-subtitle">${subtitle}</div>
+                </div>
+                ${quickHtml}
+            `;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        ticketsList.forEach((t, idx) => {
+            if (t.isSystem) {
+                const row = document.createElement("div");
+                row.className = "system-transfer-row";
+                row.innerHTML = `
+                    <div class="system-transfer-msg">
+                        <span class="sys-icon">${svgIcon('sparkles', 28)}</span>
+                        <span class="sys-main">${escapeHtml(t.adminReply)}</span>
+                        <span class="sys-sub">${escapeHtml(t.subText || "")}</span>
+                        <div class="inline-actions" style="justify-content:center;">
+                            <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer" class="link-btn whatsapp">${svgIcon('chatBubble', 14)} واتساب ${WHATSAPP_NUMBER}</a>
+                        </div>
+                    </div>
+                `;
+                fragment.appendChild(row);
+                return;
+            }
+
+            if (t.userMessage || t.imageUri) {
+                const key = `u-${idx}-${(t.userMessage || '').substring(0, 30)}-${t.timestamp || ''}`;
+                const isNew = !seenMessageKeys.has(key);
+                seenMessageKeys.add(key);
+
+                const row = document.createElement("div");
+                row.className = "message-row msg-user" + (isNew ? "" : " visible");
+
+                const imgHtml = t.imageUri ? `<img src="${t.imageUri}" class="msg-image" alt="مرفق">` : "";
+                const textHtml = t.userMessage ? `<span class="msg-text">${escapeHtml(t.userMessage)}</span>` : "";
+
+                row.innerHTML = `
+                    <div class="bubble bubble-user">
+                        ${imgHtml}
+                        ${textHtml}
+                        <span class="msg-time">${t.timestamp || "الآن"}</span>
+                    </div>
+                `;
+                fragment.appendChild(row);
+            }
+
+            if (t.isReplied && t.adminReply) {
+                const key = `a-${idx}-${t.adminReply.substring(0, 30)}-${t.replyTimestamp || ''}`;
+                const isNew = !seenMessageKeys.has(key);
+                seenMessageKeys.add(key);
+
+                const row = document.createElement("div");
+                row.className = "message-row msg-admin" + (isNew ? "" : " visible");
+
+                const nameLabel = t.isAI ? 'مساعد Zexflix الذكي' : 'فريق دعم Zexflix';
+                const isAI = !!t.isAI;
+                const avatarHtml = isAI
+                    ? getAILoaderHtml()
+                    : `<div class="admin-avatar-small" aria-label="${nameLabel}">${svgIcon('headset', 18)}</div>`;
+
+                let linksHtml = "";
+                if (!t.isAI) {
+                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    const urls = t.adminReply.match(urlRegex);
+                    if (urls) {
+                        linksHtml = '<div class="inline-actions">' + urls.map(url =>
+                            `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="link-btn">${svgIcon('link', 14)} فتح الرابط المرفق</a>`
+                        ).join('') + '</div>';
+                    }
+                }
+
+                let replyContent;
+                if (t.isAI && typeof marked !== 'undefined') {
+                    try {
+                        replyContent = marked.parse(t.adminReply);
+                    } catch (e) {
+                        replyContent = escapeHtml(t.adminReply).replace(/\n/g, '<br>');
+                    }
+                } else {
+                    replyContent = escapeHtml(t.adminReply).replace(/\n/g, '<br>');
+                }
+
+                const isLong = t.isAI && t.adminReply.length > 480;
+                const replyKey = `r_${idx}_${(t.replyTimestamp || t.timestamp || '').replace(/\s/g, '')}`;
+                window._replyTexts[replyKey] = t.adminReply;
+
+                const copyBtn = t.isAI
+                    ? `<button class="copy-btn" onclick="copyReply('${replyKey}', this)">${svgIcon('copy', 12)} نسخ</button>`
+                    : '';
+                const readMoreBtn = isLong
+                    ? `<button class="read-more-btn" onclick="toggleCollapse(this)">اقرأ المزيد ${svgIcon('chevronDown', 12)}</button>`
+                    : '';
+
+                row.innerHTML = `
+                    ${avatarHtml}
+                    <div class="bubble bubble-admin">
+                        <span class="admin-name">${nameLabel}</span>
+                        <div class="msg-text${isLong ? ' collapsed' : ''}">${replyContent}</div>
+                        ${readMoreBtn}
+                        ${linksHtml}
+                        <div class="bubble-footer">
+                            <span class="msg-time">${t.replyTimestamp || t.timestamp || "الآن"}</span>
+                            ${copyBtn}
+                        </div>
+                    </div>
+                `;
+                fragment.appendChild(row);
+            }
+        });
+
+        if (isAdminTyping) {
+            const row = document.createElement("div");
+            row.className = "message-row msg-admin visible";
+            const isAI = currentMode === 'ai';
+            const avatarHtml = isAI
+                ? getAILoaderHtml()
+                : `<div class="admin-avatar-small" aria-label="typing">${svgIcon('headset', 18)}</div>`;
+            row.innerHTML = `
+                ${avatarHtml}
+                <div class="bubble bubble-admin">
+                    <span class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-eta">عادةً ~4 ثوان</span>
+                    </span>
+                </div>
+            `;
+            fragment.appendChild(row);
+        }
+
+        container.appendChild(fragment);
+
+        if (currentMode === "ai" && !isAdminTyping && !window._hideFeedback) {
+            const lastTicket = [...ticketsList].reverse().find(t => !t.isSystem);
+            if (lastTicket && lastTicket.isAI && lastTicket.isReplied) {
+                const fbRow = document.createElement("div");
+                fbRow.className = "ai-feedback-row";
+                fbRow.innerHTML = `
+                    <span class="feedback-q">هل ساعدك الرد؟</span>
+                    <button class="fb-btn fb-yes" onclick="handleAIFeedback(true)">${svgIcon('thumbsUp', 13)} نعم</button>
+                    <button class="fb-btn fb-no" onclick="handleAIFeedback(false)">${svgIcon('thumbsDown', 13)} لا، أريد الدعم</button>
+                    <a class="fb-btn fb-wa" href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">${svgIcon('chatBubble', 13)} واتساب</a>
+                `;
+                container.appendChild(fbRow);
+            }
+        }
+
+        void container.offsetHeight;
+        container.querySelectorAll(".message-row:not(.visible)").forEach((el, i) => {
+            el.style.transitionDelay = (i * 0.05) + "s";
+            el.classList.add("visible");
+            setTimeout(() => el.style.transitionDelay = "", 600);
+        });
+
+        scrollToBottom();
+    }
+
+    /* ============================================
+       📎 File
+       ============================================ */
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            selectedImageFile = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedImageBase64 = e.target.result;
+                const preview = document.getElementById("file-preview");
+                const previewImg = document.getElementById("file-preview-img");
+                previewImg.src = e.target.result;
+                preview.classList.add("active");
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function removeFile() {
+        selectedImageFile = null;
+        selectedImageBase64 = null;
+        document.getElementById("file-preview").classList.remove("active");
+        document.getElementById("file-input").value = "";
+    }
+
+    /* ============================================
+       🧹 Clear Chat
+       ============================================ */
+    function clearChat() {
+        if (confirm("هل أنت متأكد من مسح جميع رسائل المحادثة؟")) {
+            ticketsList = [];
+            localStorage.setItem("zexflix_ai_tickets", JSON.stringify(ticketsList));
+            seenMessageKeys.clear();
+            window._replyTexts = {};
+            isAdminTyping = false;
+            currentMode = "ai";
+            localStorage.setItem("zexflix_chat_mode", "ai");
+            aiConversationHistory = [];
+            aiCache.clear();
+            aiRetryCount = 0;
+            updateHeaderMode();
+            renderTickets();
+            scheduleSave();
+            showToast("تم مسح المحادثة بنجاح");
+        }
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendMessage();
+        }
+    }
+
+    /* ============================================
+       📡 Telegram Send
+       ============================================ */
+    async function sendTextApi(text) {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: `chat_id=${CHAT_ID}&parse_mode=Markdown&text=${encodeURIComponent(text)}`
+        });
+        return res.ok;
+    }
+
+    async function sendPhotoApi(caption, base64Data) {
+        const fetchRes = await fetch(base64Data);
+        const blob = await fetchRes.blob();
+        const fd = new FormData();
+        fd.append("chat_id", CHAT_ID);
+        fd.append("parse_mode", "Markdown");
+        fd.append("caption", caption);
+        fd.append("photo", blob, "upload.jpg");
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+            method: 'POST',
+            body: fd
+        });
+        return res.ok;
+    }
+
+    /* ============================================
+       📡 Polling
+       ============================================ */
+    function startPolling() {
+        if (pollInterval) clearInterval(pollInterval);
+        pollInterval = setInterval(async () => {
+            if (!navigator.onLine) return;
+            try {
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?timeout=10&offset=${lastUpdateId}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                for (let i = 0; i < data.result.length; i++) {
+                    let update = data.result[i];
+                    if (update.update_id >= lastUpdateId) {
+                        lastUpdateId = update.update_id + 1;
+                        localStorage.setItem("last_update_id", lastUpdateId);
+                    }
+                    if (!processedUpdates.includes(update.update_id)) {
+                        processedUpdates.push(update.update_id);
+                        if (processedUpdates.length > 50) processedUpdates.shift();
+                        localStorage.setItem("processed_updates", JSON.stringify(processedUpdates));
+                        if (update.message && update.message.text) {
+                            let text = update.message.text;
+                            if (
+                                text.includes(myUserId) &&
+                                !text.includes("رسالة دعم فني") &&
+                                !text.includes("سجل مساعد Zexflix الذكي") &&
+                                !text.includes("إشعار تحويل للدعم")
+                            ) {
+                                let cleanReply = text.replace(myUserId, "").replace(/^[:\-]/, "").trim();
+                                if (cleanReply) processAdminReply(cleanReply);
+                            }
+                        }
+                    }
+                }
+            } catch (e) {}
+        }, 3000);
+    }
+
+    function processAdminReply(reply) {
+        const hasPendingSupport = ticketsList.some(t =>
+            !t.isAI && !t.isSystem && !t.isReplied && t.ticketId === myUserId
+        );
+        if (!hasPendingSupport) return;
+        isAdminTyping = true;
+        renderTickets();
+        setTimeout(() => {
+            isAdminTyping = false;
+            const rcvTime = getCurrentTime();
+            let attached = false;
+            for (let i = 0; i < ticketsList.length; i++) {
+                if (
+                    !ticketsList[i].isReplied &&
+                    !ticketsList[i].isAI &&
+                    !ticketsList[i].isSystem &&
+                    ticketsList[i].ticketId === myUserId
+                ) {
+                    ticketsList[i].adminReply = reply;
+                    ticketsList[i].isReplied = true;
+                    ticketsList[i].replyTimestamp = rcvTime;
+                    attached = true;
+                    break;
+                }
+            }
+            if (!attached) {
+                ticketsList.push({
+                    ticketId: myUserId,
+                    type: "support",
+                    userMessage: "",
+                    adminReply: reply,
+                    isReplied: true,
+                    imageUri: "",
+                    timestamp: rcvTime,
+                    replyTimestamp: rcvTime
+                });
+            }
+            localStorage.setItem("zexflix_ai_tickets", JSON.stringify(ticketsList));
+            renderTickets();
+            scheduleSave();
+            notifyUser();
+        }, 1200);
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
