@@ -238,6 +238,93 @@ body {
 .user-info strong { display: block; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .user-info span { display: block; font-size: 0.72rem; color: var(--clr-muted); direction: ltr; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* Free Trial 24h Card (hidden by default; shown ONLY when all silent checks pass) */
+.trial-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(15, 38, 48, 0.92) 55%, rgba(78, 205, 196, 0.16) 100%);
+  border: 1px solid rgba(78, 205, 196, 0.44);
+  box-shadow: 0 14px 36px rgba(16, 185, 129, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  animation: fadeSlide 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trial-card::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -70%;
+  width: 48%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.18), transparent);
+  transform: rotate(22deg);
+  animation: cardSheen 5s ease-in-out infinite;
+  pointer-events: none;
+}
+.trial-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+.trial-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(110, 231, 183, 0.42);
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+}
+.trial-price {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #fff;
+  direction: ltr;
+  line-height: 1;
+}
+.trial-price small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7ae5dd;
+  margin-right: 0.25rem;
+}
+.trial-body {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0.85rem;
+}
+.trial-body h3 {
+  margin: 0 0 0.22rem;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #fff;
+}
+.trial-body p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+.btn.trial-btn {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(135deg, #10b981, #0ea5a0);
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.34);
+}
+.btn.trial-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #059669, #0d9488);
+}
+
 /* Animated 3D Visa & Mastercard Card Hero */
 .pay-card-link {
   display: block;
@@ -986,8 +1073,27 @@ body {
         <span id="rejected-reason">يرجى التأكد من وضوح صورة الإيصال وإعادة إرفاقه بعد إتمام الدفع.</span>
       </div>
 
-      <!-- Step 1: Animated Visa / Mastercard Payment Card (ONLY payment shown before opening link) -->
+      <!-- Step 1: Animated Visa / Mastercard Payment Card -->
       <div id="step-pay">
+        <!-- 1-Day Free Trial Card: ALWAYS hidden by default; silently appears ONLY if verified clean & unused -->
+        <div class="trial-card hidden" id="free-trial-card">
+          <div class="trial-top">
+            <span class="trial-badge">
+              <i data-lucide="gift" style="width:13px;height:13px;"></i>
+              تجربة مجانية • يوم واحد
+            </span>
+            <div class="trial-price">$0.00 <small>/ 24 ساعة</small></div>
+          </div>
+          <div class="trial-body">
+            <h3>جرّب Zexflix مجاناً لمدة يوم واحد</h3>
+            <p>افتح الاشتراك الكامل الآن واستمتع بكل الأفلام والمسلسلات لمدة 24 ساعة مجاناً.</p>
+          </div>
+          <button id="start-trial-btn" type="button" class="btn trial-btn">
+            <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
+            تفعيل التجربة المجانية الآن
+          </button>
+        </div>
+
         <a id="paypal-card-link" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="pay-card-link">
           <div class="vip-card">
             <div class="vip-card-glow"></div>
@@ -1137,6 +1243,8 @@ const auth = firebase.auth();
 const db = firebase.database();
 
 const PAY_FLAG_KEY = 'zex_paypal_opened_v2';
+const TRIAL_FLAG_KEY = 'zex_ft_stamp_v2';
+const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
 const $ = s => document.querySelector(s);
 const show = el => el && el.classList.remove('hidden');
 const hide = el => el && el.classList.add('hidden');
@@ -1179,6 +1287,296 @@ let userSubUnsub = null;
 let userReceiptUnsub = null;
 let adTimer = null;
 let adIndex = 0;
+
+/* ============================================
+   Silent Anti-Abuse Free Trial System
+   - Always hidden by default.
+   - Silently stays hidden (ZERO text/warnings) on:
+     * VPN / Proxy / Tor / Datacenter / Hosting IP
+     * Browser timezone vs. IP timezone mismatch
+     * Automated browser (webdriver) or tampered storage
+     * Account UID, Device Hardware Fingerprint, or Network IP/IPv6-prefix already used
+     * Any network/API check failure (fail-closed)
+   ============================================ */
+const VPN_KEYWORDS = [
+  'vpn', 'proxy', 'tor ', 'tor-', 'tor exit', 'hosting', 'cloud', 'datacenter', 'data center',
+  'colocation', 'vps', 'dedicated', 'server', 'amazon', 'aws', 'google cloud', 'digitalocean',
+  'linode', 'akamai', 'vultr', 'ovh', 'hetzner', 'contabo', 'oracle', 'azure', 'microsoft corp',
+  'cloudflare', 'fastly', 'nordvpn', 'expressvpn', 'proton', 'surfshark', 'cyberghost',
+  'mullvad', 'private internet', 'windscribe', 'tunnelbear', 'm247', 'choopa', 'leaseweb',
+  'scaleway', 'upcloud', 'kamatera', 'ionos', 'hostinger', 'alibaba cloud', 'tencent cloud'
+];
+
+async function sha256Short(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+function normalizeNetworkKey(ip) {
+  const raw = String(ip || '').trim().toLowerCase();
+  if (!raw) return '';
+  if (raw.includes(':')) {
+    // IPv6: stamp the /64 home-router prefix so all devices on the same Wi-Fi share one key
+    const parts = raw.split(':');
+    return parts.slice(0, 4).join(':') + '::/64';
+  }
+  return raw;
+}
+
+function getHardwareSignature() {
+  let canvasFp = '0';
+  try {
+    const c = document.createElement('canvas');
+    c.width = 240; c.height = 48;
+    const ctx = c.getContext('2d');
+    ctx.textBaseline = 'top';
+    ctx.font = '14px Arial';
+    ctx.fillStyle = '#f60';
+    ctx.fillRect(10, 6, 80, 22);
+    ctx.fillStyle = '#069';
+    ctx.fillText('ZF_HW_FP_2', 4, 14);
+    ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+    ctx.fillText('ZF_HW_FP_2', 6, 16);
+    canvasFp = c.toDataURL();
+  } catch {}
+
+  let webglFp = '0';
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (gl) {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      webglFp = ext
+        ? `${gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)}|${gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)}`
+        : 'gl';
+    }
+  } catch {}
+
+  const tz = (() => {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; }
+  })();
+
+  // Cross-browser hardware traits (intentionally avoids userAgent so switching browsers on same device still matches)
+  return [
+    Math.min(screen.width, screen.height),
+    Math.max(screen.width, screen.height),
+    screen.colorDepth,
+    window.devicePixelRatio || 1,
+    navigator.hardwareConcurrency || 0,
+    navigator.deviceMemory || 0,
+    navigator.maxTouchPoints || 0,
+    tz,
+    webglFp,
+    canvasFp
+  ].join('||');
+}
+
+function readLocalStamp() {
+  let ls = false, ck = false;
+  try { ls = Boolean(localStorage.getItem(TRIAL_FLAG_KEY)); } catch {}
+  try { ck = document.cookie.includes(TRIAL_FLAG_KEY + '=1'); } catch {}
+  return ls || ck;
+}
+
+function writeLocalStamp(val) {
+  try { localStorage.setItem(TRIAL_FLAG_KEY, val); } catch {}
+  try {
+    document.cookie = `${TRIAL_FLAG_KEY}=1; max-age=${60 * 60 * 24 * 365 * 5}; path=/; SameSite=Lax`;
+  } catch {}
+}
+
+function readIdbStamp() {
+  return new Promise(resolve => {
+    try {
+      const req = indexedDB.open('zf_sec_store', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s');
+      };
+      req.onerror = () => resolve(false);
+      req.onsuccess = () => {
+        try {
+          const tx = req.result.transaction('s', 'readonly');
+          const g = tx.objectStore('s').get('t');
+          g.onsuccess = () => resolve(Boolean(g.result));
+          g.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      };
+    } catch { resolve(false); }
+  });
+}
+
+function writeIdbStamp(val) {
+  return new Promise(resolve => {
+    try {
+      const req = indexedDB.open('zf_sec_store', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s');
+      };
+      req.onerror = () => resolve();
+      req.onsuccess = () => {
+        try {
+          const tx = req.result.transaction('s', 'readwrite');
+          tx.objectStore('s').put(val, 't');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch { resolve(); }
+      };
+    } catch { resolve(); }
+  });
+}
+
+function hasVpnOrgSignature(text) {
+  const lower = String(text || '').toLowerCase();
+  if (!lower) return false;
+  return VPN_KEYWORDS.some(k => lower.includes(k));
+}
+
+function timezoneRegion(tz) {
+  if (!tz || typeof tz !== 'string') return '';
+  return tz.split('/')[0].toLowerCase();
+}
+
+async function fetchNetworkSecurityInfo() {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 5500) : null;
+  try {
+    const res = await fetch('https://ipwho.is/', {
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || data.success === false || !data.ip) return null;
+    return {
+      ip: String(data.ip).trim(),
+      org: [data.connection && data.connection.org, data.connection && data.connection.isp].filter(Boolean).join(' '),
+      tz: (data.timezone && data.timezone.id) || '',
+      suspicious: Boolean(
+        (data.security && (data.security.vpn || data.security.proxy || data.security.tor || data.security.hosting))
+        || (data.connection && data.connection.type && /hosting|datacenter/i.test(data.connection.type))
+      )
+    };
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+let verifiedTrialPayload = null;
+
+async function silentCheckTrialEligibility(user) {
+  const card = $('#free-trial-card');
+  hide(card);
+  verifiedTrialPayload = null;
+  if (!user) return null;
+
+  // Immediate silent tamper / bot checks
+  if (navigator.webdriver === true) return null;
+  if (readLocalStamp()) return null;
+
+  try {
+    const [idbUsed, netInfo, deviceHash] = await Promise.all([
+      readIdbStamp(),
+      fetchNetworkSecurityInfo(),
+      sha256Short('zf_dev_' + getHardwareSignature())
+    ]);
+
+    // Fail-closed: if network check failed, VPN/proxy/hosting detected, or IndexedDB already stamped -> hide silently
+    if (idbUsed || !netInfo || !netInfo.ip) return null;
+    if (netInfo.suspicious || hasVpnOrgSignature(netInfo.org)) return null;
+
+    // Cross-check browser timezone vs IP timezone (catches most VPNs silently)
+    let browserTz = '';
+    try { browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+    if (browserTz && netInfo.tz && browserTz !== netInfo.tz) {
+      if (timezoneRegion(browserTz) !== timezoneRegion(netInfo.tz)) {
+        return null;
+      }
+    }
+
+    const netKey = normalizeNetworkKey(netInfo.ip);
+    const networkHash = await sha256Short('zf_net_' + netKey);
+
+    const [userSnap, devSnap, netSnap] = await Promise.all([
+      db.ref(`zexflix_users/${user.uid}/freeTrialUsed`).once('value'),
+      db.ref(`zexflix_trials/devices/${deviceHash}`).once('value'),
+      db.ref(`zexflix_trials/networks/${networkHash}`).once('value')
+    ]);
+
+    if (userSnap.exists() && userSnap.val()) return null;
+
+    if (devSnap.exists() || netSnap.exists()) {
+      // Re-stamp browser locally silently so future checks exit immediately
+      writeLocalStamp(deviceHash);
+      writeIdbStamp(deviceHash);
+      return null;
+    }
+
+    verifiedTrialPayload = { deviceHash, networkHash };
+    show(card);
+    refreshIcons();
+    return verifiedTrialPayload;
+  } catch {
+    // Fail-closed silently
+    return null;
+  }
+}
+
+async function activateFreeTrial() {
+  const card = $('#free-trial-card');
+  const btn = $('#start-trial-btn');
+  if (!currentUser || !verifiedTrialPayload) {
+    hide(card);
+    return;
+  }
+
+  btn.disabled = true;
+  const freshCheck = await silentCheckTrialEligibility(currentUser);
+  if (!freshCheck) {
+    hide(card);
+    return;
+  }
+
+  const now = Date.now();
+  const expiresAt = now + TRIAL_DURATION_MS;
+  const { deviceHash, networkHash } = freshCheck;
+  const stamp = {
+    uid: currentUser.uid,
+    email: currentUser.email || '',
+    startedAt: now,
+    expiresAt,
+    deviceHash,
+    networkHash
+  };
+
+  try {
+    const updates = {};
+    updates[`zexflix_trials/devices/${deviceHash}`] = stamp;
+    updates[`zexflix_trials/networks/${networkHash}`] = stamp;
+    updates[`zexflix_users/${currentUser.uid}/freeTrialUsed`] = true;
+    updates[`zexflix_users/${currentUser.uid}/freeTrialAt`] = now;
+    updates[`zexflix_users/${currentUser.uid}/subscription`] = {
+      status: 'active',
+      plan: 'Zexflix - Free Trial (24h)',
+      isTrial: true,
+      startedAt: now,
+      expiresAt,
+      deviceHash,
+      networkHash
+    };
+
+    await db.ref().update(updates);
+    writeLocalStamp(deviceHash);
+    await writeIdbStamp(deviceHash);
+    verifiedTrialPayload = null;
+    hide(card);
+  } catch {
+    hide(card);
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 function hasOpenedPayment() {
   try {
@@ -1279,6 +1677,9 @@ document.addEventListener('visibilitychange', () => {
 auth.onAuthStateChanged(user => {
   cleanupListeners();
   currentUser = user;
+  hide($('#free-trial-card'));
+  verifiedTrialPayload = null;
+
   if (!user) {
     hide($('#main-panel'));
     show($('#auth-screen'));
@@ -1312,6 +1713,7 @@ auth.onAuthStateChanged(user => {
     const isActive = sub && sub.status === 'active' && Number(sub.expiresAt) > Date.now();
     if (isActive) {
       clearPaymentOpened();
+      hide($('#free-trial-card'));
       show($('#active-sub-box'));
       hide($('#pending-box'));
       hide($('#rejected-box'));
@@ -1330,6 +1732,7 @@ auth.onAuthStateChanged(user => {
         goToUploadScreen();
       } else {
         goToPayScreen();
+        silentCheckTrialEligibility(user);
       }
     }
   };
@@ -1387,6 +1790,8 @@ $('#logout-btn').addEventListener('click', () => {
   clearPaymentOpened();
   auth.signOut();
 });
+
+$('#start-trial-btn').addEventListener('click', activateFreeTrial);
 
 $('#paypal-card-link').addEventListener('click', handlePayLinkClick);
 $('#paypal-pay-btn').addEventListener('click', handlePayLinkClick);
