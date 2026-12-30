@@ -5,7 +5,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Zexflix - أحدث الأفلام والمسلسلات</title>
+<title>Zexflix - مشاهدة أحدث الأفلام والمسلسلات مترجمة | موقع أفلام ومسلسلات</title>
+<meta name="google-site-verification" content="google655585b368c174a5">
+<meta name="description" content="Zexflix موقع أفلام ومسلسلات لمشاهدة أحدث الأفلام والمسلسلات الأجنبية والعربية المترجمة بجودة عالية: أفلام أكشن، فانتازيا، خيال علمي، رعب، دراما، كوميديا، أنيميشن، ومغامرات مع التقييمات وطاقم التمثيل والتريلر الرسمي.">
+<meta name="keywords" content="Zexflix, زيكس فليكس, موقع أفلام, موقع افلام, مشاهدة أفلام, مشاهدة فيلم, مشاهدة افلام, افلام مترجمة, مسلسلات مترجمة, مسلسل عربي, مسلسلات عربية, أفلام أجنبية, افلام اكشن, أفلام أكشن, أفلام فانتازيا, افلام خيال علمي, أفلام رعب, أفلام دراما, أفلام كوميديا, أفلام أنيميشن, أفلام أنمي, افلام مغامرات, افلام جديدة, أحدث الأفلام, فيلم افنجرز, مشاهدة فيلم افنجرز, Avengers, سبايدر مان, Spider-Man, هاري بوتر, Harry Potter, باتمان, Batman, دراكولا, Dracula, كابتن مارفل, Captain Marvel, ذا ويتشر, The Witcher, ديون, Dune, ايجي بست, ماي سيما, سيما فور يو, افلام اون لاين, مشاهدة مسلسلات اون لاين, موقع مجاني لمشاهدة الافلام, أفلام مجانية كاملة">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="author" content="Zexflix">
+<meta name="theme-color" content="#0f1120">
+<link rel="canonical" href="https://fawakih.wasmer.app/movis.html">
+
+<!-- Open Graph / Social Sharing -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zexflix">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://fawakih.wasmer.app/movis.html">
+<meta property="og:title" content="Zexflix - مشاهدة أحدث الأفلام والمسلسلات مترجمة">
+<meta property="og:description" content="شاهد أحدث الأفلام والمسلسلات المترجمة (أكشن، فانتازيا، خيال علمي، رعب، دراما، أنيميشن) مع تفاصيل الإنتاج وطاقم التمثيل والتريلر الرسمي على Zexflix.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zexflix - موقع الأفلام والمسلسلات المترجمة">
+<meta name="twitter:description" content="مشاهدة أفلام ومسلسلات أجنبية وعربية مترجمة: أكشن، فانتازيا، رعب، خيال علمي، دراما، كوميديا، أنيميشن.">
+
+<!-- Structured Data: WebSite + SearchAction for Google -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Zexflix",
+  "alternateName": ["زيكس فليكس", "Zexflix Movies", "موقع Zexflix للأفلام والمسلسلات"],
+  "url": "https://fawakih.wasmer.app/movis.html",
+  "inLanguage": ["ar", "en"],
+  "description": "موقع أفلام ومسلسلات لمشاهدة أحدث الأفلام والمسلسلات المترجمة (أكشن، فانتازيا، خيال علمي، رعب، دراما، كوميديا، أنيميشن).",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://fawakih.wasmer.app/movis.html?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<script type="application/ld+json" id="zex-dynamic-jsonld">{}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -3704,8 +3741,81 @@ function selectSource(src) {
   }
 }
 
+/* ---------- Dynamic SEO & Structured Data (Google Indexing) ---------- */
+const _ZEX_DEFAULT_TITLE = 'Zexflix - مشاهدة أحدث الأفلام والمسلسلات مترجمة | موقع أفلام ومسلسلات';
+const _ZEX_DEFAULT_DESC = 'Zexflix موقع أفلام ومسلسلات لمشاهدة أحدث الأفلام والمسلسلات الأجنبية والعربية المترجمة بجودة عالية: أفلام أكشن، فانتازيا، خيال علمي، رعب، دراما، كوميديا، أنيميشن، ومغامرات مع التقييمات وطاقم التمثيل والتريلر الرسمي.';
+
+function _setMetaAttr(selector, attr, value) {
+  const el = document.querySelector(selector);
+  if (el && value) el.setAttribute(attr, value);
+}
+
+function zexResetSeoHome() {
+  document.title = _ZEX_DEFAULT_TITLE;
+  _setMetaAttr('meta[name="description"]', 'content', _ZEX_DEFAULT_DESC);
+  _setMetaAttr('meta[property="og:title"]', 'content', _ZEX_DEFAULT_TITLE);
+  _setMetaAttr('meta[property="og:description"]', 'content', _ZEX_DEFAULT_DESC);
+  _setMetaAttr('meta[name="twitter:title"]', 'content', _ZEX_DEFAULT_TITLE);
+  _setMetaAttr('meta[name="twitter:description"]', 'content', _ZEX_DEFAULT_DESC);
+  const ld = document.getElementById('zex-dynamic-jsonld');
+  if (ld) ld.textContent = '{}';
+}
+
+function zexUpdateSeoForItem(item, mode = 'detail', season = 1, episode = 1) {
+  if (!item || !item.title) return;
+  const isTv = item.mediaType === 'tv';
+  const kindAr = isTv ? 'مسلسل' : 'فيلم';
+  const extraEp = (isTv && mode === 'play') ? ` الموسم ${season} الحلقة ${episode}` : '';
+  const watchTitle = `مشاهدة ${kindAr} ${item.title}${extraEp} مترجم${item.year && item.year !== 'غير محدد' ? ` (${item.year})` : ''} | Zexflix`;
+  const origPart = item.origTitle && item.origTitle.toLowerCase() !== item.title.toLowerCase() ? ` (${item.origTitle})` : '';
+  const desc = (item.overview
+    ? `مشاهدة ${kindAr} ${item.title}${origPart}${extraEp} مترجم أون لاين على Zexflix. ${item.overview}`
+    : `مشاهدة ${kindAr} ${item.title}${origPart}${extraEp} مترجم أون لاين بجودة عالية مع التقييمات وطاقم التمثيل والتريلر الرسمي على Zexflix.`
+  ).slice(0, 300);
+
+  document.title = watchTitle;
+  _setMetaAttr('meta[name="description"]', 'content', desc);
+  _setMetaAttr('meta[property="og:title"]', 'content', watchTitle);
+  _setMetaAttr('meta[property="og:description"]', 'content', desc);
+  _setMetaAttr('meta[name="twitter:title"]', 'content', watchTitle);
+  _setMetaAttr('meta[name="twitter:description"]', 'content', desc);
+  if (item.poster || item.backdrop) {
+    let ogImg = document.querySelector('meta[property="og:image"]');
+    if (!ogImg) {
+      ogImg = document.createElement('meta');
+      ogImg.setAttribute('property', 'og:image');
+      document.head.appendChild(ogImg);
+    }
+    ogImg.setAttribute('content', item.backdrop || item.poster);
+  }
+
+  const ld = document.getElementById('zex-dynamic-jsonld');
+  if (ld) {
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': isTv ? 'TVSeries' : 'Movie',
+      name: item.title,
+      alternateName: item.origTitle || undefined,
+      description: desc,
+      image: item.poster || item.backdrop || undefined,
+      datePublished: item.year && item.year !== 'غير محدد' ? String(item.year) : undefined,
+      url: window.location.href
+    };
+    if (item.rating && Number(item.rating) > 0) {
+      schema.aggregateRating = {
+        '@type': 'AggregateRating',
+        ratingValue: String(item.rating),
+        bestRating: '10',
+        ratingCount: '100'
+      };
+    }
+    ld.textContent = JSON.stringify(schema);
+  }
+}
+
 /* ---------- Navigation & Details ---------- */
 function showHome() {
+  zexResetSeoHome();
   stopPlayer();
   show($('#home-screen'));
   hide($('#detail-screen'));
@@ -3919,6 +4029,7 @@ async function openDetail(item) {
   };
 
   renderDetailHtml();
+  zexUpdateSeoForItem(item, 'detail');
 
   // Fetch extra TMDB details + official trailer based on device language with fallback
   if (item.playType === 'tmdb') {
@@ -4046,6 +4157,7 @@ async function openDetail(item) {
       if (yt) trailerKey = yt.key;
 
       renderDetailHtml();
+      zexUpdateSeoForItem({ ...item, title: displayTitle, origTitle: altTitle || item.origTitle, overview }, 'detail');
     } catch {
       if (reqId === detailRequestSeq) toast('تعذّر تحميل تفاصيل إضافية');
     }
@@ -4368,6 +4480,7 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
   show($('#player-screen'));
 
   $('#player-source-link').href = item.pageUrl || '#';
+  zexUpdateSeoForItem(item, 'play', (tvMeta && tvMeta.season) || item.season || 1, (tvMeta && tvMeta.episode) || item.episode || 1);
 
   const video = $('#movie-player');
   const iframe = $('#embed-frame');
@@ -4975,6 +5088,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   renderLastSearchUI();
   initFloatingCard();
+
+  // Support Google SearchAction query parameter (?q=...)
+  const _urlQ = new URLSearchParams(window.location.search).get('q');
+  if (_urlQ && _urlQ.trim()) {
+    currentQuery = _urlQ.trim();
+    const _si = $('#search-input');
+    if (_si) _si.value = currentQuery;
+  }
 
   // Initial load from TMDB
   loadTmdb({ reset: true });
