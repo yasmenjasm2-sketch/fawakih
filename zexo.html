@@ -1239,7 +1239,7 @@ body {
     </div>
 
     <div class="support-footer-wrap">
-      <p>واجهت أي مشكلة أو تأخر في التفعيل؟ تواصل معنا مباشرة</p>
+      <p>إذا ليس لديك طرق دفع متاحة لديك تواصل معنا</p>
       <a href="https://wa.me/905424678123" target="_blank" rel="noopener noreferrer" class="btn whatsapp">
         <i data-lucide="message-circle" style="width:18px;height:18px;"></i>
         تواصل مع الدعم الفني واتساب (+905424678123)
@@ -1278,8 +1278,10 @@ const auth = firebase.auth();
 const db = firebase.database();
 
 const PAY_FLAG_KEY = 'zex_paypal_opened_v2';
+const PAY_WAIT_MS = 17 * 1000;
 const TRIAL_FLAG_KEY = 'zex_ft_stamp_v2';
 const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
+let payUnlockTimer = null;
 const $ = s => document.querySelector(s);
 const show = el => el && el.classList.remove('hidden');
 const hide = el => el && el.classList.add('hidden');
@@ -1659,25 +1661,56 @@ async function activateFreeTrial() {
   }
 }
 
-function hasOpenedPayment() {
+function getPaymentOpenedAt() {
   try {
     const val = sessionStorage.getItem(PAY_FLAG_KEY) || localStorage.getItem(PAY_FLAG_KEY);
-    if (!val) return false;
+    if (!val) return 0;
     const ts = Number(val);
+    if (Number.isNaN(ts) || ts <= 0) return 0;
     // Keep unlock flag valid for 24 hours so returning from mobile PayPal browser always opens upload
-    return !Number.isNaN(ts) && (Date.now() - ts) < 24 * 60 * 60 * 1000;
+    return (Date.now() - ts) < 24 * 60 * 60 * 1000 ? ts : 0;
   } catch {
-    return false;
+    return 0;
+  }
+}
+
+function hasOpenedPayment() {
+  const ts = getPaymentOpenedAt();
+  if (!ts) return false;
+  return (Date.now() - ts) >= PAY_WAIT_MS;
+}
+
+function schedulePaymentUnlockCheck() {
+  if (payUnlockTimer) {
+    clearTimeout(payUnlockTimer);
+    payUnlockTimer = null;
+  }
+  const ts = getPaymentOpenedAt();
+  if (!ts) return;
+  const remaining = PAY_WAIT_MS - (Date.now() - ts);
+  if (remaining > 0) {
+    payUnlockTimer = setTimeout(() => {
+      payUnlockTimer = null;
+      checkReturnFromPayment();
+    }, remaining + 50);
   }
 }
 
 function markPaymentOpened() {
-  const now = String(Date.now());
-  try { sessionStorage.setItem(PAY_FLAG_KEY, now); } catch {}
-  try { localStorage.setItem(PAY_FLAG_KEY, now); } catch {}
+  // Keep original timestamp on first click so the silent 17s background timer runs once from first entry
+  if (!getPaymentOpenedAt()) {
+    const now = String(Date.now());
+    try { sessionStorage.setItem(PAY_FLAG_KEY, now); } catch {}
+    try { localStorage.setItem(PAY_FLAG_KEY, now); } catch {}
+  }
+  schedulePaymentUnlockCheck();
 }
 
 function clearPaymentOpened() {
+  if (payUnlockTimer) {
+    clearTimeout(payUnlockTimer);
+    payUnlockTimer = null;
+  }
   try { sessionStorage.removeItem(PAY_FLAG_KEY); } catch {}
   try { localStorage.removeItem(PAY_FLAG_KEY); } catch {}
 }
@@ -1739,7 +1772,7 @@ function handlePayLinkClick(e) {
   toast('بعد إتمام الدفع، ارجع إلى هذه الصفحة لإرفاق الإيصال تلقائياً');
 }
 
-// Automatically reveal the receipt upload screen when user returns after opening the payment link
+// Automatically reveal the receipt upload screen only after silent 17s background timer finishes
 function checkReturnFromPayment() {
   if (!currentUser) return;
   const activeVisible = !$('#active-sub-box').classList.contains('hidden');
@@ -1747,6 +1780,8 @@ function checkReturnFromPayment() {
   if (activeVisible || pendingVisible) return;
   if (window.location.search.includes('upload=1') || hasOpenedPayment()) {
     goToUploadScreen();
+  } else if (getPaymentOpenedAt()) {
+    schedulePaymentUnlockCheck();
   }
 }
 
@@ -1812,6 +1847,7 @@ auth.onAuthStateChanged(user => {
       } else if (window.location.search.includes('upload=1') || hasOpenedPayment()) {
         goToUploadScreen();
       } else {
+        if (getPaymentOpenedAt()) schedulePaymentUnlockCheck();
         goToPayScreen();
         silentCheckTrialEligibility(user);
       }
