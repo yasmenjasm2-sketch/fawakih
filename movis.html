@@ -2272,7 +2272,7 @@ body.dark .last-search-pill {
     <div id="sd-gate-alert" class="sd-gate-alert hidden"></div>
 
     <!-- Animated ZEX Brand Card -->
-    <div class="sd-zex-hero">
+    <div id="sd-zex-hero-card" class="sd-zex-hero">
       <div class="sd-zex-svg-wrap" aria-hidden="true">
         <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -2979,21 +2979,114 @@ try {
   watchlist = [];
 }
 
-/* ---------- TMDB Fetch Helper ---------- */
-async function tmdbFetch(path, params = {}) {
-  const url = new URL(TMDB_BASE + path);
-  url.searchParams.set('api_key', TMDB_API_KEY);
-  Object.entries(params).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
-  });
-  const res = await fetch(url.toString(), {
-    headers: {
-      Authorization: `Bearer ${TMDB_BEARER_TOKEN}`,
-      Accept: 'application/json'
+/* ---------- TMDB Fetch Helper (Smart Cache, Deduplication & Rate Smoothing) ---------- */
+const _tmdbMemCache = new Map();
+const _tmdbInFlight = new Map();
+const _TMDB_LS_PREFIX = 'zex_tc_v1_';
+const _TMDB_LS_MAX_ITEMS = 65;
+let _tmdbLastCallAt = 0;
+
+function _tmdbGetTtl(path) {
+  if (/^\/(movie|tv)\/\d+/.test(path) || path.startsWith('/collection/')) return 24 * 60 * 60 * 1000; // 24h details/seasons/parts/videos
+  if (path.startsWith('/search/')) return 30 * 60 * 1000; // 30m search results
+  return 60 * 60 * 1000; // 60m lists/trending/discover
+}
+
+function _tmdbCacheKey(path, params) {
+  const sorted = Object.keys(params || {})
+    .filter(k => params[k] !== undefined && params[k] !== null && params[k] !== '')
+    .sort()
+    .map(k => `${k}=${params[k]}`)
+    .join('&');
+  return `${path}?${sorted}`;
+}
+
+function _tmdbReadCache(key, allowStale = false) {
+  const now = Date.now();
+  const mem = _tmdbMemCache.get(key);
+  if (mem && (allowStale || mem.exp > now)) return mem.data;
+  try {
+    const raw = localStorage.getItem(_TMDB_LS_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && (allowStale || parsed.exp > now)) {
+      _tmdbMemCache.set(key, parsed);
+      return parsed.data;
     }
-  });
-  if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
-  return res.json();
+    if (!allowStale) localStorage.removeItem(_TMDB_LS_PREFIX + key);
+  } catch {}
+  return null;
+}
+
+function _tmdbWriteCache(key, data, ttl) {
+  const entry = { exp: Date.now() + ttl, data };
+  _tmdbMemCache.set(key, entry);
+  try {
+    // Prune oldest entries if storage gets full
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(_TMDB_LS_PREFIX)) keys.push(k);
+    }
+    if (keys.length >= _TMDB_LS_MAX_ITEMS) {
+      keys.slice(0, Math.max(1, keys.length - _TMDB_LS_MAX_ITEMS + 10)).forEach(k => localStorage.removeItem(k));
+    }
+    localStorage.setItem(_TMDB_LS_PREFIX + key, JSON.stringify(entry));
+  } catch {}
+}
+
+async function tmdbFetch(path, params = {}, _retry = 0) {
+  const cacheKey = _tmdbCacheKey(path, params);
+  const cached = _tmdbReadCache(cacheKey, false);
+  if (cached !== null) return cached;
+
+  // Share the exact same promise if this endpoint is already being fetched
+  if (_tmdbInFlight.has(cacheKey)) return _tmdbInFlight.get(cacheKey);
+
+  const reqPromise = (async () => {
+    // Gentle spacing between outbound API calls to avoid bursts
+    const minGap = 220;
+    const waitMs = Math.max(0, minGap - (Date.now() - _tmdbLastCallAt));
+    if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+    _tmdbLastCallAt = Date.now();
+
+    const url = new URL(TMDB_BASE + path);
+    url.searchParams.set('api_key', TMDB_API_KEY);
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+    });
+
+    try {
+      const res = await fetch(url.toString(), {
+        headers: {
+          Authorization: `Bearer ${TMDB_BEARER_TOKEN}`,
+          Accept: 'application/json'
+        }
+      });
+
+      if (res.status === 429 && _retry < 1) {
+        const retryAfterSec = parseInt(res.headers.get('Retry-After') || '2', 10) || 2;
+        await new Promise(r => setTimeout(r, Math.min(5000, retryAfterSec * 1000)));
+        _tmdbInFlight.delete(cacheKey);
+        return tmdbFetch(path, params, _retry + 1);
+      }
+
+      if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
+      const json = await res.json();
+      _tmdbWriteCache(cacheKey, json, _tmdbGetTtl(path));
+      return json;
+    } catch (err) {
+      // Fallback gracefully to stale cache if offline or rate-limited
+      const stale = _tmdbReadCache(cacheKey, true);
+      if (stale !== null) return stale;
+      throw err;
+    } finally {
+      _tmdbInFlight.delete(cacheKey);
+    }
+  })();
+
+  _tmdbInFlight.set(cacheKey, reqPromise);
+  return reqPromise;
 }
 
 function pickLocalizedTitle(raw) {
@@ -3608,7 +3701,7 @@ function openTrailerPlayer(item, ytKey) {
   stopPlayer();
   activePlayerItem = item;
   if (typeof window.zexSaveLastWatched === 'function') {
-    window.zexSaveLastWatched(item, (tvMeta && tvMeta.season) || item.season || 1, (tvMeta && tvMeta.episode) || item.episode || 1);
+    window.zexSaveLastWatched(item, item.season || 1, item.episode || 1);
   }
   if (typeof window.zexHideFloatCardTemporarily === 'function') {
     window.zexHideFloatCardTemporarily();
@@ -4567,6 +4660,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sdGateAlert = document.getElementById('sd-gate-alert');
   const sdAuthError = document.getElementById('sd-auth-error');
   const sdReceiptBox = document.getElementById('sd-receipt-status-box');
+  const sdZexHeroCard = document.getElementById('sd-zex-hero-card');
   const sdHeroHeading = document.getElementById('sd-hero-heading');
   const sdHeroDesc = document.getElementById('sd-hero-desc');
   const sdHeroSubBtnText = document.getElementById('sd-hero-sub-btn-text');
@@ -4716,6 +4810,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cdSecs.textContent = '00';
       badge.className = 'sd-badge inactive';
       badge.textContent = (expiresAt > 0 && expiresAt <= serverNow()) ? 'منتهي' : 'غير مفعّل';
+      if (sdZexHeroCard) sdZexHeroCard.classList.remove('hidden');
       if (sdHeroHeading) sdHeroHeading.textContent = 'اشترك لتفعيل التشغيل';
       if (sdHeroDesc) sdHeroDesc.textContent = 'اشتراك شهري واحد ($4.00) يفتح لك مشاهدة جميع الأفلام والمسلسلات فوراً.';
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
@@ -4744,6 +4839,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cdSecs.textContent = pad2(secs);
     badge.className = 'sd-badge active';
     badge.textContent = 'مفعّل';
+    if (sdZexHeroCard) sdZexHeroCard.classList.add('hidden');
     if (sdHeroHeading) sdHeroHeading.textContent = 'اشتراكك مفعّل';
     if (sdHeroDesc) sdHeroDesc.textContent = 'يمكنك مشاهدة جميع الأفلام والمسلسلات دون قيود طوال فترة اشتراكك.';
     if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'تمديد الاشتراك شهر إضافي';
@@ -4814,6 +4910,7 @@ document.addEventListener('DOMContentLoaded', () => {
       sdAccountSection.classList.add('hidden');
       sdFooterActions.classList.add('hidden');
       sdReceiptBox.classList.add('hidden');
+      if (sdZexHeroCard) sdZexHeroCard.classList.remove('hidden');
       if (sdHeroHeading) sdHeroHeading.textContent = 'عضوية Zexflix';
       if (sdHeroDesc) sdHeroDesc.textContent = 'تصفّح الأفلام والمسلسلات بحرية، وسجّل الدخول ثم اشترك لتشغيل جميع الأعمال مباشرة.';
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
