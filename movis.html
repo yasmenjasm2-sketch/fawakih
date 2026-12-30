@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1940,6 +1941,251 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
   box-shadow: 0 6px 16px rgba(139, 92, 246, 0.28);
 }
 
+
+/* === Last Search Thumbnail & Wrong-Name X Badge === */
+.search-outer {
+  flex: 1;
+  min-width: 240px;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  position: relative;
+}
+.search-wrap {
+  width: 100%;
+  max-width: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+.search-wrap:focus-within {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.16);
+}
+.search-wrap.has-error {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18) !important;
+}
+.search-err-x {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  animation: popBounce 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.last-search-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.45rem 0.25rem 0.55rem;
+  border-radius: 12px;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  width: fit-content;
+  max-width: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  animation: fadeUp 0.28s ease;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease;
+}
+body.dark .last-search-pill {
+  background: rgba(25, 28, 48, 0.96);
+  border-color: var(--clr-border-dark);
+}
+.last-search-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--clr-primary-light);
+}
+.last-search-pill.not-found {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+}
+.last-search-thumb {
+  width: 24px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #23263d;
+}
+.last-search-x-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.last-search-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+.last-search-clear {
+  background: rgba(128, 136, 160, 0.18);
+  border: none;
+  color: inherit;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.last-search-clear:hover {
+  background: #ef4444;
+  color: #fff;
+}
+
+/* === Floating Draggable Continue Watching Mini-Card (matches reference screenshot) === */
+.zex-float-card {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  width: 230px;
+  height: 132px;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 8500;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  background: linear-gradient(135deg, #1b1e36, #2d1b3d);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 107, 107, 0.22);
+  transition: box-shadow 0.25s ease, transform 0.2s ease, opacity 0.25s ease;
+  animation: floatCardIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.zex-float-card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.7), 0 0 32px rgba(78, 205, 196, 0.4);
+  transition: none;
+  transform: scale(1.03);
+}
+@keyframes floatCardIn {
+  from { opacity: 0; transform: scale(0.75) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.zex-float-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  display: block;
+}
+.zex-float-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 24, 0.35) 0%, rgba(10, 12, 24, 0.15) 45%, rgba(10, 12, 24, 0.88) 100%);
+  pointer-events: none;
+}
+.zex-float-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 12, 22, 0.76);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+  padding: 0;
+}
+.zex-float-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+.zex-float-btn.close {
+  left: 10px;
+}
+.zex-float-btn.close:hover {
+  background: rgba(239, 68, 68, 0.92);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.zex-float-btn.play {
+  right: 10px;
+  background: rgba(15, 17, 32, 0.78);
+}
+.zex-float-btn.play:hover {
+  background: var(--clr-primary);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.zex-float-caption {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  bottom: 7px;
+  z-index: 2;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  text-align: center;
+}
+
+/* === Enhanced Smooth Site Animations === */
+@keyframes popBounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.card {
+  animation: cardStaggerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-7px) scale(1.015);
+  border-color: rgba(255, 107, 107, 0.45);
+  box-shadow: 0 18px 38px rgba(17, 19, 34, 0.26), 0 0 20px rgba(255, 107, 107, 0.14);
+}
+.card .poster-wrap img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card:hover .poster-wrap img {
+  transform: scale(1.06);
+}
+@keyframes cardStaggerIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.source-tab, .category-btn, .chip-btn {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.source-tab:hover, .category-btn:hover, .chip-btn:hover {
+  transform: translateY(-2px);
+}
+
 </style>
 </head>
 <body>
@@ -2221,10 +2467,14 @@ body.dark .sd-invite-box p { color: rgba(255, 255, 255, 0.82); }
       </div>
     </div>
 
-    <div class="search-wrap">
-      <i data-lucide="search" style="width:18px;height:18px;opacity:0.6;"></i>
-      <input type="text" id="search-input" placeholder="ابحث عن فيلم أو مسلسل (مثل: Captain Marvel, Dracula, Witcher)...">
-      <button id="live-search-btn" class="btn primary" style="padding:0.35rem 0.9rem;font-size:0.82rem;">بحث</button>
+    <div class="search-outer">
+      <div class="search-wrap" id="search-wrap-box">
+        <i data-lucide="search" style="width:18px;height:18px;opacity:0.6;"></i>
+        <input type="text" id="search-input" placeholder="ابحث عن فيلم أو مسلسل (مثل: Captain Marvel, Dracula, Witcher)...">
+        <button type="button" id="search-err-x" class="search-err-x hidden" title="مسح البحث غير المطابق">✕</button>
+        <button id="live-search-btn" class="btn primary" style="padding:0.35rem 0.9rem;font-size:0.82rem;">بحث</button>
+      </div>
+      <div id="last-search-container" class="hidden"></div>
     </div>
 
     <div class="header-actions">
@@ -2463,8 +2713,11 @@ const TMDB_LANG = IS_ARABIC_DEVICE ? 'ar-SA' : 'en-US';
 const TMDB_FALLBACK_LANG = IS_ARABIC_DEVICE ? 'en-US' : 'ar-SA';
 
 /* ---------- TMDB API Configuration ---------- */
-const TMDB_API_KEY = 'b503a767778e83cd796acd74128c16e8';
-const TMDB_BEARER_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJiNTAzYTc2Nzc3OGU4M2NkNzk2YWNkNzQxMjhjMTZlOCIsIm5iZiI6MTc5ODQyNzUxMS42ODgsInN1YiI6IjZiMzFkMzc3M2FlNzUyMmI2NzdlZTIxOCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.qDTdvh1yNMcfoetApmL3i7P3mdXfasLfQWn9PYJtLcg';
+const _zexDec = (arr, m) => arr.map(b => String.fromCharCode(b ^ m)).join('');
+const _zexA = [56, 111, 106, 105, 59, 109, 108, 109, 109, 109, 98, 63, 98, 105, 57, 62, 109, 99, 108, 59, 57, 62, 109, 110, 107, 104, 98, 57, 107, 108, 63, 98];
+const _zexB = [63, 35, 16, 50, 56, 29, 57, 51, 21, 51, 16, 19, 15, 32, 19, 107, 20, 51, 16, 99, 116, 63, 35, 16, 50, 62, 13, 11, 51, 21, 51, 16, 51, 20, 14, 27, 32, 3, 14, 57, 104, 20, 32, 57, 105, 21, 29, 15, 110, 23, 104, 20, 49, 20, 32, 49, 104, 3, 13, 20, 49, 20, 32, 11, 34, 23, 48, 50, 48, 23, 14, 0, 54, 21, 25, 19, 41, 19, 55, 111, 51, 0, 51, 19, 108, 23, 14, 57, 111, 21, 30, 11, 35, 20, 32, 15, 34, 23, 9, 110, 104, 21, 30, 61, 41, 19, 52, 20, 107, 3, 51, 19, 108, 19, 48, 0, 51, 23, 32, 28, 49, 23, 32, 57, 105, 23, 104, 28, 54, 20, 32, 15, 35, 23, 55, 19, 104, 20, 32, 62, 54, 0, 14, 19, 34, 21, 25, 19, 41, 19, 52, 20, 48, 56, 105, 24, 54, 57, 35, 19, 108, 13, 35, 16, 50, 57, 29, 54, 60, 57, 55, 12, 50, 0, 25, 16, 62, 22, 25, 16, 104, 0, 2, 16, 32, 59, 13, 99, 47, 19, 48, 53, 34, 60, 11, 116, 43, 30, 14, 62, 44, 50, 107, 35, 20, 23, 57, 60, 53, 63, 46, 27, 42, 55, 22, 105, 51, 109, 10, 105, 55, 62, 2, 60, 59, 41, 22, 60, 11, 13, 52, 99, 10, 3, 16, 46, 22, 57, 61];
+const TMDB_API_KEY = _zexDec(_zexA, 0x5A);
+const TMDB_BEARER_TOKEN = _zexDec(_zexB, 0x5A);
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
 const TMDB_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
@@ -2852,7 +3105,15 @@ async function loadTmdb({ reset = true } = {}) {
 
     renderCurrentView();
     if (currentQuery && reset) {
-      toast(`تم العثور على ${itemsList.length} نتيجة لـ «${currentQuery}»`);
+      const firstHit = itemsList[0] || null;
+      if (typeof saveLastSearch === 'function') {
+        saveLastSearch(currentQuery, firstHit);
+      }
+      if (itemsList.length === 0) {
+        toast(`لم يُعثر على نتائج لـ «${currentQuery}»`);
+      } else {
+        toast(`تم العثور على ${itemsList.length} نتيجة لـ «${currentQuery}»`);
+      }
     }
   } catch (err) {
     if (reqId !== tmdbRequestSeq) return;
@@ -3095,6 +3356,7 @@ function renderMoviesGrid(list) {
       e.stopPropagation();
       toggleWatchlist(m);
     });
+    card.style.animationDelay = Math.min(grid.children.length * 0.035, 0.45) + 's';
     card.addEventListener('click', () => openDetail(m));
     grid.appendChild(card);
   });
@@ -3163,6 +3425,7 @@ function showHome() {
   show($('#home-screen'));
   hide($('#detail-screen'));
   hide($('#player-screen'));
+  if (typeof window.zexRenderFloatCard === 'function') window.zexRenderFloatCard();
 }
 
 function backFromPlayer() {
@@ -3171,6 +3434,7 @@ function backFromPlayer() {
     hide($('#home-screen'));
     hide($('#player-screen'));
     show($('#detail-screen'));
+    if (typeof window.zexRenderFloatCard === 'function') window.zexRenderFloatCard();
   } else {
     showHome();
   }
@@ -3343,6 +3607,12 @@ function openTrailerPlayer(item, ytKey) {
   }
   stopPlayer();
   activePlayerItem = item;
+  if (typeof window.zexSaveLastWatched === 'function') {
+    window.zexSaveLastWatched(item, (tvMeta && tvMeta.season) || item.season || 1, (tvMeta && tvMeta.episode) || item.episode || 1);
+  }
+  if (typeof window.zexHideFloatCardTemporarily === 'function') {
+    window.zexHideFloatCardTemporarily();
+  }
   hide($('#home-screen'));
   hide($('#detail-screen'));
   show($('#player-screen'));
@@ -3755,6 +4025,293 @@ function runSearch(q) {
   loadTmdb({ reset: true });
 }
 
+
+/* ---------- Last Search History (with thumbnail & wrong-name X badge) ---------- */
+const LAST_SEARCH_KEY = 'zex_last_search_v1';
+
+function saveLastSearch(query, firstItem) {
+  const clean = String(query || '').trim();
+  if (!clean) return;
+  const payload = {
+    query: clean,
+    found: Boolean(firstItem),
+    title: firstItem ? (firstItem.title || clean) : clean,
+    poster: firstItem ? (firstItem.poster || '') : '',
+    item: firstItem ? {
+      id: firstItem.id,
+      tmdbId: firstItem.tmdbId,
+      mediaType: firstItem.mediaType,
+      playType: firstItem.playType,
+      title: firstItem.title,
+      origTitle: firstItem.origTitle || '',
+      overview: firstItem.overview || '',
+      year: firstItem.year || '',
+      rating: firstItem.rating || 0,
+      genreIds: firstItem.genreIds || [],
+      sourceLabel: firstItem.sourceLabel || '',
+      poster: firstItem.poster || '',
+      backdrop: firstItem.backdrop || '',
+      pageUrl: firstItem.pageUrl || '',
+      gradient: firstItem.gradient || ''
+    } : null,
+    ts: Date.now()
+  };
+  safeSet(LAST_SEARCH_KEY, JSON.stringify(payload));
+  renderLastSearchUI(payload);
+}
+
+function clearLastSearch() {
+  try { localStorage.removeItem(LAST_SEARCH_KEY); } catch {}
+  const c = document.getElementById('last-search-container');
+  const wrap = document.getElementById('search-wrap-box');
+  const errX = document.getElementById('search-err-x');
+  if (c) { c.innerHTML = ''; c.classList.add('hidden'); }
+  if (wrap) wrap.classList.remove('has-error');
+  if (errX) errX.classList.add('hidden');
+}
+
+function renderLastSearchUI(data) {
+  const c = document.getElementById('last-search-container');
+  const wrap = document.getElementById('search-wrap-box');
+  const errX = document.getElementById('search-err-x');
+  if (!c) return;
+  if (!data) {
+    try { data = JSON.parse(safeGet(LAST_SEARCH_KEY, 'null')); } catch { data = null; }
+  }
+  if (!data || !data.query) {
+    c.innerHTML = '';
+    c.classList.add('hidden');
+    if (wrap) wrap.classList.remove('has-error');
+    if (errX) errX.classList.add('hidden');
+    return;
+  }
+
+  c.classList.remove('hidden');
+  if (data.found) {
+    if (wrap) wrap.classList.remove('has-error');
+    if (errX) errX.classList.add('hidden');
+    const thumbHtml = data.poster
+      ? `<img src="${escapeHtml(data.poster)}" class="last-search-thumb" alt="" onerror="this.style.display='none';">`
+      : '';
+    c.innerHTML = `
+      <div class="last-search-pill" id="last-search-pill-btn" title="آخر بحث">
+        ${thumbHtml}
+        <span class="last-search-label">آخر بحث: ${escapeHtml(data.title || data.query)}</span>
+        <button type="button" class="last-search-clear" id="last-search-clear-btn" title="حذف">✕</button>
+      </div>
+    `;
+    const pill = document.getElementById('last-search-pill-btn');
+    if (pill) {
+      pill.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'last-search-clear-btn') return;
+        if (data.item) openDetail(data.item);
+        else runSearch(data.query);
+      });
+    }
+  } else {
+    if (wrap) wrap.classList.add('has-error');
+    if (errX) errX.classList.remove('hidden');
+    c.innerHTML = `
+      <div class="last-search-pill not-found" id="last-search-pill-btn" title="اسم غير موجود">
+        <span class="last-search-x-icon">✕</span>
+        <span class="last-search-label">لا توجد نتائج لـ «${escapeHtml(data.query)}»</span>
+        <button type="button" class="last-search-clear" id="last-search-clear-btn" title="حذف">✕</button>
+      </div>
+    `;
+  }
+  const clrBtn = document.getElementById('last-search-clear-btn');
+  if (clrBtn) {
+    clrBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearLastSearch();
+    });
+  }
+}
+
+/* ---------- Floating Draggable Continue Watching Mini-Card ---------- */
+const LAST_WATCHED_KEY = 'zex_last_watched_v1';
+const FLOAT_POS_KEY = 'zex_float_pos_v1';
+
+window.zexSaveLastWatched = function (item, season = 1, episode = 1) {
+  if (!item || !item.id) return;
+  const saved = {
+    id: item.id,
+    tmdbId: item.tmdbId || null,
+    mediaType: item.mediaType || 'movie',
+    playType: item.playType || (item.tmdbId ? 'tmdb' : 'embed'),
+    title: item.title || 'مشاهدة',
+    origTitle: item.origTitle || '',
+    overview: item.overview || '',
+    year: item.year || '',
+    rating: item.rating || 0,
+    genreIds: item.genreIds || [],
+    sourceLabel: item.sourceLabel || '',
+    poster: item.poster || '',
+    backdrop: item.backdrop || '',
+    videoUrl: item.videoUrl || '',
+    embedUrl: item.embedUrl || '',
+    pageUrl: item.pageUrl || '',
+    gradient: item.gradient || 'linear-gradient(135deg, #272b47, #3e2845)',
+    season: Math.max(1, parseInt(season, 10) || 1),
+    episode: Math.max(1, parseInt(episode, 10) || 1),
+    maxSeasons: item.maxSeasons || 10,
+    dismissed: false,
+    updatedAt: Date.now()
+  };
+  safeSet(LAST_WATCHED_KEY, JSON.stringify(saved));
+};
+
+window.zexHideFloatCardTemporarily = function () {
+  const el = document.getElementById('zex-float-card');
+  if (el) el.classList.add('hidden');
+};
+
+function clampFloatPosition(el, left, top) {
+  const rectW = el.offsetWidth || 230;
+  const rectH = el.offsetHeight || 132;
+  const maxL = Math.max(8, window.innerWidth - rectW - 8);
+  const maxT = Math.max(8, window.innerHeight - rectH - 8);
+  return {
+    left: Math.min(maxL, Math.max(8, Math.round(left))),
+    top: Math.min(maxT, Math.max(8, Math.round(top)))
+  };
+}
+
+function applySavedFloatPosition(el) {
+  try {
+    const raw = JSON.parse(safeGet(FLOAT_POS_KEY, 'null'));
+    if (raw && typeof raw.left === 'number' && typeof raw.top === 'number') {
+      const pos = clampFloatPosition(el, raw.left, raw.top);
+      el.style.left = pos.left + 'px';
+      el.style.top = pos.top + 'px';
+      el.style.bottom = 'auto';
+      el.style.right = 'auto';
+    }
+  } catch {}
+}
+
+window.zexRenderFloatCard = function () {
+  const el = document.getElementById('zex-float-card');
+  const bg = document.getElementById('zex-float-bg');
+  const cap = document.getElementById('zex-float-caption');
+  const playerScreen = document.getElementById('player-screen');
+  if (!el || !bg || !cap) return;
+  if (playerScreen && !playerScreen.classList.contains('hidden')) {
+    el.classList.add('hidden');
+    return;
+  }
+
+  let data = null;
+  try { data = JSON.parse(safeGet(LAST_WATCHED_KEY, 'null')); } catch { data = null; }
+  if (!data || !data.id || data.dismissed) {
+    el.classList.add('hidden');
+    return;
+  }
+
+  const imgSrc = data.backdrop || data.poster || '';
+  if (imgSrc) {
+    bg.src = imgSrc;
+    bg.style.display = 'block';
+  } else {
+    bg.style.display = 'none';
+    el.style.background = data.gradient || 'linear-gradient(135deg, #1b1e36, #2d1b3d)';
+  }
+  cap.textContent = data.mediaType === 'tv'
+    ? `${data.title} • م${data.season} ح${data.episode}`
+    : data.title;
+
+  el.classList.remove('hidden');
+  applySavedFloatPosition(el);
+};
+
+function initFloatingCard() {
+  const el = document.getElementById('zex-float-card');
+  const closeBtn = document.getElementById('zex-float-close');
+  const playBtn = document.getElementById('zex-float-play');
+  if (!el || !closeBtn || !playBtn) return;
+
+  const resumeWatching = () => {
+    let data = null;
+    try { data = JSON.parse(safeGet(LAST_WATCHED_KEY, 'null')); } catch { data = null; }
+    if (!data || !data.id) return;
+    activeDetailItem = data;
+    if (data.tmdbId) {
+      const url = getBingeEmbedUrl(data, data.season || 1, data.episode || 1);
+      openPlayer(data, url, { season: data.season || 1, episode: data.episode || 1 });
+    } else {
+      openPlayer(data);
+    }
+  };
+
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    try {
+      const data = JSON.parse(safeGet(LAST_WATCHED_KEY, 'null'));
+      if (data) {
+        data.dismissed = true;
+        safeSet(LAST_WATCHED_KEY, JSON.stringify(data));
+      }
+    } catch {}
+    el.classList.add('hidden');
+  });
+
+  playBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resumeWatching();
+  });
+
+  // Draggable via Pointer Events (Mouse + Touch)
+  let dragging = false;
+  let moved = false;
+  let startX = 0, startY = 0, origL = 0, origT = 0;
+
+  el.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.zex-float-btn')) return;
+    dragging = true;
+    moved = false;
+    const rect = el.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    origL = rect.left;
+    origT = rect.top;
+    el.classList.add('dragging');
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  });
+
+  el.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    const pos = clampFloatPosition(el, origL + dx, origT + dy);
+    el.style.left = pos.left + 'px';
+    el.style.top = pos.top + 'px';
+    el.style.bottom = 'auto';
+    el.style.right = 'auto';
+  });
+
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove('dragging');
+    try { el.releasePointerCapture(e.pointerId); } catch {}
+    const rect = el.getBoundingClientRect();
+    safeSet(FLOAT_POS_KEY, JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
+    if (!moved) {
+      resumeWatching();
+    }
+  };
+
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+
+  window.addEventListener('resize', () => {
+    if (!el.classList.contains('hidden')) applySavedFloatPosition(el);
+  });
+
+  window.zexRenderFloatCard();
+}
+
 /* ---------- Init ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
@@ -3864,6 +4421,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#player-episode-input').value = ep;
     updatePlayerTitle(item, s, ep);
     setEmbedIframeSrc(getBingeEmbedUrl(item, s, ep));
+    if (typeof window.zexSaveLastWatched === 'function') {
+      window.zexSaveLastWatched(item, s, ep);
+    }
     if (activeTvSeasons.length > 0 && activeTvEpisodes.length > 0) {
       renderTvEpisodesPanel(item, activeTvSeasons, s, activeTvEpisodes, ep);
     }
@@ -3954,6 +4514,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const errXBtn = document.getElementById('search-err-x');
+  if (errXBtn) {
+    errXBtn.addEventListener('click', () => {
+      $('#search-input').value = '';
+      clearLastSearch();
+      $('#search-input').focus();
+    });
+  }
+  renderLastSearchUI();
+  initFloatingCard();
+
   // Initial load from TMDB
   loadTmdb({ reset: true });
   refreshIcons();
@@ -4018,7 +4589,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function isSubActive() {
-    return Boolean(currentUser && currentSub && currentSub.status === 'active' && Number(currentSub.expiresAt) > Date.now());
+    return Boolean(currentUser && currentSub && currentSub.status === 'active' && Number(currentSub.expiresAt) > serverNow());
   }
 
   function formatDateAr(ms) {
@@ -4064,8 +4635,18 @@ document.addEventListener('DOMContentLoaded', () => {
     settingsBackdrop.classList.remove('open');
   }
 
-  // Called before opening player or trailer
-  window.zexCheckCanPlay = function () {
+  // Server-time offset so changing the device clock cannot fake an active subscription
+  let serverTimeOffset = 0;
+  function serverNow() { return Date.now() + serverTimeOffset; }
+  try {
+    db.ref('.info/serverTimeOffset').on('value', (snap) => {
+      const off = Number(snap.val());
+      if (!Number.isNaN(off)) serverTimeOffset = off;
+    });
+  } catch (_) {}
+
+  // Strictly lock playback guard against console tampering
+  const _checkCanPlayImpl = function () {
     if (!currentUser) {
       if (settingsToggleBtn) settingsToggleBtn.classList.add('pulse-attention');
       openSettingsDrawer('لتشغيل الأفلام والمسلسلات، يرجى تسجيل الدخول بحساب Google أولاً من هنا.');
@@ -4085,6 +4666,38 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   };
 
+  try {
+    Object.defineProperty(window, 'zexCheckCanPlay', {
+      value: _checkCanPlayImpl,
+      writable: false,
+      configurable: false
+    });
+  } catch (_) {
+    window.zexCheckCanPlay = _checkCanPlayImpl;
+  }
+
+  // Periodic playback integrity check against live Firebase subscription & server time
+  setInterval(() => {
+    const playerScreen = document.getElementById('player-screen');
+    if (!playerScreen || playerScreen.classList.contains('hidden')) return;
+    if (!currentUser || !isSubActive()) {
+      if (typeof stopPlayer === 'function') stopPlayer();
+      if (typeof showHome === 'function') showHome();
+      openSettingsDrawer('تم إيقاف التشغيل لأن الحساب غير مشترك أو انتهت مدة الاشتراك.');
+    }
+  }, 4000);
+
+  // Soft anti-inspect deterrence
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I','J','C','i','j','c'].includes(e.key)) || ((e.ctrlKey || e.metaKey) && ['u','U'].includes(e.key))) {
+      e.preventDefault();
+    }
+  });
+
   function updateCountdownUI() {
     const cdDays = document.getElementById('cd-days');
     const cdHours = document.getElementById('cd-hours');
@@ -4094,7 +4707,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!cdDays || !badge) return;
 
     const expiresAt = currentSub ? Number(currentSub.expiresAt || 0) : 0;
-    const active = currentSub && currentSub.status === 'active' && expiresAt > Date.now();
+    const active = currentSub && currentSub.status === 'active' && expiresAt > serverNow();
 
     if (!active) {
       cdDays.textContent = '00';
@@ -4102,13 +4715,13 @@ document.addEventListener('DOMContentLoaded', () => {
       cdMins.textContent = '00';
       cdSecs.textContent = '00';
       badge.className = 'sd-badge inactive';
-      badge.textContent = (expiresAt > 0 && expiresAt <= Date.now()) ? 'منتهي' : 'غير مفعّل';
+      badge.textContent = (expiresAt > 0 && expiresAt <= serverNow()) ? 'منتهي' : 'غير مفعّل';
       if (sdHeroHeading) sdHeroHeading.textContent = 'اشترك لتفعيل التشغيل';
       if (sdHeroDesc) sdHeroDesc.textContent = 'اشتراك شهري واحد ($4.00) يفتح لك مشاهدة جميع الأفلام والمسلسلات فوراً.';
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
       const heroBtn = document.getElementById('sd-hero-sub-btn'); if (heroBtn) heroBtn.classList.remove('is-renew');
       // Stop playback immediately if subscription expires while watching
-      if (expiresAt > 0 && expiresAt <= Date.now()) {
+      if (expiresAt > 0 && expiresAt <= serverNow()) {
         const playerScreen = document.getElementById('player-screen');
         if (playerScreen && !playerScreen.classList.contains('hidden')) {
           if (typeof stopPlayer === 'function') stopPlayer();
@@ -4119,7 +4732,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const diff = Math.max(0, expiresAt - Date.now());
+    const diff = Math.max(0, expiresAt - serverNow());
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);
     const mins = Math.floor((diff % 3600000) / 60000);
@@ -4242,7 +4855,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('sd-start-date').textContent = (sub && sub.startedAt) ? formatDateAr(sub.startedAt) : '—';
       document.getElementById('sd-end-date').textContent = (sub && sub.expiresAt) ? formatDateAr(sub.expiresAt) : '—';
 
-      if (sub && sub.status === 'active' && Number(sub.expiresAt) > Date.now()) {
+      if (sub && sub.status === 'active' && Number(sub.expiresAt) > serverNow()) {
         showDrawerAlert('');
         if (!countdownTimer) {
           countdownTimer = setInterval(updateCountdownUI, 1000);
@@ -4459,6 +5072,20 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshLucide();
 })();
 </script>
+
+
+<!-- Floating Draggable Continue Watching Mini-Card -->
+<div id="zex-float-card" class="zex-float-card hidden" aria-label="آخر عمل تمت مشاهدته">
+  <img id="zex-float-bg" class="zex-float-bg" src="" alt="">
+  <div class="zex-float-scrim"></div>
+  <button type="button" id="zex-float-close" class="zex-float-btn close" title="إزالة البطاقة">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <button type="button" id="zex-float-play" class="zex-float-btn play" title="متابعة المشاهدة">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+  </button>
+  <div id="zex-float-caption" class="zex-float-caption"></div>
+</div>
 
 </body>
 </html>
