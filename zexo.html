@@ -1299,12 +1299,12 @@ let adIndex = 0;
      * Any network/API check failure (fail-closed)
    ============================================ */
 const VPN_KEYWORDS = [
-  'vpn', 'proxy', 'tor ', 'tor-', 'tor exit', 'hosting', 'cloud', 'datacenter', 'data center',
-  'colocation', 'vps', 'dedicated', 'server', 'amazon', 'aws', 'google cloud', 'digitalocean',
-  'linode', 'akamai', 'vultr', 'ovh', 'hetzner', 'contabo', 'oracle', 'azure', 'microsoft corp',
-  'cloudflare', 'fastly', 'nordvpn', 'expressvpn', 'proton', 'surfshark', 'cyberghost',
-  'mullvad', 'private internet', 'windscribe', 'tunnelbear', 'm247', 'choopa', 'leaseweb',
-  'scaleway', 'upcloud', 'kamatera', 'ionos', 'hostinger', 'alibaba cloud', 'tencent cloud'
+  'nordvpn', 'expressvpn', 'protonvpn', 'proton ag', 'surfshark', 'cyberghost',
+  'mullvad', 'private internet', 'windscribe', 'tunnelbear', 'ipvanish', 'hidemyass',
+  'tor exit', 'tor relay', 'datacenter', 'data center', 'colocation',
+  'digitalocean', 'linode', 'vultr', 'ovh', 'hetzner', 'contabo',
+  'amazon aws', 'amazon technologies', 'google cloud', 'alibaba cloud', 'tencent cloud',
+  'm247', 'choopa', 'leaseweb', 'scaleway', 'upcloud', 'kamatera', 'hostinger'
 ];
 
 async function sha256Short(str) {
@@ -1431,36 +1431,75 @@ function hasVpnOrgSignature(text) {
   return VPN_KEYWORDS.some(k => lower.includes(k));
 }
 
-function timezoneRegion(tz) {
-  if (!tz || typeof tz !== 'string') return '';
-  return tz.split('/')[0].toLowerCase();
+function getTzOffsetMinutesForZone(tz) {
+  try {
+    const now = new Date();
+    const tzDate = new Date(now.toLocaleString('en-US', { timeZone: tz }));
+    const utcDate = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return Math.round((tzDate - utcDate) / 60000);
+  } catch {
+    return null;
+  }
 }
 
-async function fetchNetworkSecurityInfo() {
+async function fetchWithTimeout(url, ms = 6000) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), 5500) : null;
+  const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
   try {
-    const res = await fetch('https://ipwho.is/', {
+    const res = await fetch(url, {
       cache: 'no-store',
       signal: controller ? controller.signal : undefined
     });
     if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || data.success === false || !data.ip) return null;
-    return {
-      ip: String(data.ip).trim(),
-      org: [data.connection && data.connection.org, data.connection && data.connection.isp].filter(Boolean).join(' '),
-      tz: (data.timezone && data.timezone.id) || '',
-      suspicious: Boolean(
-        (data.security && (data.security.vpn || data.security.proxy || data.security.tor || data.security.hosting))
-        || (data.connection && data.connection.type && /hosting|datacenter/i.test(data.connection.type))
-      )
-    };
+    return await res.json();
   } catch {
     return null;
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+async function fetchNetworkSecurityInfo() {
+  // Layer 1: ipwho.is (full IP + ISP + timezone + security flags)
+  const w = await fetchWithTimeout('https://ipwho.is/', 6000);
+  if (w && w.success !== false && w.ip) {
+    return {
+      ip: String(w.ip).trim(),
+      org: [w.connection && w.connection.org, w.connection && w.connection.isp].filter(Boolean).join(' '),
+      tz: (w.timezone && w.timezone.id) || '',
+      tzOffset: w.timezone && typeof w.timezone.offset === 'number' ? Math.round(w.timezone.offset / 60) : null,
+      suspicious: Boolean(
+        (w.security && (w.security.vpn || w.security.proxy || w.security.tor || w.security.hosting))
+        || (w.connection && w.connection.type && /hosting|datacenter/i.test(w.connection.type))
+      )
+    };
+  }
+
+  // Layer 2: ipapi.co fallback
+  const a = await fetchWithTimeout('https://ipapi.co/json/', 6000);
+  if (a && a.ip) {
+    return {
+      ip: String(a.ip).trim(),
+      org: String(a.org || ''),
+      tz: String(a.timezone || ''),
+      tzOffset: null,
+      suspicious: false
+    };
+  }
+
+  // Layer 3: ipify.org fallback (still enforces network IP lock fairly if geo APIs are blocked/slow)
+  const i = await fetchWithTimeout('https://api.ipify.org?format=json', 5000);
+  if (i && i.ip) {
+    return {
+      ip: String(i.ip).trim(),
+      org: '',
+      tz: '',
+      tzOffset: null,
+      suspicious: false
+    };
+  }
+
+  return null;
 }
 
 let verifiedTrialPayload = null;
@@ -1486,13 +1525,14 @@ async function silentCheckTrialEligibility(user) {
     if (idbUsed || !netInfo || !netInfo.ip) return null;
     if (netInfo.suspicious || hasVpnOrgSignature(netInfo.org)) return null;
 
-    // Cross-check browser timezone vs IP timezone (catches most VPNs silently)
-    let browserTz = '';
-    try { browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
-    if (browserTz && netInfo.tz && browserTz !== netInfo.tz) {
-      if (timezoneRegion(browserTz) !== timezoneRegion(netInfo.tz)) {
-        return null;
-      }
+    // Fair UTC-offset timezone cross-check (allows Türkiye Europe/Istanbul & neighboring Asia/* UTC+3 zones, catches distant VPNs)
+    const browserOffset = -new Date().getTimezoneOffset(); // e.g. +180 for UTC+3
+    let ipOffset = typeof netInfo.tzOffset === 'number' ? netInfo.tzOffset : null;
+    if (ipOffset === null && netInfo.tz) {
+      ipOffset = getTzOffsetMinutesForZone(netInfo.tz);
+    }
+    if (ipOffset !== null && Math.abs(browserOffset - ipOffset) > 120) {
+      return null;
     }
 
     const netKey = normalizeNetworkKey(netInfo.ip);
