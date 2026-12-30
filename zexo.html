@@ -427,6 +427,25 @@ body {
   font-weight: 700;
   color: #7ae5dd;
 }
+.vip-old-price {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  text-decoration: line-through;
+  margin-inline-start: 0.45rem;
+  direction: ltr;
+}
+.vip-badge.featured {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(255, 107, 107, 0.3));
+  border-color: rgba(253, 230, 138, 0.55);
+  color: #fef08a;
+}
+.vip-card.is-featured {
+  border-color: rgba(253, 230, 138, 0.45);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6),
+              0 0 42px rgba(245, 158, 11, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
 .vip-card-bottom {
   position: relative;
   z-index: 1;
@@ -1075,24 +1094,52 @@ body {
 
       <!-- Step 1: Animated Visa / Mastercard Payment Card -->
       <div id="step-pay">
-        <!-- 1-Day Free Trial Card: ALWAYS hidden by default; silently appears ONLY if verified clean & unused -->
-        <div class="trial-card hidden" id="free-trial-card">
-          <div class="trial-top">
-            <span class="trial-badge">
-              <i data-lucide="gift" style="width:13px;height:13px;"></i>
-              تجربة مجانية • يوم واحد
-            </span>
-            <div class="trial-price">$0.00 <small>/ 24 ساعة</small></div>
+        <!-- 1-Day Free Trial Card: EXACT same design & colors as the $4.00 card; silently hidden unless verified clean & unused -->
+        <div class="pay-card-link hidden" id="free-trial-card" role="region" aria-label="تجربة مجانية لمدة يوم واحد">
+          <div class="vip-card">
+            <div class="vip-card-glow"></div>
+            <div class="vip-card-top">
+              <div class="vip-chip-wrap">
+                <svg width="38" height="28" viewBox="0 0 38 28" fill="none">
+                  <rect width="38" height="28" rx="6" fill="url(#chipTrialG)"/>
+                  <path d="M12 0V28M26 0V28M0 10H12M26 10H38M0 18H12M26 18H38" stroke="#7c5612" stroke-width="1.2" opacity="0.65"/>
+                  <defs>
+                    <linearGradient id="chipTrialG" x1="0" y1="0" x2="38" y2="28">
+                      <stop offset="0%" stop-color="#fde68a"/>
+                      <stop offset="100%" stop-color="#d97706"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round">
+                  <path d="M8.5 14.5A4 4 0 0 0 8.5 9.5"/>
+                  <path d="M12 17a7.5 7.5 0 0 0 0-10"/>
+                  <path d="M15.5 19.5a11 11 0 0 0 0-15"/>
+                </svg>
+              </div>
+              <span class="vip-badge">تجربة مجانية • يوم واحد</span>
+            </div>
+            <div class="vip-price-row">
+              <div class="vip-amount">$0.00</div>
+              <div class="vip-period">مجاناً • 24 ساعة كاملة</div>
+            </div>
+            <div class="vip-card-bottom">
+              <span class="vip-cta-hint">
+                <i data-lucide="gift" style="width:14px;height:14px;"></i>
+                جرّب Zexflix مجاناً الآن
+              </span>
+              <div class="payment-logos" dir="ltr">
+                <span class="visa-word">FREE</span>
+              </div>
+            </div>
           </div>
-          <div class="trial-body">
-            <h3>جرّب Zexflix مجاناً لمدة يوم واحد</h3>
-            <p>افتح الاشتراك الكامل الآن واستمتع بكل الأفلام والمسلسلات لمدة 24 ساعة مجاناً.</p>
-          </div>
-          <button id="start-trial-btn" type="button" class="btn trial-btn">
-            <i data-lucide="sparkles" style="width:17px;height:17px;"></i>
-            تفعيل التجربة المجانية الآن
+          <button id="start-trial-btn" type="button" class="btn primary" style="margin-top:0.7rem;">
+            <i data-lucide="sparkles" style="width:19px;height:19px;"></i>
+            تفعيل الاشتراك المجاني لمدة يوم واحد ($0.00)
           </button>
         </div>
+
+        <!-- Featured / Discounted Plans from Admin Panel (shown ABOVE the $4.00 card) -->
+        <div id="featured-plans-mount"></div>
 
         <a id="paypal-card-link" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="pay-card-link">
           <div class="vip-card">
@@ -1137,22 +1184,10 @@ body {
           </div>
         </a>
 
-        <div class="subscribe-callout">
-          <strong>اشترك الآن للوصول الكامل</strong>
-          <span>اضغط على بطاقة Visa / Mastercard أو الزر أدناه للانتقال إلى رابط الدفع وإتمام اشتراكك. بعد الدفع والعودة إلى هذه الصفحة سيظهر لك مكان إرفاق الإيصال تلقائياً.</span>
-        </div>
-
-        <div class="feature-pills">
-          <span class="feature-pill"><i data-lucide="film" style="width:13px;height:13px;color:var(--clr-primary);"></i> +10,000 فيلم ومسلسل</span>
-          <span class="feature-pill"><i data-lucide="zap" style="width:13px;height:13px;color:var(--clr-gold);"></i> سيرفرات سريعة متعددة</span>
-          <span class="feature-pill"><i data-lucide="shield-check" style="width:13px;height:13px;color:var(--clr-accent);"></i> 30 يوماً كاملة</span>
-        </div>
+        <!-- Additional non-featured custom plans from Admin Panel -->
+        <div id="extra-plans-mount"></div>
 
         <div class="stack">
-          <a id="paypal-pay-btn" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="btn primary">
-            <i data-lucide="credit-card" style="width:19px;height:19px;"></i>
-            اشترك الآن — الدفع عبر Visa / Mastercard / PayPal ($4)
-          </a>
           <a href="movis.html" class="btn">
             <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
             العودة إلى منصة الأفلام
@@ -1503,6 +1538,7 @@ async function fetchNetworkSecurityInfo() {
 }
 
 let verifiedTrialPayload = null;
+let trialCheckInFlight = false;
 
 async function silentCheckTrialEligibility(user) {
   const card = $('#free-trial-card');
@@ -1513,6 +1549,8 @@ async function silentCheckTrialEligibility(user) {
   // Immediate silent tamper / bot checks
   if (navigator.webdriver === true) return null;
   if (readLocalStamp()) return null;
+  if (trialCheckInFlight) return null;
+  trialCheckInFlight = true;
 
   try {
     const [idbUsed, netInfo, deviceHash] = await Promise.all([
@@ -1560,6 +1598,8 @@ async function silentCheckTrialEligibility(user) {
   } catch {
     // Fail-closed silently
     return null;
+  } finally {
+    trialCheckInFlight = false;
   }
 }
 
@@ -1598,7 +1638,8 @@ async function activateFreeTrial() {
     updates[`zexflix_users/${currentUser.uid}/freeTrialAt`] = now;
     updates[`zexflix_users/${currentUser.uid}/subscription`] = {
       status: 'active',
-      plan: 'Zexflix - Free Trial (24h)',
+      plan: 'Zexflix - تجربة مجانية (24 ساعة)',
+      amount: 'مجاناً (يوم واحد)',
       isTrial: true,
       startedAt: now,
       expiresAt,
@@ -1810,6 +1851,8 @@ auth.onAuthStateChanged(user => {
   rcRef.on('value', onRc);
   userReceiptUnsub = () => rcRef.off('value', onRc);
 
+  attachAdsListener(true);
+  attachPlansListener(true);
   refreshIcons();
 });
 
@@ -1833,8 +1876,10 @@ $('#logout-btn').addEventListener('click', () => {
 
 $('#start-trial-btn').addEventListener('click', activateFreeTrial);
 
-$('#paypal-card-link').addEventListener('click', handlePayLinkClick);
-$('#paypal-pay-btn').addEventListener('click', handlePayLinkClick);
+$('#paypal-card-link').addEventListener('click', e => {
+  saveSelectedPlan({ name: 'Zexflix - 1 Month', amount: '$4.00 USD', durationDays: 30 });
+  handlePayLinkClick(e);
+});
 $('#back-to-pay-btn').addEventListener('click', () => {
   clearPaymentOpened();
   goToPayScreen();
@@ -1870,8 +1915,9 @@ $('#send-receipt-btn').addEventListener('click', async () => {
       email: currentUser.email || '',
       name: currentUser.displayName || '',
       photoURL: currentUser.photoURL || '',
-      amount: '$4.00 USD',
-      plan: 'Zexflix - 1 Month',
+      amount: (getSelectedPlan().amount || '$4.00 USD'),
+      plan: (getSelectedPlan().name || 'Zexflix - 1 Month'),
+      durationDays: Number(getSelectedPlan().durationDays || 30),
       imageData: compressedBase64,
       status: 'pending',
       createdAt: Date.now()
@@ -1898,8 +1944,16 @@ $('#send-receipt-btn').addEventListener('click', async () => {
 
 /* ============================================
    Live Ads Sync from Firebase (zexflix_ads)
-   1-2 ads: static square grid | 3-4 ads: auto crossfade every 4s
+   1-2 ads: static square grid | 3+ ads: auto crossfade every 4s
    ============================================ */
+let adsRefListener = null;
+let adsListenerActive = false;
+
+function getAdImageSrc(ad) {
+  if (!ad || typeof ad !== 'object') return '';
+  return String(ad.imageData || ad.imageUrl || ad.image || ad.img || '').trim();
+}
+
 function renderAds(rawVal) {
   if (adTimer) { clearInterval(adTimer); adTimer = null; }
   const section = $('#ads-section');
@@ -1913,9 +1967,8 @@ function renderAds(rawVal) {
   }
 
   const ads = Object.values(rawVal)
-    .filter(a => a && a.active !== false && a.imageData)
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-    .slice(0, 4);
+    .filter(a => a && a.active !== false && (getAdImageSrc(a) || a.title || a.text))
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
   if (!ads.length) {
     hide(section);
@@ -1938,25 +1991,27 @@ function renderAds(rawVal) {
     mount.innerHTML = `<div class="ads-grid count-${ads.length}">` + ads.map(ad => {
       const tag = ad.linkUrl ? 'a' : 'div';
       const attrs = ad.linkUrl ? `href="${escapeHtml(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"` : '';
+      const imgSrc = getAdImageSrc(ad);
       return `<${tag} class="ad-tile" ${attrs}>
         ${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}
-        <img src="${escapeHtml(ad.imageData)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">
+        ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">` : ''}
         ${buildOverlay(ad)}
       </${tag}>`;
     }).join('') + `</div>`;
     return;
   }
 
-  // 3 or 4 ads: animated square crossfade carousel every 4 seconds
+  // 3+ ads: animated square crossfade carousel every 4 seconds
   adIndex = 0;
   mount.innerHTML = `
     <div class="ads-carousel" id="ads-carousel">
       ${ads.map((ad, idx) => {
         const tag = ad.linkUrl ? 'a' : 'div';
         const attrs = ad.linkUrl ? `href="${escapeHtml(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"` : '';
+        const imgSrc = getAdImageSrc(ad);
         return `<${tag} class="ad-slide ${idx === 0 ? 'active' : ''}" data-ad-idx="${idx}" ${attrs}>
           ${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}
-          <img src="${escapeHtml(ad.imageData)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">
+          ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">` : ''}
           ${buildOverlay(ad)}
         </${tag}>`;
       }).join('')}
@@ -1992,7 +2047,167 @@ function renderAds(rawVal) {
   adTimer = setInterval(() => setSlide(adIndex + 1), 4000);
 }
 
-db.ref('zexflix_ads').on('value', snap => renderAds(snap.val()), () => {});
+function attachAdsListener(forceRestart = false) {
+  if (adsListenerActive && !forceRestart) return;
+  const ref = db.ref('zexflix_ads');
+  if (adsRefListener) {
+    try { ref.off('value', adsRefListener); } catch {}
+    adsRefListener = null;
+  }
+  adsListenerActive = true;
+  adsRefListener = snap => renderAds(snap.val());
+  ref.on('value', adsRefListener, () => {
+    adsListenerActive = false;
+  });
+}
+
+attachAdsListener();
+
+/* ============================================
+   Live Subscription Plans Sync from Firebase (zexflix_plans)
+   - Featured plans (featured: true) appear ABOVE the default $4.00 card with discount styling.
+   - Regular custom plans appear BELOW the default $4.00 card.
+   - Exact same .vip-card design & colors.
+   ============================================ */
+const SELECTED_PLAN_KEY = 'zex_selected_plan_v1';
+let plansRefListener = null;
+let plansListenerActive = false;
+
+function saveSelectedPlan(plan) {
+  try {
+    const data = {
+      name: String((plan && plan.name) || 'Zexflix - 1 Month'),
+      amount: String((plan && plan.amount) || '$4.00 USD'),
+      durationDays: Math.max(1, Number((plan && plan.durationDays) || 30))
+    };
+    sessionStorage.setItem(SELECTED_PLAN_KEY, JSON.stringify(data));
+    localStorage.setItem(SELECTED_PLAN_KEY, JSON.stringify(data));
+  } catch {}
+}
+
+function getSelectedPlan() {
+  try {
+    const raw = sessionStorage.getItem(SELECTED_PLAN_KEY) || localStorage.getItem(SELECTED_PLAN_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { name: 'Zexflix - 1 Month', amount: '$4.00 USD', durationDays: 30 };
+}
+
+function buildVipPlanCardHtml(plan, idx) {
+  const isFeatured = Boolean(plan.featured);
+  const priceText = String(plan.price || '$4.00').trim();
+  const oldPriceText = String(plan.oldPrice || '').trim();
+  const periodText = String(plan.period || (plan.durationDays ? `${plan.durationDays} يوماً` : 'اشتراك شهري')).trim();
+  const badgeText = String(plan.badge || (isFeatured ? 'خصم مميز' : 'اضغط للدفع الآمن')).trim();
+  const ctaText = String(plan.ctaText || 'الانتقال لبوابة الدفع').trim();
+  const payUrl = String(plan.paymentUrl || '#').trim();
+  const planName = String(plan.name || `Zexflix - ${periodText}`).trim();
+  const durationDays = Math.max(1, Number(plan.durationDays || 30));
+  const chipId = `chipPlan_${idx}`;
+
+  return `
+    <a href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer"
+       class="pay-card-link dynamic-plan-link"
+       data-plan-name="${escapeHtml(planName)}"
+       data-plan-amount="${escapeHtml(priceText)}"
+       data-plan-days="${durationDays}">
+      <div class="vip-card ${isFeatured ? 'is-featured' : ''}">
+        <div class="vip-card-glow"></div>
+        <div class="vip-card-top">
+          <div class="vip-chip-wrap">
+            <svg width="38" height="28" viewBox="0 0 38 28" fill="none">
+              <rect width="38" height="28" rx="6" fill="url(#${chipId})"/>
+              <path d="M12 0V28M26 0V28M0 10H12M26 10H38M0 18H12M26 18H38" stroke="#7c5612" stroke-width="1.2" opacity="0.65"/>
+              <defs>
+                <linearGradient id="${chipId}" x1="0" y1="0" x2="38" y2="28">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round">
+              <path d="M8.5 14.5A4 4 0 0 0 8.5 9.5"/>
+              <path d="M12 17a7.5 7.5 0 0 0 0-10"/>
+              <path d="M15.5 19.5a11 11 0 0 0 0-15"/>
+            </svg>
+          </div>
+          <span class="vip-badge ${isFeatured ? 'featured' : ''}">${escapeHtml(badgeText)}</span>
+        </div>
+        <div class="vip-price-row">
+          <div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:0.2rem;">
+            <div class="vip-amount">${escapeHtml(priceText)}</div>
+            ${oldPriceText ? `<span class="vip-old-price">${escapeHtml(oldPriceText)}</span>` : ''}
+          </div>
+          <div class="vip-period">${escapeHtml(periodText)}</div>
+        </div>
+        <div class="vip-card-bottom">
+          <span class="vip-cta-hint">
+            <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+            ${escapeHtml(ctaText)}
+          </span>
+          <div class="payment-logos" dir="ltr">
+            <span class="visa-word">VISA</span>
+            <svg width="32" height="20" viewBox="0 0 32 20" fill="none">
+              <circle cx="11" cy="10" r="9" fill="#EB001B"/>
+              <circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity="0.9"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
+function renderDynamicPlans(rawVal) {
+  const featuredMount = $('#featured-plans-mount');
+  const extraMount = $('#extra-plans-mount');
+  if (!featuredMount || !extraMount) return;
+
+  if (!rawVal || typeof rawVal !== 'object') {
+    featuredMount.innerHTML = '';
+    extraMount.innerHTML = '';
+    return;
+  }
+
+  const all = Object.values(rawVal)
+    .filter(p => p && p.active !== false && p.paymentUrl && p.price)
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  const featured = all.filter(p => Boolean(p.featured));
+  const regular = all.filter(p => !p.featured);
+
+  featuredMount.innerHTML = featured.map((p, i) => buildVipPlanCardHtml(p, `f${i}`)).join('');
+  extraMount.innerHTML = regular.map((p, i) => buildVipPlanCardHtml(p, `r${i}`)).join('');
+
+  document.querySelectorAll('.dynamic-plan-link').forEach(link => {
+    link.addEventListener('click', e => {
+      saveSelectedPlan({
+        name: link.dataset.planName,
+        amount: link.dataset.planAmount,
+        durationDays: Number(link.dataset.planDays || 30)
+      });
+      handlePayLinkClick(e);
+    });
+  });
+
+  refreshIcons();
+}
+
+function attachPlansListener(forceRestart = false) {
+  if (plansListenerActive && !forceRestart) return;
+  const ref = db.ref('zexflix_plans');
+  if (plansRefListener) {
+    try { ref.off('value', plansRefListener); } catch {}
+    plansRefListener = null;
+  }
+  plansListenerActive = true;
+  plansRefListener = snap => renderDynamicPlans(snap.val());
+  ref.on('value', plansRefListener, () => {
+    plansListenerActive = false;
+  });
+}
+
+attachPlansListener();
 
 refreshIcons();
 </script>
