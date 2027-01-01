@@ -18,6 +18,9 @@
   --clr-accent: #4ecdc4;
   --clr-gold: #f59e0b;
   --clr-success: #10b981;
+  --clr-usdt: #26A17B;
+  --clr-usdt-glow: rgba(38, 161, 123, 0.35);
+  --clr-tron: #ff060a;
   --clr-bg: #080a14;
   --clr-card: rgba(18, 22, 40, 0.88);
   --clr-surface: rgba(255, 255, 255, 0.05);
@@ -27,17 +30,16 @@
   --clr-border: rgba(255, 255, 255, 0.1);
   --font: 'Cairo', system-ui, -apple-system, sans-serif;
 }
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font);
-  background: radial-gradient(circle at 20% 10%, rgba(176, 38, 255, 0.18), transparent 40%),
-              radial-gradient(circle at 80% 90%, rgba(78, 205, 196, 0.14), transparent 42%),
-              radial-gradient(circle at 50% 50%, rgba(255, 107, 107, 0.08), transparent 55%),
-              var(--clr-bg);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(176, 38, 255, 0.18), transparent 40%),
+    radial-gradient(circle at 80% 90%, rgba(78, 205, 196, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 50%, rgba(255, 107, 107, 0.08), transparent 55%),
+    var(--clr-bg);
   color: var(--clr-text);
   display: flex;
   flex-direction: column;
@@ -52,15 +54,15 @@ body {
 .bg-grid {
   position: fixed;
   inset: 0;
-  background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
   background-size: 46px 46px;
   mask-image: radial-gradient(circle at center, #000 35%, transparent 80%);
   -webkit-mask-image: radial-gradient(circle at center, #000 35%, transparent 80%);
   pointer-events: none;
   z-index: 0;
 }
-
 .orb {
   position: fixed;
   border-radius: 50%;
@@ -69,20 +71,9 @@ body {
   filter: blur(18px);
   animation: floatOrb 14s ease-in-out infinite;
 }
-.orb:nth-child(1) {
-  width: 320px; height: 320px; top: -60px; left: -60px;
-  background: radial-gradient(circle, rgba(255, 107, 107, 0.28), transparent 70%);
-}
-.orb:nth-child(2) {
-  width: 360px; height: 360px; bottom: -80px; right: -80px;
-  background: radial-gradient(circle, rgba(78, 205, 196, 0.22), transparent 70%);
-  animation-delay: -5s;
-}
-.orb:nth-child(3) {
-  width: 240px; height: 240px; top: 45%; right: 10%;
-  background: radial-gradient(circle, rgba(176, 38, 255, 0.18), transparent 70%);
-  animation-delay: -9s;
-}
+.orb:nth-child(1) { width: 320px; height: 320px; top: -60px; left: -60px; background: radial-gradient(circle, rgba(255, 107, 107, 0.28), transparent 70%); }
+.orb:nth-child(2) { width: 360px; height: 360px; bottom: -80px; right: -80px; background: radial-gradient(circle, rgba(78, 205, 196, 0.22), transparent 70%); animation-delay: -5s; }
+.orb:nth-child(3) { width: 240px; height: 240px; top: 45%; right: 10%; background: radial-gradient(circle, rgba(176, 38, 255, 0.18), transparent 70%); animation-delay: -9s; }
 @keyframes floatOrb {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(26px, -28px) scale(1.12); }
@@ -122,7 +113,6 @@ body {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255,107,107,0.8), rgba(78,205,196,0.8), transparent);
 }
-
 .hidden { display: none !important; }
 
 /* Animated ZEXFLIX SVG Brand Header */
@@ -154,7 +144,8 @@ body {
   gap: 0.4rem;
 }
 .brand-tagline .dot {
-  width: 6px; height: 6px; border-radius: 50%;
+  width: 6px; height: 6px;
+  border-radius: 50%;
   background: var(--clr-accent);
   box-shadow: 0 0 10px var(--clr-accent);
   animation: pulseDot 1.8s ease-in-out infinite;
@@ -235,10 +226,25 @@ body {
   background: #2b3052;
   flex-shrink: 0;
 }
-.user-info strong { display: block; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.user-info span { display: block; font-size: 0.72rem; color: var(--clr-muted); direction: ltr; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info strong {
+  display: block;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.user-info span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--clr-muted);
+  direction: ltr;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-/* Free Trial 24h Card (hidden by default; shown ONLY when all silent checks pass) */
+/* Free Trial 24h Card */
 .trial-card {
   position: relative;
   border-radius: 22px;
@@ -253,24 +259,14 @@ body {
 .trial-card::before {
   content: '';
   position: absolute;
-  top: -60%;
-  left: -70%;
-  width: 48%;
-  height: 220%;
+  top: -60%; left: -70%;
+  width: 48%; height: 220%;
   background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.18), transparent);
   transform: rotate(22deg);
   animation: cardSheen 5s ease-in-out infinite;
   pointer-events: none;
 }
-.trial-top {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-bottom: 0.6rem;
-}
+.trial-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.6rem; }
 .trial-badge {
   display: inline-flex;
   align-items: center;
@@ -283,36 +279,11 @@ body {
   padding: 0.22rem 0.7rem;
   border-radius: 999px;
 }
-.trial-price {
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: #fff;
-  direction: ltr;
-  line-height: 1;
-}
-.trial-price small {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #7ae5dd;
-  margin-right: 0.25rem;
-}
-.trial-body {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 0.85rem;
-}
-.trial-body h3 {
-  margin: 0 0 0.22rem;
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: #fff;
-}
-.trial-body p {
-  margin: 0;
-  font-size: 0.8rem;
-  color: #cbd5e1;
-  line-height: 1.55;
-}
+.trial-price { font-size: 1.45rem; font-weight: 900; color: #fff; direction: ltr; line-height: 1; }
+.trial-price small { font-size: 0.72rem; font-weight: 700; color: #7ae5dd; margin-right: 0.25rem; }
+.trial-body { position: relative; z-index: 1; margin-bottom: 0.85rem; }
+.trial-body h3 { margin: 0 0 0.22rem; font-size: 1.02rem; font-weight: 800; color: #fff; }
+.trial-body p { margin: 0; font-size: 0.8rem; color: #cbd5e1; line-height: 1.55; }
 .btn.trial-btn {
   position: relative;
   z-index: 1;
@@ -321,9 +292,7 @@ body {
   border: none;
   box-shadow: 0 8px 24px rgba(16, 185, 129, 0.34);
 }
-.btn.trial-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #059669, #0d9488);
-}
+.btn.trial-btn:hover:not(:disabled) { background: linear-gradient(135deg, #059669, #0d9488); }
 
 /* Animated 3D Visa & Mastercard Card Hero */
 .pay-card-link {
@@ -339,9 +308,7 @@ body {
   padding: 1.25rem 1.35rem 1.2rem;
   background: linear-gradient(135deg, #1a1033 0%, #2a1448 38%, #162447 72%, #0f3460 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55),
-              0 0 36px rgba(176, 38, 255, 0.2),
-              inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55), 0 0 36px rgba(176, 38, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   overflow: hidden;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
   animation: cardFloat 5s ease-in-out infinite;
@@ -351,9 +318,7 @@ body {
   transform: translateY(-4px) scale(1.015);
   box-shadow: 0 26px 56px rgba(0, 0, 0, 0.65), 0 0 48px rgba(255, 107, 107, 0.34);
 }
-.pay-card-link:active .vip-card {
-  transform: scale(0.985);
-}
+.pay-card-link:active .vip-card { transform: scale(0.985); }
 @keyframes cardFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
@@ -361,10 +326,8 @@ body {
 .vip-card::before {
   content: '';
   position: absolute;
-  top: -50%;
-  left: -75%;
-  width: 55%;
-  height: 200%;
+  top: -50%; left: -75%;
+  width: 55%; height: 200%;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
   transform: rotate(24deg);
   animation: cardSheen 4.5s ease-in-out infinite;
@@ -382,19 +345,8 @@ body {
   background: radial-gradient(circle, rgba(255, 107, 107, 0.36), transparent 70%);
   pointer-events: none;
 }
-.vip-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  z-index: 1;
-  margin-bottom: 1.05rem;
-}
-.vip-chip-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
+.vip-card-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; margin-bottom: 1.05rem; }
+.vip-chip-wrap { display: flex; align-items: center; gap: 0.55rem; }
 .vip-badge {
   font-size: 0.68rem;
   font-weight: 800;
@@ -405,72 +357,17 @@ body {
   color: #fde68a;
   letter-spacing: 0.3px;
 }
-.vip-price-row {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-bottom: 0.9rem;
-}
-.vip-amount {
-  font-size: 2.15rem;
-  font-weight: 900;
-  color: #fff;
-  line-height: 1;
-  letter-spacing: -0.5px;
-  direction: ltr;
-}
-.vip-period {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #7ae5dd;
-}
-.vip-old-price {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.55);
-  text-decoration: line-through;
-  margin-inline-start: 0.45rem;
-  direction: ltr;
-}
-.vip-badge.featured {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(255, 107, 107, 0.3));
-  border-color: rgba(253, 230, 138, 0.55);
-  color: #fef08a;
-}
-.vip-card.is-featured {
-  border-color: rgba(253, 230, 138, 0.45);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6),
-              0 0 42px rgba(245, 158, 11, 0.25),
-              inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.vip-card-bottom {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 0.75rem;
-}
-.vip-cta-hint {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.92);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-.payment-logos {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+.vip-price-row { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.9rem; }
+.vip-amount { font-size: 2.15rem; font-weight: 900; color: #fff; line-height: 1; letter-spacing: -0.5px; direction: ltr; }
+.vip-period { font-size: 0.82rem; font-weight: 700; color: #7ae5dd; }
+.vip-old-price { font-size: 0.95rem; font-weight: 700; color: rgba(255, 255, 255, 0.55); text-decoration: line-through; margin-inline-start: 0.45rem; direction: ltr; }
+.vip-badge.featured { background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(255, 107, 107, 0.3)); border-color: rgba(253, 230, 138, 0.55); color: #fef08a; }
+.vip-card.is-featured { border-color: rgba(253, 230, 138, 0.45); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6), 0 0 42px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.vip-card-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 0.75rem; }
+.vip-cta-hint { font-size: 0.78rem; font-weight: 700; color: rgba(255, 255, 255, 0.92); display: inline-flex; align-items: center; gap: 0.35rem; }
+.payment-logos { display: flex; align-items: center; gap: 0.5rem; }
 
-/* Callout text right below the card */
+/* Callout text */
 .subscribe-callout {
   text-align: center;
   padding: 0.9rem 1rem;
@@ -479,27 +376,11 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
   margin-bottom: 1rem;
 }
-.subscribe-callout strong {
-  display: block;
-  font-size: 0.98rem;
-  color: #fff;
-  margin-bottom: 0.28rem;
-}
-.subscribe-callout span {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--clr-muted);
-  line-height: 1.6;
-}
+.subscribe-callout strong { display: block; font-size: 0.98rem; color: #fff; margin-bottom: 0.28rem; }
+.subscribe-callout span { display: block; font-size: 0.8rem; color: var(--clr-muted); line-height: 1.6; }
 
 /* Feature chips */
-.feature-pills {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-bottom: 1.15rem;
-}
+.feature-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; margin-bottom: 1.15rem; }
 .feature-pill {
   font-size: 0.74rem;
   font-weight: 700;
@@ -562,24 +443,411 @@ body {
   0% { left: -100%; }
   35%, 100% { left: 160%; }
 }
-.btn.google {
-  background: #fff;
-  color: #161829;
+.btn.usdt-action {
+  background: linear-gradient(135deg, #26A17B 0%, #10b981 55%, #0ea5a0 100%);
+  background-size: 200% 200%;
+  color: #fff;
   border: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px rgba(38, 161, 123, 0.36);
+  animation: gradShift 4s ease infinite;
 }
+.btn.usdt-action:hover {
+  box-shadow: 0 14px 34px rgba(38, 161, 123, 0.48);
+}
+.btn.google { background: #fff; color: #161829; border: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 .btn.small { width: auto; padding: 0.42rem 0.85rem; font-size: 0.78rem; }
-
 .stack { display: flex; flex-direction: column; gap: 0.7rem; }
 
 /* Upload Screen */
-#step-upload {
+#step-upload, #step-methods, #step-usdt {
   animation: fadeSlide 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes fadeSlide {
   from { opacity: 0; transform: translateY(16px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* ===========================
+   Payment Methods Screen (#step-methods)
+   =========================== */
+.selected-plan-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(176, 38, 255, 0.14), rgba(78, 205, 196, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 1rem;
+}
+.selected-plan-meta strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #fff;
+}
+.selected-plan-meta span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--clr-accent);
+  font-weight: 700;
+}
+.selected-plan-price {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #fff;
+  direction: ltr;
+  line-height: 1;
+  text-shadow: 0 0 18px rgba(78, 205, 196, 0.35);
+}
+.methods-heading {
+  text-align: center;
+  margin-bottom: 0.95rem;
+}
+.methods-heading h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.18rem;
+  font-weight: 900;
+}
+.methods-heading p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--clr-muted);
+}
+.pm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.78rem;
+  margin-bottom: 1rem;
+}
+.pm-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--clr-text);
+  text-decoration: none;
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+}
+.pm-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -120%;
+  width: 70%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.pm-card:hover::before { left: 140%; }
+.pm-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.075);
+}
+.pm-card:active { transform: scale(0.985); }
+.pm-card.pm-visa:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 14px 30px rgba(26, 31, 113, 0.45), 0 0 22px rgba(56, 189, 248, 0.22);
+}
+.pm-card.pm-mastercard:hover {
+  border-color: rgba(247, 158, 27, 0.65);
+  box-shadow: 0 14px 30px rgba(235, 0, 27, 0.22), 0 0 22px rgba(247, 158, 27, 0.22);
+}
+.pm-card.pm-usdt {
+  background: linear-gradient(135deg, rgba(38, 161, 123, 0.14), rgba(16, 185, 129, 0.06));
+  border-color: rgba(38, 161, 123, 0.42);
+}
+.pm-card.pm-usdt:hover {
+  border-color: #26A17B;
+  box-shadow: 0 14px 32px rgba(38, 161, 123, 0.35), 0 0 24px rgba(38, 161, 123, 0.28);
+}
+
+.pm-logo-box {
+  position: relative;
+  width: 62px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.14);
+}
+.pm-logo-visa {
+  background: linear-gradient(135deg, #0f172a 0%, #1a1f71 60%, #00579f 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 16px rgba(26,31,113,0.45);
+}
+.pm-logo-mc {
+  background: linear-gradient(135deg, #1f1423 0%, #2a1826 55%, #161829 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 6px 16px rgba(235,0,27,0.25);
+}
+.pm-logo-usdt {
+  background: linear-gradient(135deg, #0b2e26 0%, #14533f 55%, #26A17B 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 6px 18px rgba(38,161,123,0.4);
+}
+
+/* Programmatic SVG logo animations */
+.anim-visa-svg { animation: visaPulse 3.2s ease-in-out infinite; }
+@keyframes visaPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(56,189,248,0)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 8px rgba(56,189,248,0.65)); }
+}
+.anim-mc-left { transform-origin: center; animation: mcShiftLeft 2.8s ease-in-out infinite; }
+.anim-mc-right { transform-origin: center; animation: mcShiftRight 2.8s ease-in-out infinite; }
+@keyframes mcShiftLeft {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-1.8px); }
+}
+@keyframes mcShiftRight {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(1.8px); }
+}
+.anim-usdt-svg { animation: usdtFloat 2.8s ease-in-out infinite; }
+@keyframes usdtFloat {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 3px rgba(110,231,183,0.35)); }
+  50% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 10px rgba(38,161,123,0.85)); }
+}
+.anim-ring-pulse {
+  transform-origin: center;
+  animation: ringPulse 2.4s ease-out infinite;
+}
+@keyframes ringPulse {
+  0% { transform: scale(0.85); opacity: 0.75; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+.pm-info { flex: 1; min-width: 0; }
+.pm-info-top { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.pm-info strong { font-size: 0.96rem; font-weight: 800; color: #fff; }
+.pm-chip {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.1);
+  color: #e2e8f0;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.pm-chip.trc20 {
+  background: rgba(38, 161, 123, 0.24);
+  color: #6ee7b7;
+  border-color: rgba(110, 231, 183, 0.42);
+}
+.pm-info p {
+  margin: 0.18rem 0 0;
+  font-size: 0.76rem;
+  color: var(--clr-muted);
+  line-height: 1.45;
+}
+.pm-arrow {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-muted);
+  flex-shrink: 0;
+  transition: transform 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.pm-card:hover .pm-arrow {
+  transform: translateX(-3px);
+  color: #fff;
+  background: rgba(255,255,255,0.14);
+}
+.pm-card.pm-usdt:hover .pm-arrow {
+  background: var(--clr-usdt);
+  color: #fff;
+}
+
+/* ===========================
+   USDT Dedicated Screen (#step-usdt)
+   =========================== */
+.usdt-hero {
+  text-align: center;
+  margin-bottom: 0.95rem;
+}
+.usdt-hero-emblem {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.usdt-hero-emblem::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(38, 161, 123, 0.45);
+  animation: ringPulse 2.4s ease-out infinite;
+}
+.usdt-hero-emblem svg {
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 8px 22px rgba(38, 161, 123, 0.5));
+  animation: usdtFloat 3s ease-in-out infinite;
+}
+.usdt-net-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  background: rgba(38, 161, 123, 0.18);
+  border: 1px solid rgba(110, 231, 183, 0.42);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+.usdt-hero h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #fff;
+}
+.usdt-hero p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--clr-muted);
+  line-height: 1.6;
+}
+.usdt-amount-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: rgba(38, 161, 123, 0.12);
+  border: 1px solid rgba(38, 161, 123, 0.38);
+  margin-bottom: 0.95rem;
+}
+.usdt-amount-pill span { font-size: 0.8rem; color: #cbd5e1; font-weight: 700; }
+.usdt-amount-pill strong { font-size: 1.18rem; color: #6ee7b7; font-weight: 900; direction: ltr; }
+.usdt-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0.95rem;
+}
+.usdt-qr-box {
+  position: relative;
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 22px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 28px rgba(38, 161, 123, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.usdt-qr-box::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 25px;
+  border: 2px solid rgba(38, 161, 123, 0.55);
+  pointer-events: none;
+}
+.usdt-qr-img {
+  width: 176px;
+  height: 176px;
+  object-fit: contain;
+  display: block;
+  border-radius: 12px;
+}
+.usdt-qr-fallback {
+  width: 176px;
+  padding: 1rem 0.6rem;
+  text-align: center;
+  font-size: 0.74rem;
+  color: #334155;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.usdt-wallet-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: #070d16;
+  border: 1px solid rgba(38, 161, 123, 0.45);
+  border-radius: 16px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.95rem;
+  box-shadow: inset 0 1px 6px rgba(0,0,0,0.45);
+}
+.usdt-wallet-addr {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  word-break: break-all;
+  direction: ltr;
+  text-align: left;
+  flex: 1;
+  user-select: all;
+}
+.usdt-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: linear-gradient(135deg, #26A17B, #10b981);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.52rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.usdt-copy-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(38, 161, 123, 0.4); }
+.usdt-copy-btn.copied { background: #10b981; }
+.usdt-steps {
+  background: rgba(38, 161, 123, 0.08);
+  border: 1px solid rgba(38, 161, 123, 0.28);
+  border-radius: 18px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  text-align: right;
+}
+.usdt-steps h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+.usdt-steps ol {
+  margin: 0;
+  padding-right: 1.15rem;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.75;
+}
+.usdt-steps li b.tron-hl { color: #ff6b6b; }
+.usdt-steps li b.amt-hl { color: #fde68a; }
+.usdt-steps li b.tx-hl { color: #7ae5dd; }
+
 .upload-header-badge {
   display: inline-flex;
   align-items: center;
@@ -592,6 +860,19 @@ body {
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   margin-bottom: 0.65rem;
+}
+.upload-method-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  margin-bottom: 0.9rem;
 }
 .upload-zone {
   border: 2px dashed rgba(78, 205, 196, 0.5);
@@ -610,7 +891,6 @@ body {
 }
 .upload-zone h3 { margin: 0.55rem 0 0.25rem; font-size: 1.02rem; }
 .upload-zone p { margin: 0; font-size: 0.8rem; color: var(--clr-muted); }
-
 .preview-wrap {
   position: relative;
   border-radius: 18px;
@@ -624,7 +904,6 @@ body {
   justify-content: center;
 }
 .preview-wrap img { width: 100%; max-height: 290px; object-fit: contain; display: block; }
-
 .status-box {
   padding: 0.95rem 1rem;
   border-radius: 18px;
@@ -634,21 +913,9 @@ body {
   text-align: center;
   animation: fadeSlide 0.35s ease;
 }
-.status-box.pending {
-  background: rgba(245, 158, 11, 0.13);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fde68a;
-}
-.status-box.approved {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #a7f3d0;
-}
-.status-box.rejected {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.42);
-  color: #fecaca;
-}
+.status-box.pending { background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.4); color: #fde68a; }
+.status-box.approved { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+.status-box.rejected { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.42); color: #fecaca; }
 
 /* Ads Showcase (synced live from Firebase zexflix_ads) */
 .ads-card {
@@ -662,41 +929,13 @@ body {
   -webkit-backdrop-filter: blur(18px);
   animation: pageReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ads-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.8rem;
-}
-.ads-head-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: #fff;
-}
-.ads-live-dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--clr-primary);
-  box-shadow: 0 0 10px var(--clr-primary);
-  animation: pulseDot 1.6s infinite;
-}
-.ads-count {
-  font-size: 0.72rem;
-  color: var(--clr-muted);
-  font-weight: 700;
-}
-
-/* Static grid for 1 or 2 ads */
-.ads-grid {
-  display: grid;
-  gap: 0.75rem;
-}
+.ads-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+.ads-head-title { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.86rem; font-weight: 800; color: #fff; }
+.ads-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--clr-primary); box-shadow: 0 0 10px var(--clr-primary); animation: pulseDot 1.6s infinite; }
+.ads-count { font-size: 0.72rem; color: var(--clr-muted); font-weight: 700; }
+.ads-grid { display: grid; gap: 0.75rem; }
 .ads-grid.count-1 { grid-template-columns: 1fr; }
 .ads-grid.count-2 { grid-template-columns: repeat(2, 1fr); }
-
 .ad-tile {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -708,14 +947,8 @@ body {
   text-decoration: none;
   color: #fff;
 }
-.ad-tile img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.55s ease;
-}
+.ad-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.55s ease; }
 .ad-tile:hover img { transform: scale(1.045); }
-
 .ad-overlay {
   position: absolute;
   inset: auto 0 0 0;
@@ -727,8 +960,7 @@ body {
 }
 .ad-badge {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 10px; right: 10px;
   font-size: 0.68rem;
   font-weight: 800;
   padding: 0.22rem 0.6rem;
@@ -740,8 +972,6 @@ body {
 }
 .ad-title { font-size: 0.9rem; font-weight: 800; line-height: 1.35; }
 .ad-text { font-size: 0.76rem; color: #cbd5e1; line-height: 1.45; }
-
-/* Animated crossfade carousel for 3 or 4 ads */
 .ads-carousel {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -761,17 +991,8 @@ body {
   color: #fff;
   display: block;
 }
-.ad-slide.active {
-  opacity: 1;
-  transform: scale(1);
-  pointer-events: auto;
-  z-index: 1;
-}
-.ad-slide img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  display: block;
-}
+.ad-slide.active { opacity: 1; transform: scale(1); pointer-events: auto; z-index: 1; }
+.ad-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ads-nav-btn {
   position: absolute;
   top: 50%;
@@ -792,26 +1013,9 @@ body {
 .ads-nav-btn:hover { background: rgba(255, 107, 107, 0.8); transform: translateY(-50%) scale(1.08); }
 .ads-nav-btn.prev { right: 10px; }
 .ads-nav-btn.next { left: 10px; }
-.ads-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.42rem;
-  margin-top: 0.7rem;
-}
-.ads-dot {
-  width: 8px; height: 8px;
-  border-radius: 999px;
-  border: none;
-  background: rgba(255,255,255,0.25);
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.3s ease;
-}
-.ads-dot.active {
-  width: 24px;
-  background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
-}
+.ads-dots { display: flex; align-items: center; justify-content: center; gap: 0.42rem; margin-top: 0.7rem; }
+.ads-dot { width: 8px; height: 8px; border-radius: 999px; border: none; background: rgba(255,255,255,0.25); cursor: pointer; padding: 0; transition: all 0.3s ease; }
+.ads-dot.active { width: 24px; background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent)); }
 
 /* Waiting notice */
 .waiting-return-note {
@@ -825,7 +1029,6 @@ body {
   margin-top: 0.65rem;
   line-height: 1.5;
 }
-
 .toast {
   position: fixed;
   bottom: 22px;
@@ -841,15 +1044,18 @@ body {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
   z-index: 999;
   animation: fadeSlide 0.3s ease;
+  text-align: center;
+  max-width: calc(100vw - 32px);
 }
-
 @media (max-width: 440px) {
   .card { padding: 1.35rem 1.1rem 1.45rem; border-radius: 24px; }
   .vip-amount { font-size: 1.85rem; }
   .step-item span.label { display: none; }
+  .pm-logo-box { width: 54px; height: 42px; }
+  .usdt-qr-img { width: 158px; height: 158px; }
 }
 
-/* Bulletproof LTR ZEXFLIX brand logo (fixes RTL SVG overlap) */
+/* Bulletproof LTR ZEXFLIX brand logo */
 .zex-brand-pill {
   direction: ltr;
   display: inline-flex;
@@ -860,16 +1066,14 @@ body {
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.045);
   border: 2px solid transparent;
-  background-image: linear-gradient(rgba(18, 22, 40, 0.96), rgba(18, 22, 40, 0.96)),
-                    linear-gradient(135deg, #ff6b6b, #ff8e53, #b026ff);
+  background-image: linear-gradient(rgba(18, 22, 40, 0.96), rgba(18, 22, 40, 0.96)), linear-gradient(135deg, #ff6b6b, #ff8e53, #b026ff);
   background-origin: border-box;
   background-clip: padding-box, border-box;
   box-shadow: 0 10px 28px rgba(255, 107, 107, 0.25);
   animation: logoFloat 4s ease-in-out infinite;
 }
 .zex-play-badge {
-  width: 38px;
-  height: 38px;
+  width: 38px; height: 38px;
   border-radius: 11px;
   background: linear-gradient(135deg, #ff6b6b, #ff8e53, #b026ff);
   display: inline-flex;
@@ -893,12 +1097,9 @@ body {
   background-clip: text;
   color: transparent;
 }
-.zex-brand-word .flix-part {
-  color: #f5f7ff;
-}
+.zex-brand-word .flix-part { color: #f5f7ff; }
 .zex-mini-orb {
-  width: 24px;
-  height: 24px;
+  width: 24px; height: 24px;
   border-radius: 50%;
   background: linear-gradient(135deg, #4ecdc4, #b026ff);
   display: inline-flex;
@@ -917,22 +1118,8 @@ body {
 }
 
 /* Waiting approval dual-ring spinner */
-.approval-spinner-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  padding: 0.35rem 0;
-}
-.approval-ring {
-  position: relative;
-  width: 62px;
-  height: 62px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.approval-spinner-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.65rem; padding: 0.35rem 0; }
+.approval-ring { position: relative; width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; }
 .approval-ring::before {
   content: '';
   position: absolute;
@@ -952,21 +1139,10 @@ body {
   border-bottom-color: #4ecdc4;
   animation: spinRing 1.5s linear infinite reverse;
 }
-.approval-ring.approved::before {
-  border-color: rgba(16, 185, 129, 0.25);
-  border-top-color: #10b981;
-  border-right-color: #4ecdc4;
-}
-.approval-ring i,
-.approval-ring svg {
-  width: 20px;
-  height: 20px;
-  color: #fde68a;
-}
+.approval-ring.approved::before { border-color: rgba(16, 185, 129, 0.25); border-top-color: #10b981; border-right-color: #4ecdc4; }
+.approval-ring i, .approval-ring svg { width: 20px; height: 20px; color: #fde68a; }
 .approval-ring.approved svg { color: #6ee7b7; }
-@keyframes spinRing {
-  to { transform: rotate(360deg); }
-}
+@keyframes spinRing { to { transform: rotate(360deg); } }
 
 /* WhatsApp Support Button */
 .btn.whatsapp {
@@ -975,21 +1151,14 @@ body {
   color: #4ade80;
   box-shadow: 0 6px 20px rgba(37, 211, 102, 0.16);
 }
-.btn.whatsapp:hover {
-  background: linear-gradient(135deg, rgba(37, 211, 102, 0.28), rgba(16, 185, 129, 0.24));
-}
+.btn.whatsapp:hover { background: linear-gradient(135deg, rgba(37, 211, 102, 0.28), rgba(16, 185, 129, 0.24)); }
 .support-footer-wrap {
   margin-top: 0.9rem;
   padding-top: 0.85rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
 }
-.support-footer-wrap p {
-  margin: 0 0 0.55rem;
-  font-size: 0.76rem;
-  color: var(--clr-muted);
-}
-
+.support-footer-wrap p { margin: 0 0 0.55rem; font-size: 0.76rem; color: var(--clr-muted); }
 </style>
 </head>
 <body>
@@ -1033,7 +1202,7 @@ body {
       </div>
     </div>
 
-    <!-- Step 0: Google Sign-In (Mandatory before showing any payment options) -->
+    <!-- Step 0: Google Sign-In -->
     <div id="auth-screen">
       <div class="subscribe-callout" style="margin-bottom:1.15rem;">
         <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;background:rgba(255,107,107,0.16);border:1px solid rgba(255,107,107,0.38);margin-bottom:0.65rem;">
@@ -1042,9 +1211,13 @@ body {
         <strong>يجب تسجيل الدخول بحساب Google أولاً</strong>
         <span>خيارات الدفع والاشتراك مخفية حتى تسجّل دخولك، وذلك لربط عملية الدفع وإيصال التحويل بحسابك وتفعيل اشتراكك تلقائياً فور الموافقة.</span>
       </div>
-
       <button id="google-login-btn" class="btn google">
-        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4c-7.7 0-14.3 4.3-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+          <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4c-7.7 0-14.3 4.3-17.7 10.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+        </svg>
         تسجيل الدخول عبر Google للمتابعة
       </button>
     </div>
@@ -1092,9 +1265,9 @@ body {
         <span id="rejected-reason">يرجى التأكد من وضوح صورة الإيصال وإعادة إرفاقه بعد إتمام الدفع.</span>
       </div>
 
-      <!-- Step 1: Animated Visa / Mastercard Payment Card -->
+      <!-- Step 1: Subscription Plans -->
       <div id="step-pay">
-        <!-- 1-Day Free Trial Card: EXACT same design & colors as the $4.00 card; silently hidden unless verified clean & unused -->
+        <!-- 1-Day Free Trial Card -->
         <div class="pay-card-link hidden" id="free-trial-card" role="region" aria-label="تجربة مجانية لمدة يوم واحد">
           <div class="vip-card">
             <div class="vip-card-glow"></div>
@@ -1138,7 +1311,7 @@ body {
           </button>
         </div>
 
-        <!-- Featured / Discounted Plans from Admin Panel (shown ABOVE the $4.00 card) -->
+        <!-- Featured / Discounted Plans from Admin Panel -->
         <div id="featured-plans-mount"></div>
 
         <a id="paypal-card-link" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="pay-card-link">
@@ -1162,7 +1335,7 @@ body {
                   <path d="M15.5 19.5a11 11 0 0 0 0-15"/>
                 </svg>
               </div>
-              <span class="vip-badge">اضغط للدفع الآمن</span>
+              <span class="vip-badge">اضغط لاختيار طريقة الدفع</span>
             </div>
             <div class="vip-price-row">
               <div class="vip-amount">$4.00</div>
@@ -1170,14 +1343,18 @@ body {
             </div>
             <div class="vip-card-bottom">
               <span class="vip-cta-hint">
-                <i data-lucide="external-link" style="width:14px;height:14px;"></i>
-                الانتقال لبوابة الدفع
+                <i data-lucide="wallet" style="width:14px;height:14px;"></i>
+                Visa • Mastercard • USDT
               </span>
               <div class="payment-logos" dir="ltr">
                 <span class="visa-word">VISA</span>
                 <svg width="32" height="20" viewBox="0 0 32 20" fill="none">
                   <circle cx="11" cy="10" r="9" fill="#EB001B"/>
                   <circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity="0.9"/>
+                </svg>
+                <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+                  <circle cx="20" cy="20" r="20" fill="#26A17B"/>
+                  <path d="M22.6 15.3v2.8c3.8.3 6.4 1.5 6.4 3 0 1.5-2.6 2.7-6.4 3v4.6h-5v-4.6c-3.8-.3-6.4-1.5-6.4-3 0-1.5 2.6-2.7 6.4-3v-2.8H11v-4h18v4h-6.4zm-2.6 7.7c3.2 0 5.8-.8 5.8-1.9 0-1.1-2.6-1.9-5.8-1.9-3.2 0-5.8.8-5.8 1.9 0 1.1 2.6 1.9 5.8 1.9z" fill="#fff"/>
                 </svg>
               </div>
             </div>
@@ -1193,14 +1370,170 @@ body {
             العودة إلى منصة الأفلام
           </a>
         </div>
-
         <div class="waiting-return-note">
           <i data-lucide="lock" style="width:13px;height:13px;color:var(--clr-accent);"></i>
           <span>يظهر نموذج إرفاق الإيصال تلقائياً فور توجهك لرابط الدفع والعودة إلى هذه الصفحة.</span>
         </div>
       </div>
 
-      <!-- Step 2: Upload Receipt Screen (HIDDEN until user opens payment link & returns!) -->
+      <!-- Step 1.5: Choose Payment Method Screen -->
+      <div id="step-methods" class="hidden">
+        <div class="selected-plan-banner">
+          <div class="selected-plan-meta">
+            <strong id="selected-plan-name">Zexflix - 1 Month</strong>
+            <span id="selected-plan-period">30 يوماً</span>
+          </div>
+          <div class="selected-plan-price" id="selected-plan-amount">$4.00</div>
+        </div>
+
+        <div class="methods-heading">
+          <h2>اختر طريقة الدفع المناسبة</h2>
+          <p>تم حفظ الباقة المختارة تلقائياً، اختر الوسيلة لإتمام الدفع بأمان</p>
+        </div>
+
+        <div class="pm-list">
+          <!-- Method 1: Visa -->
+          <a id="pm-visa-link" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="pm-card pm-visa">
+            <div class="pm-logo-box pm-logo-visa" dir="ltr">
+              <svg class="anim-visa-svg" width="46" height="22" viewBox="0 0 80 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="visaShimmer" x1="0" y1="0" x2="80" y2="28" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="55%" stop-color="#bae6fd"/>
+                    <stop offset="100%" stop-color="#ffffff"/>
+                  </linearGradient>
+                </defs>
+                <text x="40" y="21" text-anchor="middle" fill="url(#visaShimmer)" font-family="Arial Black, system-ui, sans-serif" font-style="italic" font-weight="900" font-size="22" letter-spacing="1.5">VISA</text>
+              </svg>
+            </div>
+            <div class="pm-info">
+              <div class="pm-info-top">
+                <strong>فيزا كارد (Visa)</strong>
+                <span class="pm-chip">دفع فوري</span>
+              </div>
+              <p>الانتقال المباشر لرابط الدفع الآمن المخصص لهذه الباقة</p>
+            </div>
+            <span class="pm-arrow">
+              <i data-lucide="chevron-left" style="width:17px;height:17px;"></i>
+            </span>
+          </a>
+
+          <!-- Method 2: Mastercard -->
+          <a id="pm-mastercard-link" href="https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU" target="_blank" rel="noopener noreferrer" class="pm-card pm-mastercard">
+            <div class="pm-logo-box pm-logo-mc" dir="ltr">
+              <svg width="46" height="30" viewBox="0 0 46 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle class="anim-mc-left" cx="17" cy="15" r="11" fill="#EB001B"/>
+                <circle class="anim-mc-right" cx="29" cy="15" r="11" fill="#F79E1B" fill-opacity="0.92"/>
+              </svg>
+            </div>
+            <div class="pm-info">
+              <div class="pm-info-top">
+                <strong>ماستر كارد (Mastercard)</strong>
+                <span class="pm-chip">دفع آمن</span>
+              </div>
+              <p>الانتقال المباشر لرابط الدفع الآمن المخصص لهذه الباقة</p>
+            </div>
+            <span class="pm-arrow">
+              <i data-lucide="chevron-left" style="width:17px;height:17px;"></i>
+            </span>
+          </a>
+
+          <!-- Method 3: USDT (Tron TRC20) -->
+          <button id="pm-usdt-btn" type="button" class="pm-card pm-usdt">
+            <div class="pm-logo-box pm-logo-usdt" dir="ltr">
+              <svg class="anim-usdt-svg" width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="20" cy="20" r="19" fill="#26A17B" stroke="rgba(167,243,208,0.45)" stroke-width="1.5"/>
+                <path d="M22.6 15.3v2.8c3.8.3 6.4 1.5 6.4 3 0 1.5-2.6 2.7-6.4 3v4.6h-5v-4.6c-3.8-.3-6.4-1.5-6.4-3 0-1.5 2.6-2.7 6.4-3v-2.8H11v-4h18v4h-6.4zm-2.6 7.7c3.2 0 5.8-.8 5.8-1.9 0-1.1-2.6-1.9-5.8-1.9-3.2 0-5.8.8-5.8 1.9 0 1.1 2.6 1.9 5.8 1.9z" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="pm-info">
+              <div class="pm-info-top">
+                <strong>العملات الرقمية USDT</strong>
+                <span class="pm-chip trc20">Tron • TRC20</span>
+              </div>
+              <p>تحويل رقمي مشفر عبر عنوان المحفظة أو رمز الباركود (QR)</p>
+            </div>
+            <span class="pm-arrow">
+              <i data-lucide="chevron-left" style="width:17px;height:17px;"></i>
+            </span>
+          </button>
+        </div>
+
+        <div class="stack">
+          <button id="methods-back-btn" type="button" class="btn">
+            <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            تغيير باقة الاشتراك
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1.75: Dedicated USDT (TRC20) Transfer Screen -->
+      <div id="step-usdt" class="hidden">
+        <div class="usdt-hero">
+          <div class="usdt-hero-emblem">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="20" cy="20" r="20" fill="#26A17B"/>
+              <path d="M22.6 15.3v2.8c3.8.3 6.4 1.5 6.4 3 0 1.5-2.6 2.7-6.4 3v4.6h-5v-4.6c-3.8-.3-6.4-1.5-6.4-3 0-1.5 2.6-2.7 6.4-3v-2.8H11v-4h18v4h-6.4zm-2.6 7.7c3.2 0 5.8-.8 5.8-1.9 0-1.1-2.6-1.9-5.8-1.9-3.2 0-5.8.8-5.8 1.9 0 1.1 2.6 1.9 5.8 1.9z" fill="#fff"/>
+            </svg>
+          </div>
+          <span class="usdt-net-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M3 4.5L21 9.5L11.5 21L3 4.5Z" fill="#ff4d4f" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+            </svg>
+            شبكة Tron (TRC20) الحصرية
+          </span>
+          <h2>تحويل رقمي USDT (TRC-20)</h2>
+          <p>امسح الباركود أو انسخ عنوان المحفظة بدقة لإرسال قيمة الباقة المختارة.</p>
+        </div>
+
+        <div class="usdt-amount-pill">
+          <span id="usdt-plan-display">الباقة: Zexflix - 1 Month</span>
+          <strong id="usdt-amount-display">$4.00</strong>
+        </div>
+
+        <div class="usdt-qr-wrap">
+          <div class="usdt-qr-box">
+            <img id="usdt-qr-img" src="1000167317.jpg" alt="USDT TRC20 QR Code" class="usdt-qr-img" onerror="this.classList.add('hidden'); document.getElementById('usdt-qr-fallback').classList.remove('hidden');">
+            <div id="usdt-qr-fallback" class="usdt-qr-fallback hidden">
+              تعذّر تحميل صورة الباركود (1000167317.jpg).<br>يمكنك نسخ عنوان المحفظة أدناه مباشرة.
+            </div>
+          </div>
+        </div>
+
+        <div class="usdt-wallet-box">
+          <span class="usdt-wallet-addr" id="usdt-wallet-address">TKHL5xHPsbVRWo1UWQFzoRd1Jt8Mes7GM3</span>
+          <button type="button" class="usdt-copy-btn" id="copy-usdt-wallet-btn">
+            <i data-lucide="copy" style="width:14px;height:14px;"></i>
+            <span>نسخ</span>
+          </button>
+        </div>
+
+        <div class="usdt-steps">
+          <h4>
+            <i data-lucide="shield-check" style="width:16px;height:16px;"></i>
+            خطوات التفعيل عبر USDT:
+          </h4>
+          <ol>
+            <li>اختر شبكة <b class="tron-hl">Tron (TRC20)</b> حصراً عند التحويل.</li>
+            <li>أرسل القيمة الصافية للباقة <b class="amt-hl" id="usdt-step-amount">$4.00</b> (تأكد من احتساب رسوم شبكتك).</li>
+            <li>التقط لقطة شاشة واضحة للتحويل الناجح تُظهر رقم المعاملة <b class="tx-hl">TXID</b>.</li>
+            <li>اضغط الزر بالأسفل لإرفاق صورة الإيصال وتأكيد التفعيل فوراً.</li>
+          </ol>
+        </div>
+
+        <div class="stack">
+          <button id="usdt-confirm-paid-btn" type="button" class="btn usdt-action">
+            <i data-lucide="upload" style="width:17px;height:17px;"></i>
+            لقد أتممت التحويل — إرفاق الإيصال الآن
+          </button>
+          <button id="usdt-back-btn" type="button" class="btn">
+            <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            الرجوع لطرق الدفع
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Upload Receipt Screen -->
       <div id="step-upload" class="hidden">
         <div style="text-align:center;">
           <span class="upload-header-badge">
@@ -1208,23 +1541,23 @@ body {
             الخطوة الأخيرة لتفعيل اشتراكك
           </span>
           <h2 style="margin:0 0 0.35rem;font-size:1.25rem;font-weight:900;">يرجى إرفاق الإيصال هنا</h2>
-          <p style="margin:0 0 1.05rem;font-size:0.86rem;color:var(--clr-muted);line-height:1.65;">
-            قم بتصوير إيصال الدفع وأرفقه من معرض الصور الخاص بك ليتم التحقق منه وتفعيل اشتراكك الشهري فوراً.
+          <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--clr-muted);line-height:1.65;">
+            قم بتصوير إيصال الدفع وأرفقه من معرض الصور الخاص بك ليتم التحقق منه وتفعيل اشتراكك فوراً.
           </p>
+          <div class="upload-method-chip" id="upload-method-chip">
+            <i data-lucide="receipt" style="width:14px;height:14px;color:var(--clr-accent);"></i>
+            <span id="upload-method-text">Zexflix - 1 Month • $4.00</span>
+          </div>
         </div>
-
         <input type="file" id="receipt-file-input" accept="image/*" class="hidden">
-
         <div class="upload-zone" id="upload-zone">
           <i data-lucide="image-plus" style="width:42px;height:42px;color:var(--clr-accent);"></i>
           <h3>اضغط لفتح معرض الصور واختيار الإيصال</h3>
           <p>JPG / PNG / WebP — يتم ضغط الصورة تلقائياً قبل الإرسال</p>
         </div>
-
         <div id="preview-wrap" class="preview-wrap hidden">
           <img id="receipt-preview" src="" alt="معاينة الإيصال">
         </div>
-
         <div class="stack">
           <button id="send-receipt-btn" type="button" class="btn primary" disabled>
             <i data-lucide="send" style="width:17px;height:17px;"></i>
@@ -1272,7 +1605,6 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "1086452010878",
   appId: "1:1086452010878:android:0f9f2aa42cf0f0695a2d2f"
 };
-
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth = firebase.auth();
 const db = firebase.database();
@@ -1281,6 +1613,9 @@ const PAY_FLAG_KEY = 'zex_paypal_opened_v2';
 const PAY_WAIT_MS = 17 * 1000;
 const TRIAL_FLAG_KEY = 'zex_ft_stamp_v2';
 const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_PAYPAL_URL = 'https://www.paypal.com/ncp/payment/PKQJCF7YTZ5EU';
+const USDT_WALLET_ADDRESS = 'TKHL5xHPsbVRWo1UWQFzoRd1Jt8Mes7GM3';
+
 let payUnlockTimer = null;
 const $ = s => document.querySelector(s);
 const show = el => el && el.classList.remove('hidden');
@@ -1288,9 +1623,7 @@ const hide = el => el && el.classList.add('hidden');
 const refreshIcons = () => window.lucide && window.lucide.createIcons();
 
 function escapeHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
 
 function toast(msg) {
@@ -1302,7 +1635,7 @@ function toast(msg) {
 }
 
 function updateSteps(stage) {
-  // stage: 1 = auth, 2 = pay, 3 = upload
+  // stage: 1 = auth, 2 = pay/methods/usdt, 3 = upload
   const s1 = $('#st-1'), s2 = $('#st-2'), s3 = $('#st-3');
   if (!s1 || !s2 || !s3) return;
   [s1, s2, s3].forEach(el => el.classList.remove('active', 'done'));
@@ -1327,20 +1660,12 @@ let adIndex = 0;
 
 /* ============================================
    Silent Anti-Abuse Free Trial System
-   - Always hidden by default.
-   - Silently stays hidden (ZERO text/warnings) on:
-     * VPN / Proxy / Tor / Datacenter / Hosting IP
-     * Browser timezone vs. IP timezone mismatch
-     * Automated browser (webdriver) or tampered storage
-     * Account UID, Device Hardware Fingerprint, or Network IP/IPv6-prefix already used
-     * Any network/API check failure (fail-closed)
    ============================================ */
 const VPN_KEYWORDS = [
-  'nordvpn', 'expressvpn', 'protonvpn', 'proton ag', 'surfshark', 'cyberghost',
-  'mullvad', 'private internet', 'windscribe', 'tunnelbear', 'ipvanish', 'hidemyass',
-  'tor exit', 'tor relay', 'datacenter', 'data center', 'colocation',
-  'digitalocean', 'linode', 'vultr', 'ovh', 'hetzner', 'contabo',
-  'amazon aws', 'amazon technologies', 'google cloud', 'alibaba cloud', 'tencent cloud',
+  'nordvpn', 'expressvpn', 'protonvpn', 'proton ag', 'surfshark', 'cyberghost', 'mullvad',
+  'private internet', 'windscribe', 'tunnelbear', 'ipvanish', 'hidemyass', 'tor exit', 'tor relay',
+  'datacenter', 'data center', 'colocation', 'digitalocean', 'linode', 'vultr', 'ovh', 'hetzner',
+  'contabo', 'amazon aws', 'amazon technologies', 'google cloud', 'alibaba cloud', 'tencent cloud',
   'm247', 'choopa', 'leaseweb', 'scaleway', 'upcloud', 'kamatera', 'hostinger'
 ];
 
@@ -1353,7 +1678,6 @@ function normalizeNetworkKey(ip) {
   const raw = String(ip || '').trim().toLowerCase();
   if (!raw) return '';
   if (raw.includes(':')) {
-    // IPv6: stamp the /64 home-router prefix so all devices on the same Wi-Fi share one key
     const parts = raw.split(':');
     return parts.slice(0, 4).join(':') + '::/64';
   }
@@ -1376,24 +1700,16 @@ function getHardwareSignature() {
     ctx.fillText('ZF_HW_FP_2', 6, 16);
     canvasFp = c.toDataURL();
   } catch {}
-
   let webglFp = '0';
   try {
     const c = document.createElement('canvas');
     const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
     if (gl) {
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      webglFp = ext
-        ? `${gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)}|${gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)}`
-        : 'gl';
+      webglFp = ext ? `${gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)}|${gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)}` : 'gl';
     }
   } catch {}
-
-  const tz = (() => {
-    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; }
-  })();
-
-  // Cross-browser hardware traits (intentionally avoids userAgent so switching browsers on same device still matches)
+  const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
   return [
     Math.min(screen.width, screen.height),
     Math.max(screen.width, screen.height),
@@ -1402,9 +1718,7 @@ function getHardwareSignature() {
     navigator.hardwareConcurrency || 0,
     navigator.deviceMemory || 0,
     navigator.maxTouchPoints || 0,
-    tz,
-    webglFp,
-    canvasFp
+    tz, webglFp, canvasFp
   ].join('||');
 }
 
@@ -1417,18 +1731,14 @@ function readLocalStamp() {
 
 function writeLocalStamp(val) {
   try { localStorage.setItem(TRIAL_FLAG_KEY, val); } catch {}
-  try {
-    document.cookie = `${TRIAL_FLAG_KEY}=1; max-age=${60 * 60 * 24 * 365 * 5}; path=/; SameSite=Lax`;
-  } catch {}
+  try { document.cookie = `${TRIAL_FLAG_KEY}=1; max-age=${60 * 60 * 24 * 365 * 5}; path=/; SameSite=Lax`; } catch {}
 }
 
 function readIdbStamp() {
   return new Promise(resolve => {
     try {
       const req = indexedDB.open('zf_sec_store', 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s');
-      };
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s'); };
       req.onerror = () => resolve(false);
       req.onsuccess = () => {
         try {
@@ -1446,9 +1756,7 @@ function writeIdbStamp(val) {
   return new Promise(resolve => {
     try {
       const req = indexedDB.open('zf_sec_store', 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s');
-      };
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s'); };
       req.onerror = () => resolve();
       req.onsuccess = () => {
         try {
@@ -1474,30 +1782,20 @@ function getTzOffsetMinutesForZone(tz) {
     const tzDate = new Date(now.toLocaleString('en-US', { timeZone: tz }));
     const utcDate = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
     return Math.round((tzDate - utcDate) / 60000);
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 async function fetchWithTimeout(url, ms = 6000) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
   try {
-    const res = await fetch(url, {
-      cache: 'no-store',
-      signal: controller ? controller.signal : undefined
-    });
+    const res = await fetch(url, { cache: 'no-store', signal: controller ? controller.signal : undefined });
     if (!res.ok) return null;
     return await res.json();
-  } catch {
-    return null;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  } catch { return null; } finally { if (timer) clearTimeout(timer); }
 }
 
 async function fetchNetworkSecurityInfo() {
-  // Layer 1: ipwho.is (full IP + ISP + timezone + security flags)
   const w = await fetchWithTimeout('https://ipwho.is/', 6000);
   if (w && w.success !== false && w.ip) {
     return {
@@ -1506,36 +1804,19 @@ async function fetchNetworkSecurityInfo() {
       tz: (w.timezone && w.timezone.id) || '',
       tzOffset: w.timezone && typeof w.timezone.offset === 'number' ? Math.round(w.timezone.offset / 60) : null,
       suspicious: Boolean(
-        (w.security && (w.security.vpn || w.security.proxy || w.security.tor || w.security.hosting))
-        || (w.connection && w.connection.type && /hosting|datacenter/i.test(w.connection.type))
+        (w.security && (w.security.vpn || w.security.proxy || w.security.tor || w.security.hosting)) ||
+        (w.connection && w.connection.type && /hosting|datacenter/i.test(w.connection.type))
       )
     };
   }
-
-  // Layer 2: ipapi.co fallback
   const a = await fetchWithTimeout('https://ipapi.co/json/', 6000);
   if (a && a.ip) {
-    return {
-      ip: String(a.ip).trim(),
-      org: String(a.org || ''),
-      tz: String(a.timezone || ''),
-      tzOffset: null,
-      suspicious: false
-    };
+    return { ip: String(a.ip).trim(), org: String(a.org || ''), tz: String(a.timezone || ''), tzOffset: null, suspicious: false };
   }
-
-  // Layer 3: ipify.org fallback (still enforces network IP lock fairly if geo APIs are blocked/slow)
   const i = await fetchWithTimeout('https://api.ipify.org?format=json', 5000);
   if (i && i.ip) {
-    return {
-      ip: String(i.ip).trim(),
-      org: '',
-      tz: '',
-      tzOffset: null,
-      suspicious: false
-    };
+    return { ip: String(i.ip).trim(), org: '', tz: '', tzOffset: null, suspicious: false };
   }
-
   return null;
 }
 
@@ -1547,91 +1828,53 @@ async function silentCheckTrialEligibility(user) {
   hide(card);
   verifiedTrialPayload = null;
   if (!user) return null;
-
-  // Immediate silent tamper / bot checks
   if (navigator.webdriver === true) return null;
   if (readLocalStamp()) return null;
   if (trialCheckInFlight) return null;
   trialCheckInFlight = true;
-
   try {
     const [idbUsed, netInfo, deviceHash] = await Promise.all([
       readIdbStamp(),
       fetchNetworkSecurityInfo(),
       sha256Short('zf_dev_' + getHardwareSignature())
     ]);
-
-    // Fail-closed: if network check failed, VPN/proxy/hosting detected, or IndexedDB already stamped -> hide silently
     if (idbUsed || !netInfo || !netInfo.ip) return null;
     if (netInfo.suspicious || hasVpnOrgSignature(netInfo.org)) return null;
-
-    // Fair UTC-offset timezone cross-check (allows Türkiye Europe/Istanbul & neighboring Asia/* UTC+3 zones, catches distant VPNs)
-    const browserOffset = -new Date().getTimezoneOffset(); // e.g. +180 for UTC+3
+    const browserOffset = -new Date().getTimezoneOffset();
     let ipOffset = typeof netInfo.tzOffset === 'number' ? netInfo.tzOffset : null;
-    if (ipOffset === null && netInfo.tz) {
-      ipOffset = getTzOffsetMinutesForZone(netInfo.tz);
-    }
-    if (ipOffset !== null && Math.abs(browserOffset - ipOffset) > 120) {
-      return null;
-    }
-
+    if (ipOffset === null && netInfo.tz) ipOffset = getTzOffsetMinutesForZone(netInfo.tz);
+    if (ipOffset !== null && Math.abs(browserOffset - ipOffset) > 120) return null;
     const netKey = normalizeNetworkKey(netInfo.ip);
     const networkHash = await sha256Short('zf_net_' + netKey);
-
     const [userSnap, devSnap, netSnap] = await Promise.all([
       db.ref(`zexflix_users/${user.uid}/freeTrialUsed`).once('value'),
       db.ref(`zexflix_trials/devices/${deviceHash}`).once('value'),
       db.ref(`zexflix_trials/networks/${networkHash}`).once('value')
     ]);
-
     if (userSnap.exists() && userSnap.val()) return null;
-
     if (devSnap.exists() || netSnap.exists()) {
-      // Re-stamp browser locally silently so future checks exit immediately
       writeLocalStamp(deviceHash);
       writeIdbStamp(deviceHash);
       return null;
     }
-
     verifiedTrialPayload = { deviceHash, networkHash };
     show(card);
     refreshIcons();
     return verifiedTrialPayload;
-  } catch {
-    // Fail-closed silently
-    return null;
-  } finally {
-    trialCheckInFlight = false;
-  }
+  } catch { return null; } finally { trialCheckInFlight = false; }
 }
 
 async function activateFreeTrial() {
   const card = $('#free-trial-card');
   const btn = $('#start-trial-btn');
-  if (!currentUser || !verifiedTrialPayload) {
-    hide(card);
-    return;
-  }
-
+  if (!currentUser || !verifiedTrialPayload) { hide(card); return; }
   btn.disabled = true;
   const freshCheck = await silentCheckTrialEligibility(currentUser);
-  if (!freshCheck) {
-    hide(card);
-    return;
-  }
-
+  if (!freshCheck) { hide(card); return; }
   const now = Date.now();
   const expiresAt = now + TRIAL_DURATION_MS;
   const { deviceHash, networkHash } = freshCheck;
-  const stamp = {
-    uid: currentUser.uid,
-    email: currentUser.email || '',
-    startedAt: now,
-    expiresAt,
-    deviceHash,
-    networkHash
-  };
-
+  const stamp = { uid: currentUser.uid, email: currentUser.email || '', startedAt: now, expiresAt, deviceHash, networkHash };
   try {
     const updates = {};
     updates[`zexflix_trials/devices/${deviceHash}`] = stamp;
@@ -1648,17 +1891,12 @@ async function activateFreeTrial() {
       deviceHash,
       networkHash
     };
-
     await db.ref().update(updates);
     writeLocalStamp(deviceHash);
     await writeIdbStamp(deviceHash);
     verifiedTrialPayload = null;
     hide(card);
-  } catch {
-    hide(card);
-  } finally {
-    btn.disabled = false;
-  }
+  } catch { hide(card); } finally { btn.disabled = false; }
 }
 
 function getPaymentOpenedAt() {
@@ -1667,11 +1905,8 @@ function getPaymentOpenedAt() {
     if (!val) return 0;
     const ts = Number(val);
     if (Number.isNaN(ts) || ts <= 0) return 0;
-    // Keep unlock flag valid for 24 hours so returning from mobile PayPal browser always opens upload
     return (Date.now() - ts) < 24 * 60 * 60 * 1000 ? ts : 0;
-  } catch {
-    return 0;
-  }
+  } catch { return 0; }
 }
 
 function hasOpenedPayment() {
@@ -1681,10 +1916,7 @@ function hasOpenedPayment() {
 }
 
 function schedulePaymentUnlockCheck() {
-  if (payUnlockTimer) {
-    clearTimeout(payUnlockTimer);
-    payUnlockTimer = null;
-  }
+  if (payUnlockTimer) { clearTimeout(payUnlockTimer); payUnlockTimer = null; }
   const ts = getPaymentOpenedAt();
   if (!ts) return;
   const remaining = PAY_WAIT_MS - (Date.now() - ts);
@@ -1697,7 +1929,6 @@ function schedulePaymentUnlockCheck() {
 }
 
 function markPaymentOpened() {
-  // Keep original timestamp on first click so the silent 17s background timer runs once from first entry
   if (!getPaymentOpenedAt()) {
     const now = String(Date.now());
     try { sessionStorage.setItem(PAY_FLAG_KEY, now); } catch {}
@@ -1707,10 +1938,7 @@ function markPaymentOpened() {
 }
 
 function clearPaymentOpened() {
-  if (payUnlockTimer) {
-    clearTimeout(payUnlockTimer);
-    payUnlockTimer = null;
-  }
+  if (payUnlockTimer) { clearTimeout(payUnlockTimer); payUnlockTimer = null; }
   try { sessionStorage.removeItem(PAY_FLAG_KEY); } catch {}
   try { localStorage.removeItem(PAY_FLAG_KEY); } catch {}
 }
@@ -1727,8 +1955,7 @@ function compressImage(file, maxWidth = 900, quality = 0.72) {
         const w = Math.round(img.width * scale);
         const h = Math.round(img.height * scale);
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
+        canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
         resolve(canvas.toDataURL('image/jpeg', quality));
@@ -1739,9 +1966,20 @@ function compressImage(file, maxWidth = 900, quality = 0.72) {
   });
 }
 
+function syncUploadSummaryBadge() {
+  const plan = getSelectedPlan();
+  const methodLabel = plan.paymentMethod ? `${plan.paymentMethod} • ` : '';
+  const txt = `${methodLabel}${plan.name || 'Zexflix - 1 Month'} • ${plan.amount || '$4.00 USD'}`;
+  const el = $('#upload-method-text');
+  if (el) el.textContent = txt;
+}
+
 function goToUploadScreen() {
   if (!currentUser) return;
   hide($('#step-pay'));
+  hide($('#step-methods'));
+  hide($('#step-usdt'));
+  syncUploadSummaryBadge();
   show($('#step-upload'));
   updateSteps(3);
   refreshIcons();
@@ -1749,7 +1987,51 @@ function goToUploadScreen() {
 
 function goToPayScreen() {
   hide($('#step-upload'));
+  hide($('#step-methods'));
+  hide($('#step-usdt'));
   show($('#step-pay'));
+  updateSteps(2);
+  refreshIcons();
+}
+
+function goToMethodsScreen() {
+  if (!currentUser) {
+    hide($('#main-panel'));
+    show($('#auth-screen'));
+    updateSteps(1);
+    toast('يجب تسجيل الدخول بحساب Google أولاً');
+    return;
+  }
+  const plan = getSelectedPlan();
+  const payUrl = String(plan.paymentUrl || DEFAULT_PAYPAL_URL).trim() || DEFAULT_PAYPAL_URL;
+
+  $('#selected-plan-name').textContent = plan.name || 'Zexflix - 1 Month';
+  $('#selected-plan-period').textContent = plan.period || (plan.durationDays ? `${plan.durationDays} يوماً` : 'اشتراك شهري');
+  $('#selected-plan-amount').textContent = plan.amount || '$4.00 USD';
+
+  $('#pm-visa-link').href = payUrl;
+  $('#pm-mastercard-link').href = payUrl;
+
+  hide($('#step-pay'));
+  hide($('#step-usdt'));
+  hide($('#step-upload'));
+  show($('#step-methods'));
+  updateSteps(2);
+  refreshIcons();
+}
+
+function goToUsdtScreen() {
+  if (!currentUser) return;
+  const plan = getSelectedPlan();
+  const amountText = plan.amount || '$4.00 USD';
+  $('#usdt-plan-display').textContent = `الباقة: ${plan.name || 'Zexflix - 1 Month'}`;
+  $('#usdt-amount-display').textContent = amountText;
+  $('#usdt-step-amount').textContent = amountText;
+
+  hide($('#step-pay'));
+  hide($('#step-methods'));
+  hide($('#step-upload'));
+  show($('#step-usdt'));
   updateSteps(2);
   refreshIcons();
 }
@@ -1772,7 +2054,6 @@ function handlePayLinkClick(e) {
   toast('بعد إتمام الدفع، ارجع إلى هذه الصفحة لإرفاق الإيصال تلقائياً');
 }
 
-// Automatically reveal the receipt upload screen only after silent 17s background timer finishes
 function checkReturnFromPayment() {
   if (!currentUser) return;
   const activeVisible = !$('#active-sub-box').classList.contains('hidden');
@@ -1795,7 +2076,6 @@ auth.onAuthStateChanged(user => {
   currentUser = user;
   hide($('#free-trial-card'));
   verifiedTrialPayload = null;
-
   if (!user) {
     hide($('#main-panel'));
     show($('#auth-screen'));
@@ -1803,7 +2083,6 @@ auth.onAuthStateChanged(user => {
     refreshIcons();
     return;
   }
-
   hide($('#auth-screen'));
   show($('#main-panel'));
   $('#user-name').textContent = user.displayName || 'مستخدم Zexflix';
@@ -1812,8 +2091,6 @@ auth.onAuthStateChanged(user => {
     $('#user-photo').src = user.photoURL;
     $('#user-photo').style.display = 'block';
   }
-
-  // Ensure user record exists
   db.ref(`zexflix_users/${user.uid}`).update({
     uid: user.uid,
     email: user.email || '',
@@ -1822,7 +2099,6 @@ auth.onAuthStateChanged(user => {
     lastSeen: Date.now()
   }).catch(() => {});
 
-  // Listen to subscription status — redirect to movis.html immediately when approved
   const subRef = db.ref(`zexflix_users/${user.uid}/subscription`);
   const onSub = snap => {
     const sub = snap.val();
@@ -1834,6 +2110,8 @@ auth.onAuthStateChanged(user => {
       hide($('#pending-box'));
       hide($('#rejected-box'));
       hide($('#step-pay'));
+      hide($('#step-methods'));
+      hide($('#step-usdt'));
       hide($('#step-upload'));
       updateSteps(3);
       setTimeout(() => { window.location.href = 'movis.html'; }, 1200);
@@ -1842,6 +2120,8 @@ auth.onAuthStateChanged(user => {
       const isPendingVisible = !$('#pending-box').classList.contains('hidden');
       if (isPendingVisible) {
         hide($('#step-pay'));
+        hide($('#step-methods'));
+        hide($('#step-usdt'));
         hide($('#step-upload'));
         updateSteps(3);
       } else if (window.location.search.includes('upload=1') || hasOpenedPayment()) {
@@ -1856,7 +2136,6 @@ auth.onAuthStateChanged(user => {
   subRef.on('value', onSub);
   userSubUnsub = () => subRef.off('value', onSub);
 
-  // Listen to user's latest receipt status
   const rcRef = db.ref('zexflix_receipts').orderByChild('uid').equalTo(user.uid);
   const onRc = snap => {
     const val = snap.val();
@@ -1872,6 +2151,8 @@ auth.onAuthStateChanged(user => {
       show($('#pending-box'));
       hide($('#rejected-box'));
       hide($('#step-pay'));
+      hide($('#step-methods'));
+      hide($('#step-usdt'));
       hide($('#step-upload'));
       updateSteps(3);
       refreshIcons();
@@ -1912,17 +2193,93 @@ $('#logout-btn').addEventListener('click', () => {
 
 $('#start-trial-btn').addEventListener('click', activateFreeTrial);
 
+// Clicking the default $4.00 plan opens Payment Methods screen instead of going straight to PayPal
 $('#paypal-card-link').addEventListener('click', e => {
-  saveSelectedPlan({ name: 'Zexflix - 1 Month', amount: '$4.00 USD', durationDays: 30 });
+  e.preventDefault();
+  saveSelectedPlan({
+    name: 'Zexflix - 1 Month',
+    amount: '$4.00 USD',
+    period: 'USD • اشتراك شهري',
+    durationDays: 30,
+    paymentUrl: DEFAULT_PAYPAL_URL,
+    paymentMethod: ''
+  });
+  goToMethodsScreen();
+});
+
+// Payment Methods screen actions
+$('#pm-visa-link').addEventListener('click', e => {
+  const plan = getSelectedPlan();
+  saveSelectedPlan({ ...plan, paymentMethod: 'Visa' });
   handlePayLinkClick(e);
 });
+
+$('#pm-mastercard-link').addEventListener('click', e => {
+  const plan = getSelectedPlan();
+  saveSelectedPlan({ ...plan, paymentMethod: 'Mastercard' });
+  handlePayLinkClick(e);
+});
+
+$('#pm-usdt-btn').addEventListener('click', () => {
+  const plan = getSelectedPlan();
+  saveSelectedPlan({ ...plan, paymentMethod: 'USDT (TRC20)' });
+  goToUsdtScreen();
+});
+
+$('#methods-back-btn').addEventListener('click', () => {
+  goToPayScreen();
+});
+
+// USDT screen actions
+$('#copy-usdt-wallet-btn').addEventListener('click', async () => {
+  const btn = $('#copy-usdt-wallet-btn');
+  const setCopiedUI = () => {
+    btn.classList.add('copied');
+    btn.innerHTML = '<i data-lucide="check" style="width:14px;height:14px;"></i><span>تم النسخ</span>';
+    refreshIcons();
+    toast('تم نسخ عنوان محفظة USDT (TRC20)');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<i data-lucide="copy" style="width:14px;height:14px;"></i><span>نسخ</span>';
+      refreshIcons();
+    }, 2200);
+  };
+  try {
+    await navigator.clipboard.writeText(USDT_WALLET_ADDRESS);
+    setCopiedUI();
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = USDT_WALLET_ADDRESS;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      setCopiedUI();
+    } catch {
+      toast('حدد العنوان وانسخه يدوياً');
+    }
+  }
+});
+
+$('#usdt-confirm-paid-btn').addEventListener('click', () => {
+  const plan = getSelectedPlan();
+  saveSelectedPlan({ ...plan, paymentMethod: 'USDT (TRC20)' });
+  goToUploadScreen();
+});
+
+$('#usdt-back-btn').addEventListener('click', () => {
+  goToMethodsScreen();
+});
+
 $('#back-to-pay-btn').addEventListener('click', () => {
   clearPaymentOpened();
   goToPayScreen();
 });
 
 $('#upload-zone').addEventListener('click', () => $('#receipt-file-input').click());
-
 $('#receipt-file-input').addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
@@ -1942,7 +2299,7 @@ $('#send-receipt-btn').addEventListener('click', async () => {
   const btn = $('#send-receipt-btn');
   btn.disabled = true;
   btn.textContent = 'جاري إرسال الإيصال...';
-
+  const selected = getSelectedPlan();
   try {
     const newRef = db.ref('zexflix_receipts').push();
     await newRef.set({
@@ -1951,9 +2308,10 @@ $('#send-receipt-btn').addEventListener('click', async () => {
       email: currentUser.email || '',
       name: currentUser.displayName || '',
       photoURL: currentUser.photoURL || '',
-      amount: (getSelectedPlan().amount || '$4.00 USD'),
-      plan: (getSelectedPlan().name || 'Zexflix - 1 Month'),
-      durationDays: Number(getSelectedPlan().durationDays || 30),
+      amount: (selected.amount || '$4.00 USD'),
+      plan: (selected.name || 'Zexflix - 1 Month'),
+      paymentMethod: (selected.paymentMethod || 'Visa/Mastercard'),
+      durationDays: Number(selected.durationDays || 30),
       imageData: compressedBase64,
       status: 'pending',
       createdAt: Date.now()
@@ -1965,6 +2323,8 @@ $('#send-receipt-btn').addEventListener('click', async () => {
     show($('#pending-box'));
     hide($('#rejected-box'));
     hide($('#step-pay'));
+    hide($('#step-methods'));
+    hide($('#step-usdt'));
     hide($('#step-upload'));
     updateSteps(3);
     refreshIcons();
@@ -1980,7 +2340,6 @@ $('#send-receipt-btn').addEventListener('click', async () => {
 
 /* ============================================
    Live Ads Sync from Firebase (zexflix_ads)
-   1-2 ads: static square grid | 3+ ads: auto crossfade every 4s
    ============================================ */
 let adsRefListener = null;
 let adsListenerActive = false;
@@ -1995,49 +2354,26 @@ function renderAds(rawVal) {
   const section = $('#ads-section');
   const mount = $('#ads-mount');
   const countEl = $('#ads-count');
-
-  if (!rawVal || typeof rawVal !== 'object') {
-    hide(section);
-    mount.innerHTML = '';
-    return;
-  }
-
+  if (!rawVal || typeof rawVal !== 'object') { hide(section); mount.innerHTML = ''; return; }
   const ads = Object.values(rawVal)
     .filter(a => a && a.active !== false && (getAdImageSrc(a) || a.title || a.text))
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-  if (!ads.length) {
-    hide(section);
-    mount.innerHTML = '';
-    return;
-  }
-
+  if (!ads.length) { hide(section); mount.innerHTML = ''; return; }
   show(section);
   countEl.textContent = `${ads.length} ${ads.length === 1 ? 'إعلان' : 'إعلانات'}`;
-
   const buildOverlay = ad => {
     if (!ad.title && !ad.text) return '';
-    return `<div class="ad-overlay">
-      ${ad.title ? `<div class="ad-title">${escapeHtml(ad.title)}</div>` : ''}
-      ${ad.text ? `<div class="ad-text">${escapeHtml(ad.text)}</div>` : ''}
-    </div>`;
+    return `<div class="ad-overlay">${ad.title ? `<div class="ad-title">${escapeHtml(ad.title)}</div>` : ''}${ad.text ? `<div class="ad-text">${escapeHtml(ad.text)}</div>` : ''}</div>`;
   };
-
   if (ads.length <= 2) {
     mount.innerHTML = `<div class="ads-grid count-${ads.length}">` + ads.map(ad => {
       const tag = ad.linkUrl ? 'a' : 'div';
       const attrs = ad.linkUrl ? `href="${escapeHtml(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"` : '';
       const imgSrc = getAdImageSrc(ad);
-      return `<${tag} class="ad-tile" ${attrs}>
-        ${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}
-        ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">` : ''}
-        ${buildOverlay(ad)}
-      </${tag}>`;
+      return `<${tag} class="ad-tile" ${attrs}>${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">` : ''}${buildOverlay(ad)}</${tag}>`;
     }).join('') + `</div>`;
     return;
   }
-
-  // 3+ ads: animated square crossfade carousel every 4 seconds
   adIndex = 0;
   mount.innerHTML = `
     <div class="ads-carousel" id="ads-carousel">
@@ -2045,65 +2381,38 @@ function renderAds(rawVal) {
         const tag = ad.linkUrl ? 'a' : 'div';
         const attrs = ad.linkUrl ? `href="${escapeHtml(ad.linkUrl)}" target="_blank" rel="noopener noreferrer"` : '';
         const imgSrc = getAdImageSrc(ad);
-        return `<${tag} class="ad-slide ${idx === 0 ? 'active' : ''}" data-ad-idx="${idx}" ${attrs}>
-          ${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}
-          ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">` : ''}
-          ${buildOverlay(ad)}
-        </${tag}>`;
+        return `<${tag} class="ad-slide ${idx === 0 ? 'active' : ''}" data-ad-idx="${idx}" ${attrs}>${ad.badge ? `<span class="ad-badge">${escapeHtml(ad.badge)}</span>` : ''}${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(ad.title || 'إعلان Zexflix')}">` : ''}${buildOverlay(ad)}</${tag}>`;
       }).join('')}
-      <button type="button" class="ads-nav-btn prev" id="ad-prev" aria-label="السابق">
-        <i data-lucide="chevron-right" style="width:18px;height:18px;"></i>
-      </button>
-      <button type="button" class="ads-nav-btn next" id="ad-next" aria-label="التالي">
-        <i data-lucide="chevron-left" style="width:18px;height:18px;"></i>
-      </button>
+      <button type="button" class="ads-nav-btn prev" id="ad-prev" aria-label="السابق"><i data-lucide="chevron-right" style="width:18px;height:18px;"></i></button>
+      <button type="button" class="ads-nav-btn next" id="ad-next" aria-label="التالي"><i data-lucide="chevron-left" style="width:18px;height:18px;"></i></button>
     </div>
     <div class="ads-dots" id="ads-dots">
       ${ads.map((_, idx) => `<button type="button" class="ads-dot ${idx === 0 ? 'active' : ''}" data-dot="${idx}" aria-label="إعلان ${idx + 1}"></button>`).join('')}
-    </div>
-  `;
+    </div>`;
   refreshIcons();
-
   const setSlide = i => {
     adIndex = (i + ads.length) % ads.length;
-    mount.querySelectorAll('.ad-slide').forEach(el => {
-      el.classList.toggle('active', Number(el.dataset.adIdx) === adIndex);
-    });
-    mount.querySelectorAll('.ads-dot').forEach(el => {
-      el.classList.toggle('active', Number(el.dataset.dot) === adIndex);
-    });
+    mount.querySelectorAll('.ad-slide').forEach(el => { el.classList.toggle('active', Number(el.dataset.adIdx) === adIndex); });
+    mount.querySelectorAll('.ads-dot').forEach(el => { el.classList.toggle('active', Number(el.dataset.dot) === adIndex); });
   };
-
   $('#ad-prev').addEventListener('click', () => setSlide(adIndex - 1));
   $('#ad-next').addEventListener('click', () => setSlide(adIndex + 1));
-  mount.querySelectorAll('.ads-dot').forEach(btn => {
-    btn.addEventListener('click', () => setSlide(Number(btn.dataset.dot)));
-  });
-
+  mount.querySelectorAll('.ads-dot').forEach(btn => { btn.addEventListener('click', () => setSlide(Number(btn.dataset.dot))); });
   adTimer = setInterval(() => setSlide(adIndex + 1), 4000);
 }
 
 function attachAdsListener(forceRestart = false) {
   if (adsListenerActive && !forceRestart) return;
   const ref = db.ref('zexflix_ads');
-  if (adsRefListener) {
-    try { ref.off('value', adsRefListener); } catch {}
-    adsRefListener = null;
-  }
+  if (adsRefListener) { try { ref.off('value', adsRefListener); } catch {} adsRefListener = null; }
   adsListenerActive = true;
   adsRefListener = snap => renderAds(snap.val());
-  ref.on('value', adsRefListener, () => {
-    adsListenerActive = false;
-  });
+  ref.on('value', adsRefListener, () => { adsListenerActive = false; });
 }
-
 attachAdsListener();
 
 /* ============================================
    Live Subscription Plans Sync from Firebase (zexflix_plans)
-   - Featured plans (featured: true) appear ABOVE the default $4.00 card with discount styling.
-   - Regular custom plans appear BELOW the default $4.00 card.
-   - Exact same .vip-card design & colors.
    ============================================ */
 const SELECTED_PLAN_KEY = 'zex_selected_plan_v1';
 let plansRefListener = null;
@@ -2114,7 +2423,10 @@ function saveSelectedPlan(plan) {
     const data = {
       name: String((plan && plan.name) || 'Zexflix - 1 Month'),
       amount: String((plan && plan.amount) || '$4.00 USD'),
-      durationDays: Math.max(1, Number((plan && plan.durationDays) || 30))
+      period: String((plan && plan.period) || ((plan && plan.durationDays) ? `${plan.durationDays} يوماً` : 'اشتراك شهري')),
+      durationDays: Math.max(1, Number((plan && plan.durationDays) || 30)),
+      paymentUrl: String((plan && plan.paymentUrl) || DEFAULT_PAYPAL_URL).trim() || DEFAULT_PAYPAL_URL,
+      paymentMethod: String((plan && plan.paymentMethod) || '').trim()
     };
     sessionStorage.setItem(SELECTED_PLAN_KEY, JSON.stringify(data));
     localStorage.setItem(SELECTED_PLAN_KEY, JSON.stringify(data));
@@ -2124,9 +2436,28 @@ function saveSelectedPlan(plan) {
 function getSelectedPlan() {
   try {
     const raw = sessionStorage.getItem(SELECTED_PLAN_KEY) || localStorage.getItem(SELECTED_PLAN_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          name: parsed.name || 'Zexflix - 1 Month',
+          amount: parsed.amount || '$4.00 USD',
+          period: parsed.period || (parsed.durationDays ? `${parsed.durationDays} يوماً` : 'اشتراك شهري'),
+          durationDays: Math.max(1, Number(parsed.durationDays || 30)),
+          paymentUrl: parsed.paymentUrl || DEFAULT_PAYPAL_URL,
+          paymentMethod: parsed.paymentMethod || ''
+        };
+      }
+    }
   } catch {}
-  return { name: 'Zexflix - 1 Month', amount: '$4.00 USD', durationDays: 30 };
+  return {
+    name: 'Zexflix - 1 Month',
+    amount: '$4.00 USD',
+    period: 'اشتراك شهري',
+    durationDays: 30,
+    paymentUrl: DEFAULT_PAYPAL_URL,
+    paymentMethod: ''
+  };
 }
 
 function buildVipPlanCardHtml(plan, idx) {
@@ -2134,19 +2465,19 @@ function buildVipPlanCardHtml(plan, idx) {
   const priceText = String(plan.price || '$4.00').trim();
   const oldPriceText = String(plan.oldPrice || '').trim();
   const periodText = String(plan.period || (plan.durationDays ? `${plan.durationDays} يوماً` : 'اشتراك شهري')).trim();
-  const badgeText = String(plan.badge || (isFeatured ? 'خصم مميز' : 'اضغط للدفع الآمن')).trim();
-  const ctaText = String(plan.ctaText || 'الانتقال لبوابة الدفع').trim();
-  const payUrl = String(plan.paymentUrl || '#').trim();
+  const badgeText = String(plan.badge || (isFeatured ? 'خصم مميز' : 'اضغط لاختيار طريقة الدفع')).trim();
+  const ctaText = String(plan.ctaText || 'Visa • Mastercard • USDT').trim();
+  const payUrl = String(plan.paymentUrl || DEFAULT_PAYPAL_URL).trim();
   const planName = String(plan.name || `Zexflix - ${periodText}`).trim();
   const durationDays = Math.max(1, Number(plan.durationDays || 30));
   const chipId = `chipPlan_${idx}`;
-
   return `
-    <a href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer"
-       class="pay-card-link dynamic-plan-link"
+    <a href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="pay-card-link dynamic-plan-link"
        data-plan-name="${escapeHtml(planName)}"
        data-plan-amount="${escapeHtml(priceText)}"
-       data-plan-days="${durationDays}">
+       data-plan-period="${escapeHtml(periodText)}"
+       data-plan-days="${durationDays}"
+       data-plan-url="${escapeHtml(payUrl)}">
       <div class="vip-card ${isFeatured ? 'is-featured' : ''}">
         <div class="vip-card-glow"></div>
         <div class="vip-card-top">
@@ -2178,7 +2509,7 @@ function buildVipPlanCardHtml(plan, idx) {
         </div>
         <div class="vip-card-bottom">
           <span class="vip-cta-hint">
-            <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+            <i data-lucide="wallet" style="width:14px;height:14px;"></i>
             ${escapeHtml(ctaText)}
           </span>
           <div class="payment-logos" dir="ltr">
@@ -2187,64 +2518,58 @@ function buildVipPlanCardHtml(plan, idx) {
               <circle cx="11" cy="10" r="9" fill="#EB001B"/>
               <circle cx="21" cy="10" r="9" fill="#F79E1B" fill-opacity="0.9"/>
             </svg>
+            <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="20" fill="#26A17B"/>
+              <path d="M22.6 15.3v2.8c3.8.3 6.4 1.5 6.4 3 0 1.5-2.6 2.7-6.4 3v4.6h-5v-4.6c-3.8-.3-6.4-1.5-6.4-3 0-1.5 2.6-2.7 6.4-3v-2.8H11v-4h18v4h-6.4zm-2.6 7.7c3.2 0 5.8-.8 5.8-1.9 0-1.1-2.6-1.9-5.8-1.9-3.2 0-5.8.8-5.8 1.9 0 1.1 2.6 1.9 5.8 1.9z" fill="#fff"/>
+            </svg>
           </div>
         </div>
       </div>
-    </a>
-  `;
+    </a>`;
 }
 
 function renderDynamicPlans(rawVal) {
   const featuredMount = $('#featured-plans-mount');
   const extraMount = $('#extra-plans-mount');
   if (!featuredMount || !extraMount) return;
-
   if (!rawVal || typeof rawVal !== 'object') {
     featuredMount.innerHTML = '';
     extraMount.innerHTML = '';
     return;
   }
-
   const all = Object.values(rawVal)
     .filter(p => p && p.active !== false && p.paymentUrl && p.price)
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
   const featured = all.filter(p => Boolean(p.featured));
   const regular = all.filter(p => !p.featured);
-
   featuredMount.innerHTML = featured.map((p, i) => buildVipPlanCardHtml(p, `f${i}`)).join('');
   extraMount.innerHTML = regular.map((p, i) => buildVipPlanCardHtml(p, `r${i}`)).join('');
-
   document.querySelectorAll('.dynamic-plan-link').forEach(link => {
     link.addEventListener('click', e => {
+      e.preventDefault();
       saveSelectedPlan({
         name: link.dataset.planName,
         amount: link.dataset.planAmount,
-        durationDays: Number(link.dataset.planDays || 30)
+        period: link.dataset.planPeriod,
+        durationDays: Number(link.dataset.planDays || 30),
+        paymentUrl: link.dataset.planUrl || DEFAULT_PAYPAL_URL,
+        paymentMethod: ''
       });
-      handlePayLinkClick(e);
+      goToMethodsScreen();
     });
   });
-
   refreshIcons();
 }
 
 function attachPlansListener(forceRestart = false) {
   if (plansListenerActive && !forceRestart) return;
   const ref = db.ref('zexflix_plans');
-  if (plansRefListener) {
-    try { ref.off('value', plansRefListener); } catch {}
-    plansRefListener = null;
-  }
+  if (plansRefListener) { try { ref.off('value', plansRefListener); } catch {} plansRefListener = null; }
   plansListenerActive = true;
   plansRefListener = snap => renderDynamicPlans(snap.val());
-  ref.on('value', plansRefListener, () => {
-    plansListenerActive = false;
-  });
+  ref.on('value', plansRefListener, () => { plansListenerActive = false; });
 }
-
 attachPlansListener();
-
 refreshIcons();
 </script>
 </body>
