@@ -36,25 +36,37 @@
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
   width: 1280px;
   min-width: 1280px;
-  max-width: 1280px;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 1280px;
+  min-width: 1280px;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  position: relative;
 }
 
 /* Calm ambient aurora background */
 body::before {
   content: "";
   position: fixed;
-  inset: -30%;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   z-index: -1;
   pointer-events: none;
   background:
@@ -94,19 +106,27 @@ button, input, select { font-family: inherit; }
 /* ---------- Overlays (Auth / Sub / Password) ---------- */
 .overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
   z-index: 9000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(7, 9, 19, 0.92);
+  margin: 0;
+  background: rgba(7, 9, 19, 0.94);
   backdrop-filter: blur(14px);
 }
 
 .gate-card {
   width: 100%;
   max-width: 470px;
+  margin: auto;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 28px;
@@ -590,6 +610,38 @@ button, input, select { font-family: inherit; }
 .ctrl-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .time-readout { font-size: 0.82rem; font-weight: 800; color: var(--accent); direction: ltr; font-variant-numeric: tabular-nums; padding: 0 6px; }
 .seek-slider { width: 165px; accent-color: var(--primary); cursor: pointer; }
+.guest-sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(78, 205, 196, 0.08);
+  border: 1px solid rgba(78, 205, 196, 0.28);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.sync-hint-banner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(7, 9, 19, 0.82);
+  border: 1px solid rgba(78, 205, 196, 0.45);
+  color: #7ae5dd;
+  font-size: 0.78rem;
+  font-weight: 800;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
 
 .server-bar {
   display: flex;
@@ -785,17 +837,25 @@ button, input, select { font-family: inherit; }
 /* ---------- Modals ---------- */
 .modal {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
   z-index: 6000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(5, 7, 14, 0.84);
+  margin: 0;
+  background: rgba(5, 7, 14, 0.86);
   backdrop-filter: blur(10px);
 }
 .modal-inner {
   width: min(860px, 100%);
+  margin: auto;
   max-height: 84vh;
   overflow-y: auto;
   background: var(--bg-2);
@@ -1073,6 +1133,9 @@ button, input, select { font-family: inherit; }
               <small style="color:var(--muted);">سيُستأنف التشغيل عند الجميع بمجرد تشغيله من المضيف</small>
             </div>
 
+            <!-- Live Host Timestamp Hint (for cross-origin embeds) -->
+            <div id="sync-hint-banner" class="sync-hint-banner hidden"></div>
+
             <!-- Floating translucent messages at bottom of video -->
             <div id="video-danmaku" class="video-danmaku" aria-hidden="true"></div>
           </div>
@@ -1084,12 +1147,16 @@ button, input, select { font-family: inherit; }
                 <i data-lucide="pause" style="width:14px;height:14px;"></i>
                 <span id="lbl-playpause">إيقاف للجميع</span>
               </button>
-              <button type="button" id="btn-seek-back" class="btn hidden" style="padding:6px 11px;font-size:0.78rem;">-10ث</button>
-              <button type="button" id="btn-seek-fwd" class="btn hidden" style="padding:6px 11px;font-size:0.78rem;">+10ث</button>
+              <button type="button" id="btn-seek-back" class="btn" style="padding:6px 11px;font-size:0.78rem;">-10ث</button>
+              <button type="button" id="btn-seek-fwd" class="btn" style="padding:6px 11px;font-size:0.78rem;">+10ث</button>
               <input type="range" id="seek-slider" class="seek-slider hidden" min="0" max="100" value="0">
-              <span id="time-readout" class="time-readout hidden">00:00 / 00:00</span>
+              <span id="time-readout" class="time-readout">00:00</span>
             </div>
             <div class="ctrl-group">
+              <button type="button" id="btn-sync-now-all" class="btn violet" style="padding:6px 12px;font-size:0.78rem;" title="نقل الجميع إلى توقيتك الحالي">
+                <i data-lucide="refresh-ccw" style="width:13px;height:13px;"></i>
+                <span>مزامنة الجميع</span>
+              </button>
               <button type="button" id="btn-reload-all" class="btn" style="padding:6px 12px;font-size:0.78rem;">
                 <i data-lucide="rotate-cw" style="width:13px;height:13px;"></i>
                 <span>إعادة تحميل للجميع</span>
@@ -1099,6 +1166,19 @@ button, input, select { font-family: inherit; }
                 <span>انتهى؟ اختر فيلماً جديداً</span>
               </button>
             </div>
+          </div>
+
+          <!-- Guest Read-Only Sync Bar -->
+          <div id="guest-sync-bar" class="guest-sync-bar hidden">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="dot-active" id="guest-sync-dot"></span>
+              <span id="guest-sync-status">متزامن مع المضيف</span>
+              <span class="time-readout" id="guest-time-readout">00:00</span>
+            </div>
+            <button type="button" id="btn-guest-resync" class="btn accent" style="padding:5px 13px;font-size:0.76rem;">
+              <i data-lucide="refresh-ccw" style="width:13px;height:13px;"></i>
+              <span>مزامنة مع توقيت المضيف</span>
+            </button>
           </div>
 
           <!-- Servers Bar -->
@@ -1276,7 +1356,7 @@ button, input, select { font-family: inherit; }
   }
 
   /* ---------- Exact Streaming Server URLs (MATCHES movis.html) ---------- */
-  function getEmbedServerUrl(item, season = 1, episode = 1, serverOverride = null) {
+  function getEmbedServerUrl(item, season = 1, episode = 1, serverOverride = null, startSec = 0) {
     if (!item) return '';
     const srv = serverOverride || 'bingeapi';
     const tmdbId = item.tmdbId || item.id;
@@ -1285,10 +1365,16 @@ button, input, select { font-family: inherit; }
 
     const s = Math.max(1, parseInt(season, 10) || 1);
     const ep = Math.max(1, parseInt(episode, 10) || 1);
+    const st = Math.max(0, Math.floor(Number(startSec) || 0));
     const subLang = IS_ARABIC_DEVICE ? 'ara' : 'eng';
     const isTv = item.mediaType === 'tv';
 
-    if (srv === 'vidlink') return isTv ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true` : `https://vidlink.pro/movie/${tmdbId}?autoplay=true`;
+    if (srv === 'vidlink') {
+      const startParam = st > 3 ? `&startAt=${st}` : '';
+      return isTv
+        ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true${startParam}`
+        : `https://vidlink.pro/movie/${tmdbId}?autoplay=true${startParam}`;
+    }
     if (srv === 'vidsrc') return isTv ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}` : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}`;
     if (srv === 'multiembed') return isTv ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}` : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
     return isTv
@@ -1354,7 +1440,53 @@ button, input, select { font-family: inherit; }
   let isHost = false;
   let lastPlayerSig = '';
   let lastReloadNonce = 0;
+  let lastSyncNonce = 0;
   let lastRelatedSig = '';
+  let localSyncTimer = null;
+  let lastHostMsgPush = 0;
+
+  function computeExpectedTime(pb) {
+    if (!pb) return 0;
+    const base = Math.max(0, Number(pb.time) || 0);
+    if (pb.state !== 'playing') return base;
+    const upd = Number(pb.updatedAt) || serverNow();
+    const elapsed = Math.max(0, (serverNow() - upd) / 1000);
+    return base + elapsed;
+  }
+
+  function startLocalSyncClock() {
+    if (localSyncTimer) clearInterval(localSyncTimer);
+    localSyncTimer = setInterval(() => {
+      if (!currentRoomData || !currentRoomData.playback) return;
+      const pb = currentRoomData.playback;
+      const isMp4 = Boolean(currentRoomData.movie && currentRoomData.movie.playType === 'mp4' && currentRoomData.movie.videoUrl);
+      const t = isMp4 && vidEl && !vidEl.classList.contains('hidden') && vidEl.duration
+        ? vidEl.currentTime
+        : computeExpectedTime(pb);
+
+      const txt = isMp4 && vidEl && vidEl.duration ? `${fmtTime(t)} / ${fmtTime(vidEl.duration)}` : fmtTime(t);
+      if ($('#time-readout')) $('#time-readout').textContent = txt;
+      if ($('#guest-time-readout')) $('#guest-time-readout').textContent = fmtTime(t);
+      if ($('#guest-sync-status')) {
+        $('#guest-sync-status').textContent = pb.state === 'paused' ? 'أوقف المضيف العرض مؤقتاً' : 'المضيف يشاهد الآن';
+      }
+      if ($('#guest-sync-dot')) {
+        $('#guest-sync-dot').className = pb.state === 'paused' ? 'dot-away' : 'dot-active';
+      }
+
+      const hint = $('#sync-hint-banner');
+      if (hint && !isHost && !isMp4 && currentRoomData.movie) {
+        if (pb.state === 'playing' && t > 2) {
+          hint.textContent = `توقيت المضيف: ${fmtTime(t)}`;
+          show(hint);
+        } else {
+          hide(hint);
+        }
+      } else if (hint) {
+        hide(hint);
+      }
+    }, 1000);
+  }
   let roomJoinedAt = 0;
   let danmakuEnabled = true;
   let emptyCleanupTimer = null;
@@ -1620,6 +1752,7 @@ button, input, select { font-family: inherit; }
     if (membersRef) { membersRef.off(); membersRef = null; }
     if (msgsRef) { msgsRef.off(); msgsRef = null; }
     if (connRef) { connRef.off(); connRef = null; }
+    if (localSyncTimer) { clearInterval(localSyncTimer); localSyncTimer = null; }
     if (myMemberRef) {
       myMemberRef.remove().then(() => {
         if (isLeaving && leavingRoomId) scheduleEmptyRoomCheck(leavingRoomId, 0);
@@ -1746,12 +1879,14 @@ button, input, select { font-family: inherit; }
       show($('#host-badge')); hide($('#guest-badge'));
       show($('#btn-open-search')); show($('#btn-privacy-settings')); show($('#btn-close-room'));
       show($('#host-controls-bar'));
+      hide($('#guest-sync-bar'));
       hide($('#guest-lock-shield'));
       document.querySelectorAll('#room-server-bar .srv-btn').forEach(b => b.disabled = false);
     } else {
       hide($('#host-badge')); show($('#guest-badge'));
       hide($('#btn-open-search')); hide($('#btn-privacy-settings')); hide($('#btn-close-room'));
       hide($('#host-controls-bar'));
+      show($('#guest-sync-bar'));
       show($('#guest-lock-shield'));
       document.querySelectorAll('#room-server-bar .srv-btn').forEach(b => b.disabled = true);
     }
@@ -1792,12 +1927,9 @@ button, input, select { font-family: inherit; }
       if (lblPP) lblPP.textContent = 'إيقاف للجميع';
     }
 
-    // MP4 host-only seek controls
-    if (isMp4) {
-      show($('#btn-seek-back')); show($('#btn-seek-fwd')); show($('#seek-slider')); show($('#time-readout'));
-    } else {
-      hide($('#btn-seek-back')); hide($('#btn-seek-fwd')); hide($('#seek-slider')); hide($('#time-readout'));
-    }
+    // Seek controls: slider only for direct MP4, -10/+10 and live time always available to host
+    show($('#btn-seek-back')); show($('#btn-seek-fwd')); show($('#time-readout'));
+    if (isMp4) show($('#seek-slider')); else hide($('#seek-slider'));
 
     const iframe = $('#room-iframe');
     const vid = $('#room-video');
@@ -1817,19 +1949,26 @@ button, input, select { font-family: inherit; }
         vid.load();
         extBtn.href = m.videoUrl; show(extBtn);
       }
-      if (typeof pb.time === 'number' && Math.abs((vid.currentTime || 0) - pb.time) > 2.2) {
+      const expectedT = computeExpectedTime(pb);
+      if (!isHost && Math.abs((vid.currentTime || 0) - expectedT) > 1.8) {
+        try { vid.currentTime = expectedT; } catch (_) {}
+      } else if (isHost && typeof pb.time === 'number' && pb.syncNonce && pb.syncNonce !== lastSyncNonce) {
+        lastSyncNonce = pb.syncNonce;
         try { vid.currentTime = pb.time; } catch (_) {}
       }
       if (isPaused) vid.pause();
       else vid.play().catch(() => {});
     } else {
-      if (sig !== lastPlayerSig || reloadNonce !== lastReloadNonce) {
+      const syncChanged = Boolean(pb.syncNonce && pb.syncNonce !== lastSyncNonce);
+      if (sig !== lastPlayerSig || reloadNonce !== lastReloadNonce || (!isHost && syncChanged && srv === 'vidlink')) {
         lastPlayerSig = sig;
         lastReloadNonce = reloadNonce;
+        if (pb.syncNonce) lastSyncNonce = pb.syncNonce;
         hide(vid); vid.pause(); hide($('#guest-lock-shield'));
         show(iframe);
         if (hasTmdb) show($('#room-server-bar')); else hide($('#room-server-bar'));
-        const url = getEmbedServerUrl(m, s, ep, srv);
+        const startT = computeExpectedTime(pb);
+        const url = getEmbedServerUrl(m, s, ep, srv, startT);
         if (url) {
           if (dbg) dbg.textContent = `السيرفر: ${srv.toUpperCase()} • ID: ${m.tmdbId || m.id || '—'}`;
           show(pLoad);
@@ -1943,6 +2082,7 @@ button, input, select { font-family: inherit; }
       createdAt: firebase.database.ServerValue.TIMESTAMP
     }).catch(() => {});
 
+    startLocalSyncClock();
     refreshIcons();
   }
 
@@ -2003,29 +2143,114 @@ button, input, select { font-family: inherit; }
   });
 
   /* ---------- Host Control Events ---------- */
+  function getCurrentHostTime() {
+    if (!vidEl.classList.contains('hidden')) return Math.max(0, vidEl.currentTime || 0);
+    return currentRoomData && currentRoomData.playback ? computeExpectedTime(currentRoomData.playback) : 0;
+  }
+
   $('#btn-sync-playpause').addEventListener('click', () => {
     if (!isHost || !currentRoomId || !currentRoomData) return;
     const curState = (currentRoomData.playback && currentRoomData.playback.state) || 'playing';
     const nextState = curState === 'paused' ? 'playing' : 'paused';
+    const nowT = getCurrentHostTime();
     db.ref(`zexflix_rooms/${currentRoomId}/playback`).set({
       state: nextState,
-      time: vidEl.classList.contains('hidden') ? 0 : (vidEl.currentTime || 0),
+      time: nowT,
+      syncNonce: Date.now(),
       updatedAt: firebase.database.ServerValue.TIMESTAMP
     }).catch(() => {});
+    toast(nextState === 'paused' ? 'تم إيقاف الفيديو عند الجميع' : 'تم استئناف التشغيل عند الجميع');
   });
 
   $('#btn-seek-back').addEventListener('click', () => {
-    if (!isHost || !currentRoomId) return;
-    const nextT = Math.max(0, (vidEl.currentTime || 0) - 10);
-    vidEl.currentTime = nextT;
-    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({ time: nextT, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+    if (!isHost || !currentRoomId || !currentRoomData) return;
+    const nextT = Math.max(0, getCurrentHostTime() - 10);
+    if (!vidEl.classList.contains('hidden')) vidEl.currentTime = nextT;
+    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({
+      time: nextT,
+      syncNonce: Date.now(),
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+    toast(`رجوع -10ث (${fmtTime(nextT)})`);
   });
 
   $('#btn-seek-fwd').addEventListener('click', () => {
-    if (!isHost || !currentRoomId) return;
-    const nextT = Math.min(vidEl.duration || 99999, (vidEl.currentTime || 0) + 10);
-    vidEl.currentTime = nextT;
-    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({ time: nextT, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+    if (!isHost || !currentRoomId || !currentRoomData) return;
+    const maxDur = !vidEl.classList.contains('hidden') && vidEl.duration ? vidEl.duration : 99999;
+    const nextT = Math.min(maxDur, getCurrentHostTime() + 10);
+    if (!vidEl.classList.contains('hidden')) vidEl.currentTime = nextT;
+    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({
+      time: nextT,
+      syncNonce: Date.now(),
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+    toast(`تقديم +10ث (${fmtTime(nextT)})`);
+  });
+
+  $('#btn-sync-now-all').addEventListener('click', () => {
+    if (!isHost || !currentRoomId || !currentRoomData) return;
+    const nowT = getCurrentHostTime();
+    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({
+      state: (currentRoomData.playback && currentRoomData.playback.state) || 'playing',
+      time: nowT,
+      syncNonce: Date.now(),
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
+    }).catch(() => {});
+    toast(`تمت مزامنة توقيت الجميع عند ${fmtTime(nowT)}`);
+  });
+
+  $('#btn-guest-resync').addEventListener('click', () => {
+    if (!currentRoomData || !currentRoomData.movie) return;
+    const pb = currentRoomData.playback || { state: 'playing', time: 0 };
+    const targetT = computeExpectedTime(pb);
+    const isMp4 = Boolean(currentRoomData.movie.playType === 'mp4' && currentRoomData.movie.videoUrl);
+    if (isMp4) {
+      try { vidEl.currentTime = targetT; } catch (_) {}
+      if (pb.state === 'paused') vidEl.pause();
+      else vidEl.play().catch(() => {});
+    } else {
+      const m = currentRoomData.movie;
+      const srv = currentRoomData.server || 'bingeapi';
+      const s = Math.max(1, parseInt(currentRoomData.season, 10) || 1);
+      const ep = Math.max(1, parseInt(currentRoomData.episode, 10) || 1);
+      const url = getEmbedServerUrl(m, s, ep, srv, targetT);
+      setEmbedIframeSrc(url);
+    }
+    toast(`تمت المزامنة مع المضيف عند ${fmtTime(targetT)}`);
+  });
+
+  /* Listen to postMessage events emitted by embed players (e.g. VidLink PLAYER_EVENT) */
+  window.addEventListener('message', (event) => {
+    if (!isHost || !currentRoomId || !currentRoomData || !event || !event.data) return;
+    let payload = event.data;
+    if (typeof payload === 'string') {
+      try { payload = JSON.parse(payload); } catch (_) { return; }
+    }
+    if (!payload || typeof payload !== 'object') return;
+    const d = payload.type === 'PLAYER_EVENT' && payload.data ? payload.data : payload;
+    const evType = String(d.event || d.type || '').toLowerCase();
+    const curT = Number(d.currentTime ?? d.time);
+    const now = Date.now();
+
+    if (evType === 'pause' || evType === 'play' || evType === 'seeked') {
+      if (now - lastHostMsgPush < 600) return;
+      lastHostMsgPush = now;
+      const updateObj = {
+        updatedAt: firebase.database.ServerValue.TIMESTAMP,
+        syncNonce: now
+      };
+      if (evType === 'pause') updateObj.state = 'paused';
+      if (evType === 'play') updateObj.state = 'playing';
+      if (!Number.isNaN(curT) && curT >= 0) updateObj.time = curT;
+      db.ref(`zexflix_rooms/${currentRoomId}/playback`).update(updateObj).catch(() => {});
+    } else if (evType === 'timeupdate' && !Number.isNaN(curT) && curT > 0 && now - lastHostMsgPush > 5000) {
+      lastHostMsgPush = now;
+      db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({
+        state: 'playing',
+        time: curT,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      }).catch(() => {});
+    }
   });
 
   $('#seek-slider').addEventListener('change', (e) => {
