@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2519,6 +2518,117 @@ body.dark .sd-legal-btn {
 body.dark .sd-legal-sub {
   color: var(--clr-text-muted-dark);
 }
+
+.zex-help-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 10, 22, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 9600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.zex-help-modal-backdrop.hidden { display: none !important; }
+.zex-help-modal {
+  width: 100%;
+  max-width: 490px;
+  background: var(--clr-surface);
+  color: var(--clr-text);
+  border: 1px solid var(--clr-border);
+  border-radius: 22px;
+  padding: 24px 22px 20px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+  animation: fadeUp 0.24s ease;
+}
+body.dark .zex-help-modal {
+  background: var(--clr-surface-dark);
+  color: var(--clr-text-dark);
+  border-color: var(--clr-border-dark);
+}
+.zex-help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.zex-help-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.zex-help-alert {
+  background: rgba(255, 107, 107, 0.12);
+  border: 1px solid rgba(255, 107, 107, 0.34);
+  color: inherit;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.zex-help-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zex-help-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+body.dark .zex-help-steps li {
+  background: var(--clr-bg-dark);
+  border-color: var(--clr-border-dark);
+}
+.zex-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--clr-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.zex-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 107, 107, 0.45);
+  background: rgba(255, 107, 107, 0.14);
+  color: var(--clr-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.zex-help-btn:hover {
+  background: var(--clr-primary);
+  color: #fff;
+}
+
 </style>
 </head>
 <body>
@@ -3045,11 +3155,17 @@ body.dark .sd-legal-sub {
         </div>
 
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
-          <div class="controls-group" style="flex-wrap:wrap;">
-            <span style="font-size:0.86rem;font-weight:700;">المشغّل الحالي:</span>
+          <div class="controls-group" id="dynamic-server-buttons" style="flex-wrap:wrap;gap:6px;">
+            <span style="font-size:0.86rem;font-weight:700;">المشغّل:</span>
             <span id="active-player-label" class="server-btn active" style="cursor:default;">Zexflix Player</span>
           </div>
-          <small id="active-player-note" style="font-size:0.78rem;opacity:0.75;">يتم تحديث المشغّل تلقائياً من لوحة التحكم</small>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <small id="active-player-note" style="font-size:0.78rem;opacity:0.78;">إذا لم يعمل المشغّل معك، بدّل إلى المشغّل الآخر</small>
+            <button type="button" id="player-help-btn" class="zex-help-btn" title="تعليمات تشغيل المشغّل">
+              <i data-lucide="help-circle" style="width:14px;height:14px;"></i>
+              <span>المشغّل لا يعمل؟</span>
+            </button>
+          </div>
         </div>
 
         <div id="player-episodes-panel" class="ep-panel hidden"></div>
@@ -3197,46 +3313,102 @@ function getBingeEmbedUrl(item, season = 1, episode = 1) {
     .replace(/\{e\}|\{ep\}|\{episode\}|\$\{ep\}/gi, String(ep));
 }
 
+let dynamicPlayerSlots = [dynamicPlayerConfig];
+let activePlayerSlotIdx = 0;
+
+function normalizeRemoteSlot(obj) {
+  if (!obj || typeof obj !== 'object' || !obj.movieTemplate) return null;
+  return {
+    name: String(obj.name || 'Zexflix Player').trim(),
+    movieTemplate: String(obj.movieTemplate || '').trim(),
+    tvTemplate: String(obj.tvTemplate || '').trim(),
+    allow: String(obj.allow || DEFAULT_PLAYER_CONFIG.allow).trim(),
+    referrerPolicy: String(obj.referrerPolicy || 'origin').trim(),
+    sandbox: String(obj.sandbox || '').trim(),
+    note: String(obj.note || '').trim(),
+    updatedAt: Number(obj.updatedAt || Date.now())
+  };
+}
+
+function switchDynamicPlayerSlot(idx) {
+  if (!dynamicPlayerSlots[idx]) return;
+  activePlayerSlotIdx = idx;
+  dynamicPlayerConfig = dynamicPlayerSlots[idx];
+  syncServerButtons();
+  const iframe = $('#embed-frame');
+  if (iframe && !activeEmbedUrl.includes('youtube.com/embed') && !activeEmbedUrl.includes('archive.org/embed')) {
+    applyDynamicPlayerAttributes(iframe, dynamicPlayerConfig);
+  }
+  if (activePlayerItem && activePlayerItem.tmdbId) {
+    const playerScreen = $('#player-screen');
+    if (playerScreen && !playerScreen.classList.contains('hidden')) {
+      const s = activePlayerItem.season || 1;
+      const ep = activePlayerItem.episode || 1;
+      setEmbedIframeSrc(getBingeEmbedUrl(activePlayerItem, s, ep));
+      toast(IS_ARABIC_DEVICE ? `تم التبديل إلى ${dynamicPlayerConfig.name}` : `Switched to ${dynamicPlayerConfig.name}`);
+    }
+  }
+}
+
 function syncServerButtons() {
-  const lbl = $('#active-player-label');
+  const wrap = $('#dynamic-server-buttons');
   const note = $('#active-player-note');
-  if (lbl) lbl.textContent = (dynamicPlayerConfig && dynamicPlayerConfig.name) ? dynamicPlayerConfig.name : 'Zexflix Player';
+  if (wrap) {
+    wrap.innerHTML = '';
+    const title = document.createElement('span');
+    title.style.cssText = 'font-size:0.86rem;font-weight:700;';
+    title.textContent = dynamicPlayerSlots.length > 1 ? 'اختر المشغّل:' : 'المشغّل الحالي:';
+    wrap.appendChild(title);
+
+    dynamicPlayerSlots.forEach((slot, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'server-btn' + (idx === activePlayerSlotIdx ? ' active' : '');
+      btn.textContent = slot.name || `مشغّل ${idx + 1}`;
+      if (dynamicPlayerSlots.length > 1) {
+        btn.addEventListener('click', () => {
+          if (idx !== activePlayerSlotIdx) switchDynamicPlayerSlot(idx);
+        });
+      } else {
+        btn.style.cursor = 'default';
+      }
+      wrap.appendChild(btn);
+    });
+  }
   if (note) {
     note.textContent = (dynamicPlayerConfig && dynamicPlayerConfig.note)
       ? dynamicPlayerConfig.note
-      : 'يتم تحديث المشغّل تلقائياً من لوحة التحكم';
+      : (dynamicPlayerSlots.length > 1 ? 'إذا لم يعمل المشغّل، اضغط على المشغّل الآخر للتبديل' : 'إذا لم يعمل المشغّل، اضغط على زر «المشغّل لا يعمل؟»');
   }
 }
 
 window.zexApplyRemotePlayerConfig = function (remoteCfg) {
-  if (!remoteCfg || typeof remoteCfg !== 'object' || !remoteCfg.movieTemplate) return;
-  const nextCfg = {
-    name: String(remoteCfg.name || 'Zexflix Player').trim(),
-    movieTemplate: String(remoteCfg.movieTemplate || '').trim(),
-    tvTemplate: String(remoteCfg.tvTemplate || '').trim(),
-    allow: String(remoteCfg.allow || DEFAULT_PLAYER_CONFIG.allow).trim(),
-    referrerPolicy: String(remoteCfg.referrerPolicy || 'origin').trim(),
-    sandbox: String(remoteCfg.sandbox || '').trim(),
-    note: String(remoteCfg.note || '').trim(),
-    updatedAt: Number(remoteCfg.updatedAt || Date.now())
-  };
+  if (!remoteCfg || typeof remoteCfg !== 'object') return;
+  const p1 = normalizeRemoteSlot(remoteCfg.player1) || normalizeRemoteSlot(remoteCfg);
+  const p2 = normalizeRemoteSlot(remoteCfg.player2);
+  if (!p1) return;
 
-  const prevUpdated = Number(dynamicPlayerConfig.updatedAt || 0);
-  const changed = nextCfg.movieTemplate !== dynamicPlayerConfig.movieTemplate
-    || nextCfg.tvTemplate !== dynamicPlayerConfig.tvTemplate
-    || nextCfg.allow !== dynamicPlayerConfig.allow
-    || nextCfg.referrerPolicy !== dynamicPlayerConfig.referrerPolicy
-    || nextCfg.sandbox !== dynamicPlayerConfig.sandbox
-    || nextCfg.name !== dynamicPlayerConfig.name
-    || nextCfg.updatedAt !== prevUpdated;
+  const nextSlots = p2 ? [p1, p2] : [p1];
+  const prevActive = dynamicPlayerConfig || DEFAULT_PLAYER_CONFIG;
+  if (activePlayerSlotIdx >= nextSlots.length) activePlayerSlotIdx = 0;
 
-  dynamicPlayerConfig = nextCfg;
-  try { localStorage.setItem(PLAYER_CFG_CACHE_KEY, JSON.stringify(nextCfg)); } catch {}
+  const nextActive = nextSlots[activePlayerSlotIdx];
+  const changed = nextActive.movieTemplate !== prevActive.movieTemplate
+    || nextActive.tvTemplate !== prevActive.tvTemplate
+    || nextActive.allow !== prevActive.allow
+    || nextActive.referrerPolicy !== prevActive.referrerPolicy
+    || nextActive.sandbox !== prevActive.sandbox
+    || nextActive.name !== prevActive.name
+    || Number(nextActive.updatedAt || 0) !== Number(prevActive.updatedAt || 0);
+
+  dynamicPlayerSlots = nextSlots;
+  dynamicPlayerConfig = nextActive;
+  try { localStorage.setItem(PLAYER_CFG_CACHE_KEY, JSON.stringify({ ...p1, player1: p1, ...(p2 ? { player2: p2 } : {}) })); } catch {}
   syncServerButtons();
 
   const iframe = $('#embed-frame');
   if (iframe && !activeEmbedUrl.includes('youtube.com/embed') && !activeEmbedUrl.includes('archive.org/embed')) {
-    applyDynamicPlayerAttributes(iframe, nextCfg);
+    applyDynamicPlayerAttributes(iframe, nextActive);
   }
 
   if (changed && activePlayerItem && activePlayerItem.tmdbId) {
@@ -3246,7 +3418,7 @@ window.zexApplyRemotePlayerConfig = function (remoteCfg) {
       const ep = activePlayerItem.episode || 1;
       const nextUrl = getBingeEmbedUrl(activePlayerItem, s, ep);
       setEmbedIframeSrc(nextUrl);
-      toast(IS_ARABIC_DEVICE ? `تم تحديث المشغّل إلى ${nextCfg.name}` : `Player updated to ${nextCfg.name}`);
+      toast(IS_ARABIC_DEVICE ? `تم تحديث المشغّل إلى ${nextActive.name}` : `Player updated to ${nextActive.name}`);
     }
   }
 };
@@ -5225,6 +5397,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const helpBtn = $('#player-help-btn');
+  const helpBackdrop = $('#zex-help-modal-backdrop');
+  const helpClose = $('#zex-help-close');
+  const helpOk = $('#zex-help-ok');
+  const openHelpModal = () => { if (helpBackdrop) helpBackdrop.classList.remove('hidden'); refreshIcons(); };
+  const closeHelpModal = () => { if (helpBackdrop) helpBackdrop.classList.add('hidden'); };
+  if (helpBtn) helpBtn.addEventListener('click', openHelpModal);
+  if (helpClose) helpClose.addEventListener('click', closeHelpModal);
+  if (helpOk) helpOk.addEventListener('click', closeHelpModal);
+  if (helpBackdrop) {
+    helpBackdrop.addEventListener('click', (e) => {
+      if (e.target === helpBackdrop) closeHelpModal();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && helpBackdrop && !helpBackdrop.classList.contains('hidden')) {
+      closeHelpModal();
+    }
+  });
+
   const loadPlayerEpisode = (season, episode) => {
     const item = activePlayerItem;
     if (!item || !item.tmdbId || item.mediaType !== 'tv') return;
@@ -6251,6 +6443,44 @@ document.addEventListener('DOMContentLoaded', () => {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
   </button>
   <div id="zex-float-caption" class="zex-float-caption"></div>
+</div>
+
+
+<!-- Player Help Instructions Modal -->
+<div id="zex-help-modal-backdrop" class="zex-help-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="zex-help-title">
+  <div class="zex-help-modal">
+    <div class="zex-help-head">
+      <h3 id="zex-help-title">
+        <i data-lucide="help-circle" style="width:20px;height:20px;color:var(--clr-primary);"></i>
+        <span>المشغّل لا يعمل؟ إليك الحل</span>
+      </h3>
+      <button type="button" id="zex-help-close" class="btn icon-only" style="width:36px;height:36px;" title="إغلاق">
+        <i data-lucide="x" style="width:17px;height:17px;"></i>
+      </button>
+    </div>
+    <div class="zex-help-alert">
+      <strong>تنبيه مهم:</strong> قد يكون هناك <strong>حجب أو تقييد على شبكتك</strong> لبعض السيرفرات، مما يسبب توقف المشغّل أو بقاء علامة التحميل تدور.
+    </div>
+    <ul class="zex-help-steps">
+      <li>
+        <span class="zex-step-num">1</span>
+        <span>اضغط على <strong>المشغّل الآخر</strong> في الأعلى (إن كان هناك أكثر من مشغّل متاح) لتشغيل الفيلم أو المسلسل على سيرفر بديل.</span>
+      </li>
+      <li>
+        <span class="zex-step-num">2</span>
+        <span>اضغط على زر <strong>«إعادة تحميل المشغّل»</strong> أعلى الفيديو وانتظر عدة ثوانٍ حتى يبدأ البث.</span>
+      </li>
+      <li>
+        <span class="zex-step-num">3</span>
+        <span>إذا استمر التوقف بسبب حجب الشبكة، جرّب التبديل إلى شبكة إنترنت أخرى أو استخدام بيانات الهاتف لتجاوز الحجب.</span>
+      </li>
+      <li>
+        <span class="zex-step-num">4</span>
+        <span>بالنسبة للأفلام الجديدة جداً التي ما زالت في صالات السينما، قد لا تتوفر لها نسخة بث رقمية بعد.</span>
+      </li>
+    </ul>
+    <button type="button" id="zex-help-ok" class="btn primary" style="width:100%;">فهمت، إغلاق</button>
+  </div>
 </div>
 
 </body>
