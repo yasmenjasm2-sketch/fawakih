@@ -3030,7 +3030,7 @@ body { font-size: 16px; }
 
         <div class="video-frame" id="video-frame-box">
           <video id="movie-player" controls playsinline webkit-playsinline preload="metadata"></video>
-          <iframe id="embed-frame" title="VidCore player" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="embed-frame" title="VidCore player" class="hidden" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
 
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
