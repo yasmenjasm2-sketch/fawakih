@@ -3,7 +3,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=1280, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0d19">
 <title>Zexflix Watch Party — شاهد مع صديقك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,21 +15,22 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root {
-  --bg: #0b0d19;
-  --bg-2: #121528;
-  --card: rgba(20, 24, 44, 0.9);
-  --surface: rgba(255, 255, 255, 0.05);
-  --surface-hover: rgba(255, 255, 255, 0.09);
+  --bg: #080a14;
+  --bg-2: #101426;
+  --card: rgba(18, 22, 42, 0.88);
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-hover: rgba(255, 255, 255, 0.1);
   --border: rgba(255, 255, 255, 0.1);
   --primary: #ff6b6b;
   --primary-2: #ff8e53;
   --accent: #4ecdc4;
+  --violet: #a855f7;
   --gold: #f59e0b;
   --emerald: #10b981;
   --text: #f3f5fc;
   --muted: #98a0be;
   --font: 'Cairo', system-ui, -apple-system, sans-serif;
-  --radius: 18px;
+  --radius: 20px;
 }
 
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,14 +38,46 @@
 html, body {
   margin: 0;
   padding: 0;
+  min-width: 1280px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 12% 10%, rgba(255, 107, 107, 0.16), transparent 40%),
-    radial-gradient(circle at 88% 85%, rgba(78, 205, 196, 0.14), transparent 42%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Soft calm ambient background animation */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 107, 107, 0.14), transparent 36%),
+    radial-gradient(circle at 82% 24%, rgba(168, 85, 247, 0.11), transparent 38%),
+    radial-gradient(circle at 72% 84%, rgba(78, 205, 196, 0.12), transparent 40%);
+  animation: ambientDrift 22s ease-in-out infinite alternate;
+}
+
+@keyframes ambientDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-2%, 2.5%, 0) scale(1.06); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.25); }
 }
 
 a { color: inherit; text-decoration: none; }
@@ -58,52 +92,53 @@ button, input, select { font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px;
   background:
-    radial-gradient(circle at 20% 20%, rgba(255, 107, 107, 0.18), transparent 45%),
-    radial-gradient(circle at 80% 80%, rgba(78, 205, 196, 0.16), transparent 45%),
-    var(--bg);
+    radial-gradient(circle at 20% 20%, rgba(255, 107, 107, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(78, 205, 196, 0.14), transparent 45%),
+    rgba(8, 10, 20, 0.96);
+  backdrop-filter: blur(12px);
 }
 
 .gate-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   background: var(--card);
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
   border: 1px solid var(--border);
-  border-radius: 26px;
-  padding: 34px 26px;
+  border-radius: 28px;
+  padding: 36px 28px;
   text-align: center;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gate-logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
-  margin: 0 auto 16px;
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  margin: 0 auto 18px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  box-shadow: 0 10px 28px rgba(255, 107, 107, 0.38);
+  box-shadow: 0 12px 30px rgba(255, 107, 107, 0.35);
 }
 .gate-logo img { width: 100%; height: 100%; object-fit: cover; }
 
-.gate-title { margin: 0 0 8px; font-size: 1.5rem; font-weight: 900; }
-.gate-sub { margin: 0 0 22px; font-size: 0.94rem; color: var(--muted); line-height: 1.7; }
+.gate-title { margin: 0 0 8px; font-size: 1.55rem; font-weight: 900; }
+.gate-sub { margin: 0 0 22px; font-size: 0.95rem; color: var(--muted); line-height: 1.7; }
 
 .spinner {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 107, 107, 0.22);
+  border: 3px solid rgba(255, 107, 107, 0.2);
   border-top-color: var(--primary);
   animation: spin 0.78s linear infinite;
   margin: 0 auto 16px;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 .google-btn {
   width: 100%;
@@ -111,18 +146,18 @@ button, input, select { font-family: inherit; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 13px 20px;
+  padding: 14px 20px;
   border-radius: 999px;
   border: none;
   background: #fff;
   color: #1f2937;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.26);
-  transition: transform 0.18s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.google-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34); }
+.google-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38); }
 .google-btn:disabled { opacity: 0.65; cursor: wait; }
 
 .user-mini {
@@ -144,7 +179,7 @@ button, input, select { font-family: inherit; }
   border: 2px solid var(--primary);
   flex-shrink: 0;
 }
-.user-mini strong { display: block; font-size: 0.95rem; }
+.user-mini strong { display: block; font-size: 0.96rem; }
 .user-mini small { display: block; font-size: 0.8rem; color: var(--muted); direction: ltr; text-align: right; }
 
 .status-box {
@@ -172,29 +207,41 @@ button, input, select { font-family: inherit; }
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   white-space: nowrap;
 }
 .btn:hover { background: var(--surface-hover); transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
+.btn:active { transform: translateY(0); }
 .btn.primary {
   background: linear-gradient(135deg, var(--primary), var(--primary-2));
   color: #fff;
   border: none;
-  box-shadow: 0 8px 22px rgba(255, 107, 107, 0.34);
+  box-shadow: 0 8px 22px rgba(255, 107, 107, 0.3);
 }
+.btn.primary:hover { box-shadow: 0 10px 26px rgba(255, 107, 107, 0.42); }
 .btn.accent {
-  background: rgba(78, 205, 196, 0.16);
+  background: rgba(78, 205, 196, 0.14);
   color: #7ae5dd;
-  border-color: rgba(78, 205, 196, 0.38);
+  border-color: rgba(78, 205, 196, 0.35);
+}
+.btn.violet {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(255, 107, 107, 0.2));
+  color: #f3e8ff;
+  border-color: rgba(168, 85, 247, 0.45);
 }
 .btn.danger {
-  background: rgba(239, 68, 68, 0.15);
+  background: rgba(239, 68, 68, 0.14);
   color: #fca5a5;
   border-color: rgba(239, 68, 68, 0.35);
 }
 .btn.icon-only { width: 40px; height: 40px; padding: 0; }
+.btn.active-toggle {
+  background: rgba(78, 205, 196, 0.2);
+  color: #7ae5dd;
+  border-color: rgba(78, 205, 196, 0.45);
+}
 
-/* ---------- Header ---------- */
+/* ---------- Header (Desktop Fixed) ---------- */
 .topbar {
   position: sticky;
   top: 0;
@@ -202,214 +249,196 @@ button, input, select { font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  background: rgba(11, 13, 25, 0.84);
-  backdrop-filter: blur(16px);
+  gap: 16px;
+  padding: 13px 28px;
+  background: rgba(8, 10, 20, 0.86);
+  backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .brand-img {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--primary), var(--primary-2));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(255, 107, 107, 0.28);
 }
 .brand-img img { width: 100%; height: 100%; object-fit: cover; }
-.brand h1 { margin: 0; font-size: 1.15rem; font-weight: 900; line-height: 1.1; }
-.brand span { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
+.brand h1 { margin: 0; font-size: 1.2rem; font-weight: 900; line-height: 1.1; }
+.brand span { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
 
-.top-right { display: flex; align-items: center; gap: 8px; }
+.top-right { display: flex; align-items: center; gap: 10px; }
 .profile-chip {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 12px 4px 5px;
+  padding: 4px 14px 4px 6px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
 }
-.profile-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
+.profile-chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--accent); }
 
-/* ---------- Main Container ---------- */
+/* ---------- Main Desktop Container ---------- */
 .container {
-  max-width: 1380px;
+  width: 1240px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 24px 0 40px;
 }
 
-/* ---------- Lobby View ---------- */
-.lobby-hero {
+/* ---------- Lobby View (Room Search ONLY) ---------- */
+.lobby-wrap {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lobby-grid {
+  width: 100%;
+  max-width: 980px;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 18px;
-  margin-bottom: 24px;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
 }
 
 .panel {
   background: var(--card);
+  backdrop-filter: blur(18px);
   border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 22px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
+  border-radius: 26px;
+  padding: 34px 30px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.panel:hover { border-color: rgba(255, 255, 255, 0.16); }
+
+.panel-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.panel-icon.teal {
+  background: rgba(78, 205, 196, 0.14);
+  border: 1px solid rgba(78, 205, 196, 0.32);
+  color: var(--accent);
+}
+.panel-icon.coral {
+  background: rgba(255, 107, 107, 0.14);
+  border: 1px solid rgba(255, 107, 107, 0.32);
+  color: var(--primary);
 }
 
 .panel h2 {
-  margin: 0 0 6px;
-  font-size: 1.35rem;
+  margin: 0 0 10px;
+  font-size: 1.55rem;
   font-weight: 900;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
-.panel p.sub { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+.panel p.sub {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
 
 .join-row {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 12px;
 }
 .input {
   flex: 1;
-  height: 46px;
-  padding: 0 16px;
-  border-radius: 14px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.045);
   color: var(--text);
-  font-size: 0.96rem;
+  font-size: 1rem;
   font-weight: 700;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.input:focus { border-color: var(--accent); }
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(78, 205, 196, 0.12);
+}
 .code-input {
-  letter-spacing: 0.28em;
+  letter-spacing: 0.32em;
   text-align: center;
   direction: ltr;
-  font-size: 1.2rem;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Search & Movie Grid */
-.search-bar {
+.feature-chips {
   display: flex;
-  gap: 10px;
-  margin-bottom: 16px;
   flex-wrap: wrap;
-}
-.tabs-row {
-  display: flex;
   gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-top: 22px;
 }
-.tab-btn {
-  padding: 8px 16px;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--muted);
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.tab-btn.active {
-  background: linear-gradient(135deg, var(--primary), var(--primary-2));
-  color: #fff;
-  border-color: transparent;
-}
-
-.movie-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 14px;
-}
-.m-card {
-  background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
 }
-.m-card:hover { transform: translateY(-4px); border-color: rgba(255, 107, 107, 0.5); }
-.m-poster {
-  position: relative;
-  aspect-ratio: 2 / 3;
-  background: #171a2d;
-  overflow: hidden;
-}
-.m-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.m-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(11, 13, 25, 0.82);
-  color: #fde68a;
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-.m-body {
-  padding: 10px 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-}
-.m-title {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 800;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.m-meta { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
+.chip i { color: var(--accent); }
 
-/* ---------- Room View ---------- */
+/* ---------- Active Room View (Desktop Fixed 2 Columns) ---------- */
+#room-view {
+  animation: fadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .room-share-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  border-radius: 18px;
-  background: linear-gradient(125deg, rgba(255, 107, 107, 0.14), rgba(78, 205, 196, 0.12));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  margin-bottom: 16px;
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: linear-gradient(125deg, rgba(255, 107, 107, 0.12), rgba(168, 85, 247, 0.1), rgba(78, 205, 196, 0.1));
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  margin-bottom: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
 .room-code-box {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   border-radius: 14px;
-  background: rgba(11, 13, 25, 0.65);
-  border: 1px solid rgba(78, 205, 196, 0.45);
+  background: rgba(8, 10, 20, 0.72);
+  border: 1px solid rgba(78, 205, 196, 0.42);
 }
 .room-code-num {
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   font-weight: 900;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   color: var(--accent);
   direction: ltr;
   font-variant-numeric: tabular-nums;
@@ -420,15 +449,15 @@ button, input, select { font-family: inherit; }
   align-items: center;
   gap: 8px;
   flex: 1;
-  min-width: 260px;
+  max-width: 470px;
 }
 .invite-link-wrap input {
   flex: 1;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(11, 13, 25, 0.65);
+  background: rgba(8, 10, 20, 0.72);
   color: var(--text);
   font-size: 0.82rem;
   direction: ltr;
@@ -437,34 +466,49 @@ button, input, select { font-family: inherit; }
 
 .room-grid {
   display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 16px;
+  grid-template-columns: 1fr 355px;
+  gap: 18px;
   align-items: start;
 }
 
 .player-panel {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 14px;
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
 }
 .player-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 12px;
 }
-.player-head h2 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+.player-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 
+/* Video Box + Floating Translucent Messages at Bottom */
 .video-box {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .video-box iframe, .video-box video {
   width: 100%;
@@ -473,50 +517,121 @@ button, input, select { font-family: inherit; }
   display: block;
 }
 
+.video-danmaku {
+  position: absolute;
+  bottom: 52px;
+  right: 16px;
+  left: 16px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.danmaku-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 78%;
+  padding: 7px 14px 7px 16px;
+  border-radius: 999px;
+  background: rgba(8, 10, 20, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  animation: danmakuFlow 5.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.danmaku-msg img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(78, 205, 196, 0.75);
+  flex-shrink: 0;
+}
+.danmaku-user {
+  color: #7ae5dd;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.danmaku-user.mine {
+  color: #ffb3a7;
+}
+.danmaku-text {
+  color: rgba(255, 255, 255, 0.96);
+  word-break: break-word;
+}
+
+@keyframes danmakuFlow {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.96); }
+  10%  { opacity: 1; transform: translateY(0) scale(1); }
+  80%  { opacity: 0.96; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(0.98); }
+}
+
 .server-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
-  padding: 10px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--border);
 }
+.srv-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
 .srv-btn {
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,0.03);
+  background: rgba(255,255,255,0.035);
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.18s ease, transform 0.16s ease, border-color 0.18s ease;
 }
+.srv-btn:hover { background: rgba(255,255,255,0.09); transform: translateY(-1px); }
 .srv-btn.active {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
   color: #fff;
   border-color: transparent;
+  box-shadow: 0 4px 14px rgba(255, 107, 107, 0.3);
 }
 
 .tv-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-top: 10px;
-  padding: 10px;
+  padding: 10px 14px;
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--border);
 }
 .tv-controls input {
-  width: 72px;
+  width: 74px;
   height: 36px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: rgba(11, 13, 25, 0.7);
+  background: rgba(8, 10, 20, 0.75);
   color: #fff;
   text-align: center;
   font-weight: 800;
@@ -526,25 +641,24 @@ button, input, select { font-family: inherit; }
 .chat-panel {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 205px);
-  min-height: 460px;
-  max-height: 760px;
+  height: 615px;
   overflow: hidden;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
 }
 
 .members-bar {
-  padding: 12px 14px;
+  padding: 13px 14px;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.025);
 }
 .members-title {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 800;
   color: var(--accent);
-  margin-bottom: 8px;
+  margin-bottom: 9px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -552,7 +666,7 @@ button, input, select { font-family: inherit; }
 .members-list {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   overflow-x: auto;
   padding-bottom: 2px;
 }
@@ -569,7 +683,14 @@ button, input, select { font-family: inherit; }
   flex-shrink: 0;
 }
 .member-pill img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
-.online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+  animation: pulseLive 2.2s ease-in-out infinite;
+}
 
 .chat-messages {
   flex: 1;
@@ -579,14 +700,15 @@ button, input, select { font-family: inherit; }
   flex-direction: column;
   gap: 10px;
 }
+.chat-messages::-webkit-scrollbar { width: 6px; }
+.chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
 
 .chat-msg {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  animation: msgIn 0.2s ease;
+  animation: fadeUp 0.24s ease;
 }
-@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .chat-msg img.c-av {
   width: 30px;
   height: 30px;
@@ -607,8 +729,8 @@ button, input, select { font-family: inherit; }
   word-break: break-word;
 }
 .chat-msg.mine .c-bubble {
-  background: linear-gradient(135deg, rgba(255, 107, 107, 0.26), rgba(255, 142, 83, 0.22));
-  border-color: rgba(255, 107, 107, 0.4);
+  background: linear-gradient(135deg, rgba(255, 107, 107, 0.24), rgba(255, 142, 83, 0.2));
+  border-color: rgba(255, 107, 107, 0.38);
 }
 .c-meta {
   display: flex;
@@ -624,9 +746,9 @@ button, input, select { font-family: inherit; }
 
 .chat-sys {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--muted);
-  background: rgba(255,255,255,0.03);
+  background: rgba(255,255,255,0.035);
   border-radius: 999px;
   padding: 4px 12px;
   margin: 2px auto;
@@ -634,22 +756,23 @@ button, input, select { font-family: inherit; }
 
 .quick-reacts {
   display: flex;
+  justify-content: space-between;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 7px 12px;
   border-top: 1px solid var(--border);
   background: rgba(255,255,255,0.02);
 }
 .react-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 36px;
+  height: 34px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
-  font-size: 0.95rem;
+  font-size: 1rem;
   cursor: pointer;
-  transition: transform 0.15s;
+  transition: transform 0.16s ease, background 0.16s ease;
 }
-.react-btn:hover { transform: scale(1.18); }
+.react-btn:hover { transform: scale(1.14); background: var(--surface-hover); }
 
 .chat-form {
   display: flex;
@@ -668,34 +791,13 @@ button, input, select { font-family: inherit; }
   font-size: 0.88rem;
   outline: none;
 }
-
-/* ---------- Modal (Change Movie in Room) ---------- */
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 5000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(5, 7, 14, 0.82);
-  backdrop-filter: blur(10px);
-}
-.modal-inner {
-  width: min(960px, 100%);
-  max-height: 86vh;
-  overflow-y: auto;
-  background: var(--bg-2);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 20px;
-}
+.chat-form input:focus { border-color: var(--accent); }
 
 /* ---------- Toast ---------- */
 #toast-wrap {
   position: fixed;
-  bottom: 20px;
-  left: 20px;
+  bottom: 22px;
+  left: 22px;
   z-index: 9999;
   display: flex;
   flex-direction: column;
@@ -703,27 +805,15 @@ button, input, select { font-family: inherit; }
   pointer-events: none;
 }
 .toast {
-  background: #1c213a;
+  background: #181d36;
   color: #fff;
-  border: 1px solid rgba(255,255,255,0.14);
-  padding: 10px 16px;
+  border: 1px solid rgba(255,255,255,0.16);
+  padding: 10px 18px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 700;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.42);
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 1020px) {
-  .lobby-hero, .room-grid { grid-template-columns: 1fr; }
-  .chat-panel { height: 480px; }
-}
-@media (max-width: 640px) {
-  .profile-chip span { display: none; }
-  .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .topbar { padding: 10px 12px; }
-  .brand h1 { font-size: 1rem; }
-  .invite-link-wrap { min-width: 100%; }
+  box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  animation: fadeUp 0.25s ease;
 }
 </style>
 </head>
@@ -749,8 +839,8 @@ button, input, select { font-family: inherit; }
       <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
       <i data-lucide="users" style="width:32px;height:32px;color:#fff;display:none;"></i>
     </div>
-    <h2 class="gate-title">شاهد مع صديقك 🎬</h2>
-    <p class="gate-sub">للدخول إلى غرف المشاهدة الجماعية والشات الكتابي المباشر، سجّل الدخول أولاً بحساب Google الخاص بك (سنستخدم اسمك وصورتك داخل الغرفة).</p>
+    <h2 class="gate-title">شاهد مع صديقك</h2>
+    <p class="gate-sub">للدخول إلى غرف المشاهدة الجماعية والشات المباشر، سجّل الدخول أولاً بحساب Google الخاص بك (سنعرض اسمك وصورتك داخل الغرفة).</p>
     <button type="button" id="btn-google-login" class="google-btn">
       <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -823,9 +913,9 @@ button, input, select { font-family: inherit; }
         <img id="nav-photo" src="" alt="">
         <span id="nav-name">...</span>
       </div>
-      <a href="movis.html" class="btn" style="padding:8px 14px;font-size:0.82rem;">
+      <a href="movis.html" class="btn primary" style="padding:8px 16px;font-size:0.84rem;">
         <i data-lucide="clapperboard" style="width:15px;height:15px;"></i>
-        <span>الأفلام</span>
+        <span>اختيار فيلم من الرئيسية</span>
       </a>
       <button type="button" id="btn-logout" class="btn icon-only" title="تسجيل الخروج">
         <i data-lucide="log-out" style="width:16px;height:16px;"></i>
@@ -834,64 +924,53 @@ button, input, select { font-family: inherit; }
   </header>
 
   <main class="container">
-    <!-- LOBBY VIEW -->
-    <section id="lobby-view">
-      <div class="lobby-hero">
+    <!-- LOBBY VIEW: ROOM SEARCH ONLY -->
+    <section id="lobby-view" class="lobby-wrap">
+      <div class="lobby-grid">
         <div class="panel">
-          <h2>
-            <i data-lucide="sparkles" style="width:20px;height:20px;color:var(--primary);"></i>
-            إنشاء غرفة جديدة
-          </h2>
-          <p class="sub">اختر أي فيلم أو مسلسل من القائمة بالأسفل، وسيتم توليد <strong>معرّف غرفة من 6 أرقام</strong> و<strong>رابط دعوة خاص</strong> لإرساله إلى صديقك.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.82rem;color:var(--muted);">
-            <span class="btn accent" style="padding:5px 12px;cursor:default;">✓ نفس سيرفرات Zexflix</span>
-            <span class="btn accent" style="padding:5px 12px;cursor:default;">✓ شات كتابي فوري</span>
-            <span class="btn accent" style="padding:5px 12px;cursor:default;">✓ اسم وصورة Google</span>
+          <div class="panel-icon teal">
+            <i data-lucide="door-open" style="width:28px;height:28px;"></i>
+          </div>
+          <h2>البحث والانضمام إلى غرفة</h2>
+          <p class="sub">أدخل رقم الغرفة المكوّن من <strong>6 أرقام</strong> الذي أرسله لك صديقك للانضمام فوراً والمشاهدة معاً مع الدردشة المباشرة.</p>
+          <form id="join-form" class="join-row">
+            <input type="text" id="join-code-input" class="input code-input" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
+            <button type="submit" class="btn primary" style="height:54px;padding:0 28px;font-size:0.98rem;">
+              <i data-lucide="log-in" style="width:18px;height:18px;"></i>
+              <span>دخول</span>
+            </button>
+          </form>
+          <div class="feature-chips">
+            <span class="chip"><i data-lucide="tv" style="width:14px;height:14px;"></i> نفس سيرفرات Zexflix</span>
+            <span class="chip"><i data-lucide="message-circle" style="width:14px;height:14px;"></i> رسائل شفافة فوق الفيديو</span>
+            <span class="chip"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> للمشتركين فقط</span>
           </div>
         </div>
 
-        <div class="panel">
-          <h2>
-            <i data-lucide="door-open" style="width:20px;height:20px;color:var(--accent);"></i>
-            الانضمام إلى غرفة صديقك
-          </h2>
-          <p class="sub">أدخل رقم الغرفة المكوّن من 6 أرقام للبحث والانضمام فوراً.</p>
-          <form id="join-form" class="join-row">
-            <input type="text" id="join-code-input" class="input code-input" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
-            <button type="submit" class="btn primary" style="height:46px;padding:0 22px;">انضمام</button>
-          </form>
+        <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="panel-icon coral">
+              <i data-lucide="film" style="width:28px;height:28px;"></i>
+            </div>
+            <h2>إنشاء غرفة جديدة</h2>
+            <p class="sub">لاختيار فيلم أو مسلسل وبدء غرفة جديدة، اذهب إلى الصفحة الرئيسية واضغط زر <strong>«إنشاء غرفة مع صديقك»</strong> أسفل العمل.</p>
+          </div>
+          <a href="movis.html" class="btn violet" style="width:100%;height:54px;font-size:0.96rem;">
+            <i data-lucide="clapperboard" style="width:18px;height:18px;"></i>
+            <span>الانتقال لاختيار فيلم</span>
+          </a>
         </div>
-      </div>
-
-      <!-- Movie Browser for Creating Room -->
-      <div class="panel">
-        <div class="search-bar">
-          <input type="text" id="lobby-search-input" class="input" placeholder="ابحث عن فيلم أو مسلسل لإنشاء غرفة به (مثل: Avengers, Dune, The Witcher)...">
-          <button type="button" id="lobby-search-btn" class="btn primary">
-            <i data-lucide="search" style="width:16px;height:16px;"></i>
-            بحث
-          </button>
-        </div>
-
-        <div class="tabs-row" id="lobby-tabs">
-          <button type="button" class="tab-btn active" data-src="trending">رائج الآن</button>
-          <button type="button" class="tab-btn" data-src="movies">أحدث الأفلام</button>
-          <button type="button" class="tab-btn" data-src="tv">مسلسلات شائعة</button>
-          <button type="button" class="tab-btn" data-src="top">الأعلى تقييماً</button>
-        </div>
-
-        <div id="lobby-movie-grid" class="movie-grid"></div>
       </div>
     </section>
 
     <!-- ACTIVE ROOM VIEW -->
     <section id="room-view" class="hidden">
       <div class="room-share-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;">
           <div class="room-code-box">
             <span style="font-size:0.78rem;font-weight:700;color:var(--muted);">رقم الغرفة:</span>
             <span class="room-code-num" id="room-code-display">000000</span>
-            <button type="button" id="btn-copy-code" class="btn accent" style="padding:5px 11px;font-size:0.76rem;">
+            <button type="button" id="btn-copy-code" class="btn accent" style="padding:5px 12px;font-size:0.76rem;">
               <i data-lucide="copy" style="width:13px;height:13px;"></i>
               نسخ الرقم
             </button>
@@ -901,17 +980,17 @@ button, input, select { font-family: inherit; }
 
         <div class="invite-link-wrap">
           <input type="text" id="invite-link-input" readonly>
-          <button type="button" id="btn-copy-link" class="btn primary" style="padding:8px 15px;font-size:0.8rem;">
+          <button type="button" id="btn-copy-link" class="btn primary" style="padding:8px 16px;font-size:0.8rem;">
             <i data-lucide="link" style="width:14px;height:14px;"></i>
             نسخ رابط الدعوة
           </button>
         </div>
 
         <div style="display:flex;gap:8px;">
-          <button type="button" id="btn-change-movie" class="btn" style="padding:8px 14px;font-size:0.8rem;">
+          <a href="movis.html" class="btn" style="padding:8px 14px;font-size:0.8rem;">
             <i data-lucide="film" style="width:14px;height:14px;"></i>
-            تغيير الفيلم
-          </button>
+            فيلم آخر
+          </a>
           <button type="button" id="btn-leave-room" class="btn danger" style="padding:8px 14px;font-size:0.8rem;">
             <i data-lucide="log-out" style="width:14px;height:14px;"></i>
             مغادرة
@@ -924,31 +1003,46 @@ button, input, select { font-family: inherit; }
         <div class="player-panel">
           <div class="player-head">
             <h2 id="room-movie-title">—</h2>
-            <button type="button" id="btn-reload-player" class="btn" style="padding:7px 13px;font-size:0.78rem;">
-              <i data-lucide="rotate-cw" style="width:14px;height:14px;"></i>
-              إعادة تحميل المشغّل
-            </button>
+            <div class="player-head-actions">
+              <button type="button" id="btn-toggle-danmaku" class="btn active-toggle" style="padding:7px 13px;font-size:0.78rem;" title="إظهار أو إخفاء الرسائل الشفافة فوق الفيديو">
+                <i data-lucide="subtitles" style="width:14px;height:14px;"></i>
+                <span>الرسائل على الفيديو</span>
+              </button>
+              <a id="btn-open-external" href="#" target="_blank" rel="noopener noreferrer" class="btn hidden" style="padding:7px 13px;font-size:0.78rem;">
+                <i data-lucide="external-link" style="width:14px;height:14px;"></i>
+                <span>فتح خارجي</span>
+              </a>
+              <button type="button" id="btn-reload-player" class="btn" style="padding:7px 13px;font-size:0.78rem;">
+                <i data-lucide="rotate-cw" style="width:14px;height:14px;"></i>
+                <span>إعادة تحميل</span>
+              </button>
+            </div>
           </div>
 
           <div class="video-box">
             <iframe id="room-iframe" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
             <video id="room-video" class="hidden" controls playsinline webkit-playsinline preload="metadata"></video>
+            <!-- Floating translucent live messages overlay at the bottom of the video -->
+            <div id="video-danmaku" class="video-danmaku" aria-hidden="true"></div>
           </div>
 
           <div class="server-bar" id="room-server-bar">
-            <span style="font-size:0.8rem;font-weight:800;margin-inline-end:4px;">السيرفرات:</span>
-            <button type="button" class="srv-btn active" data-server="bingeapi">سيرفر 1 (BingeAPI)</button>
-            <button type="button" class="srv-btn" data-server="vidlink">سيرفر 2 (VidLink)</button>
-            <button type="button" class="srv-btn" data-server="vidsrc">سيرفر 3 (VidSrc)</button>
-            <button type="button" class="srv-btn" data-server="multiembed">سيرفر 4 (MultiEmbed)</button>
+            <div class="srv-group">
+              <span style="font-size:0.84rem;font-weight:800;margin-inline-end:4px;">السيرفرات:</span>
+              <button type="button" class="srv-btn active" data-server="bingeapi">سيرفر 1 (BingeAPI)</button>
+              <button type="button" class="srv-btn" data-server="vidlink">سيرفر 2 (VidLink)</button>
+              <button type="button" class="srv-btn" data-server="vidsrc">سيرفر 3 (VidSrc)</button>
+              <button type="button" class="srv-btn" data-server="multiembed">سيرفر 4 (MultiEmbed)</button>
+            </div>
+            <small style="font-size:0.76rem;color:var(--muted);">إذا لم يعمل الفيلم، جرّب سيرفراً آخر</small>
           </div>
 
           <div class="tv-controls hidden" id="room-tv-controls">
-            <span style="font-size:0.82rem;font-weight:800;">الموسم:</span>
+            <span style="font-size:0.84rem;font-weight:800;">الموسم:</span>
             <input type="number" id="room-season" min="1" value="1">
-            <span style="font-size:0.82rem;font-weight:800;">الحلقة:</span>
+            <span style="font-size:0.84rem;font-weight:800;">الحلقة:</span>
             <input type="number" id="room-episode" min="1" value="1">
-            <button type="button" id="btn-tv-apply" class="btn primary" style="padding:6px 14px;font-size:0.8rem;">تحديث الحلقة للجميع</button>
+            <button type="button" id="btn-tv-apply" class="btn primary" style="padding:7px 16px;font-size:0.82rem;">تحديث الحلقة للجميع</button>
           </div>
         </div>
 
@@ -957,7 +1051,7 @@ button, input, select { font-family: inherit; }
           <div class="members-bar">
             <div class="members-title">
               <span>المتواجدون في الغرفة (<span id="members-count">0</span>)</span>
-              <span style="font-size:0.72rem;color:var(--emerald);"><span class="online-dot" style="display:inline-block;margin-left:4px;"></span>مباشر</span>
+              <span style="font-size:0.72rem;color:var(--emerald);display:inline-flex;align-items:center;gap:5px;"><span class="online-dot"></span>مباشر</span>
             </div>
             <div class="members-list" id="members-list"></div>
           </div>
@@ -983,21 +1077,6 @@ button, input, select { font-family: inherit; }
       </div>
     </section>
   </main>
-</div>
-
-<!-- Modal: Change Movie Inside Room -->
-<div id="picker-modal" class="modal hidden">
-  <div class="modal-inner">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-      <h2 style="margin:0;font-size:1.2rem;">اختيار فيلم أو مسلسل آخر للغرفة</h2>
-      <button type="button" id="picker-close" class="btn icon-only"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
-    </div>
-    <div class="search-bar">
-      <input type="text" id="picker-search-input" class="input" placeholder="ابحث باسم الفيلم أو المسلسل...">
-      <button type="button" id="picker-search-btn" class="btn primary">بحث</button>
-    </div>
-    <div id="picker-grid" class="movie-grid"></div>
-  </div>
 </div>
 
 <div id="toast-wrap"></div>
@@ -1029,30 +1108,39 @@ button, input, select { font-family: inherit; }
     });
   } catch (_) {}
 
-  /* ---------- TMDB Config (SAME as movis.html) ---------- */
-  const _zexDec = (arr, m) => arr.map(b => String.fromCharCode(b ^ m)).join('');
-  const _zexA = [56, 111, 106, 105, 59, 109, 108, 109, 109, 109, 98, 63, 98, 105, 57, 62, 109, 99, 108, 59, 57, 62, 109, 110, 107, 104, 98, 57, 107, 108, 63, 98];
-  const _zexB = [63, 35, 16, 50, 56, 29, 57, 51, 21, 51, 16, 19, 15, 32, 19, 107, 20, 51, 16, 99, 116, 63, 35, 16, 50, 62, 13, 11, 51, 21, 51, 16, 51, 20, 14, 27, 32, 3, 14, 57, 104, 20, 32, 57, 105, 21, 29, 15, 110, 23, 104, 20, 49, 20, 32, 49, 104, 3, 13, 20, 49, 20, 32, 11, 34, 23, 48, 50, 48, 23, 14, 0, 54, 21, 25, 19, 41, 19, 55, 111, 51, 0, 51, 19, 108, 23, 14, 57, 111, 21, 30, 11, 35, 20, 32, 15, 34, 23, 9, 110, 104, 21, 30, 61, 41, 19, 52, 20, 107, 3, 51, 19, 108, 19, 48, 0, 51, 23, 32, 28, 49, 23, 32, 57, 105, 23, 104, 28, 54, 20, 32, 15, 35, 23, 55, 19, 104, 20, 32, 62, 54, 0, 14, 19, 34, 21, 25, 19, 41, 19, 52, 20, 48, 56, 105, 24, 54, 57, 35, 19, 108, 13, 35, 16, 50, 57, 29, 54, 60, 57, 55, 12, 50, 0, 25, 16, 62, 22, 25, 16, 104, 0, 2, 16, 32, 59, 13, 99, 47, 19, 48, 53, 34, 60, 11, 116, 43, 30, 14, 62, 44, 50, 107, 35, 20, 23, 57, 60, 53, 63, 46, 27, 42, 55, 22, 105, 51, 109, 10, 105, 55, 62, 2, 60, 59, 41, 22, 60, 11, 13, 52, 99, 10, 3, 16, 46, 22, 57, 61];
-  const TMDB_API_KEY = _zexDec(_zexA, 0x5A);
-  const TMDB_BEARER_TOKEN = _zexDec(_zexB, 0x5A);
-  const TMDB_BASE = 'https://api.themoviedb.org/3';
-  const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
-  const IS_ARABIC = String((navigator.languages && navigator.languages[0]) || navigator.language || 'ar').toLowerCase().startsWith('ar');
-  const TMDB_LANG = IS_ARABIC ? 'ar-SA' : 'en-US';
+  /* ---------- Exact Streaming Server URLs (MATCHES movis.html) ---------- */
+  const IS_ARABIC_DEVICE = String((navigator.languages && navigator.languages[0]) || navigator.language || 'ar').toLowerCase().startsWith('ar');
 
-  function getEmbedUrl(movie, server = 'bingeapi', season = 1, episode = 1) {
-    if (!movie) return '';
-    if (movie.playType === 'embed' && movie.embedUrl && !movie.tmdbId) return movie.embedUrl;
-    const id = movie.tmdbId;
-    if (!id) return '';
+  function getEmbedServerUrl(item, season = 1, episode = 1, serverOverride = null) {
+    if (!item) return '';
+    const srv = serverOverride || 'bingeapi';
+    const tmdbId = item.tmdbId || item.id;
+    if (item.playType === 'embed' && item.embedUrl && !tmdbId) return item.embedUrl;
+    if (!tmdbId) return '';
+
     const s = Math.max(1, parseInt(season, 10) || 1);
     const ep = Math.max(1, parseInt(episode, 10) || 1);
-    const isTv = movie.mediaType === 'tv';
-    const subLang = IS_ARABIC ? 'ara' : 'eng';
-    if (server === 'vidlink') return isTv ? `https://vidlink.pro/tv/${id}/${s}/${ep}?autoplay=true` : `https://vidlink.pro/movie/${id}?autoplay=true`;
-    if (server === 'vidsrc') return isTv ? `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${ep}` : `https://vidsrc.xyz/embed/movie?tmdb=${id}`;
-    if (server === 'multiembed') return isTv ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${ep}` : `https://multiembed.mov/?video_id=${id}&tmdb=1`;
-    return isTv ? `https://bingeapi.st/embed/tv/${id}/${s}/${ep}?sub_lang=${subLang}&sub_os=1` : `https://bingeapi.st/embed/movie/${id}?sub_lang=${subLang}&sub_os=1`;
+    const subLang = IS_ARABIC_DEVICE ? 'ara' : 'eng';
+    const isTv = item.mediaType === 'tv';
+
+    if (srv === 'vidlink') {
+      return isTv
+        ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true`
+        : `https://vidlink.pro/movie/${tmdbId}?autoplay=true`;
+    }
+    if (srv === 'vidsrc') {
+      return isTv
+        ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
+        : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}`;
+    }
+    if (srv === 'multiembed') {
+      return isTv
+        ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}`
+        : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
+    }
+    return isTv
+      ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1`
+      : `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1`;
   }
 
   /* ---------- Helpers ---------- */
@@ -1070,7 +1158,7 @@ button, input, select { font-family: inherit; }
     el.className = 'toast';
     el.textContent = msg;
     $('#toast-wrap').appendChild(el);
-    setTimeout(() => el.remove(), 2900);
+    setTimeout(() => el.remove(), 3000);
   }
 
   async function copyText(text, label) {
@@ -1088,39 +1176,15 @@ button, input, select { font-family: inherit; }
     }
   }
 
-  async function tmdbFetch(path, params = {}) {
-    const url = new URL(TMDB_BASE + path);
-    url.searchParams.set('api_key', TMDB_API_KEY);
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
-    const res = await fetch(url.toString(), {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${TMDB_BEARER_TOKEN}` }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  }
-
-  function normalizeTmdb(raw, forcedType = null) {
-    const mediaType = forcedType || raw.media_type || (raw.first_air_date ? 'tv' : 'movie');
-    if (mediaType === 'person') return null;
-    return {
-      tmdbId: raw.id,
-      mediaType,
-      playType: 'tmdb',
-      title: (raw.title || raw.name || raw.original_title || raw.original_name || 'بدون عنوان').trim(),
-      year: (raw.release_date || raw.first_air_date || '').slice(0, 4) || '—',
-      rating: typeof raw.vote_average === 'number' && raw.vote_average > 0 ? raw.vote_average.toFixed(1) : '—',
-      poster: raw.poster_path ? TMDB_IMG + raw.poster_path : '',
-      season: 1,
-      episode: 1
-    };
-  }
-
   /* ---------- App State ---------- */
   let currentUser = null;
   let currentSub = null;
   let currentRoomId = null;
   let currentRoomData = null;
   let lastPlayerSig = '';
+  let roomJoinedAt = 0;
+  let danmakuEnabled = true;
+
   let roomRef = null;
   let membersRef = null;
   let msgsRef = null;
@@ -1128,7 +1192,6 @@ button, input, select { font-family: inherit; }
   let subRef = null;
   let rcRef = null;
   let bootHandled = false;
-  let currentSrc = 'trending';
 
   const urlParams = new URLSearchParams(window.location.search);
 
@@ -1137,6 +1200,31 @@ button, input, select { font-family: inherit; }
       ? (window.location.origin + window.location.pathname)
       : 'frend.html';
     return `${base}?room=${encodeURIComponent(roomId)}`;
+  }
+
+  /* ---------- Floating Translucent Video Messages (Bottom Overlay) ---------- */
+  function spawnVideoDanmaku(msg) {
+    if (!danmakuEnabled || !msg || msg.type !== 'chat') return;
+    const layer = $('#video-danmaku');
+    if (!layer) return;
+
+    while (layer.children.length >= 4) {
+      layer.removeChild(layer.firstChild);
+    }
+
+    const mine = currentUser && msg.uid === currentUser.uid;
+    const el = document.createElement('div');
+    el.className = 'danmaku-msg';
+    el.innerHTML = `
+      <img src="${esc(msg.photoURL || fallbackAvatar)}" alt="" onerror="this.src='${fallbackAvatar}'">
+      <span class="danmaku-user ${mine ? 'mine' : ''}">${esc(msg.name || 'مستخدم')}:</span>
+      <span class="danmaku-text">${esc(msg.text || '')}</span>
+    `;
+    layer.appendChild(el);
+
+    setTimeout(() => {
+      if (el.parentNode === layer) layer.removeChild(el);
+    }, 5500);
   }
 
   /* ---------- Room Creation (unique 6-digit ID in Firebase) ---------- */
@@ -1163,9 +1251,9 @@ button, input, select { font-family: inherit; }
         season: Math.max(1, parseInt(movie.season, 10) || 1),
         episode: Math.max(1, parseInt(movie.episode, 10) || 1),
         movie: {
-          tmdbId: movie.tmdbId || null,
+          tmdbId: movie.tmdbId ? Number(movie.tmdbId) : null,
           mediaType: movie.mediaType || 'movie',
-          playType: movie.playType || (movie.tmdbId ? 'tmdb' : 'embed'),
+          playType: movie.playType || (movie.tmdbId ? 'tmdb' : (movie.videoUrl ? 'mp4' : 'embed')),
           title: movie.title || 'فيلم',
           year: movie.year || '',
           poster: movie.poster || '',
@@ -1182,7 +1270,6 @@ button, input, select { font-family: inherit; }
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
 
-      const nextUrl = getInviteUrl(roomId);
       try { window.history.replaceState({}, '', `?room=${roomId}`); } catch (_) {}
       toast(`تم إنشاء الغرفة رقم ${roomId}`);
       enterRoom(roomId);
@@ -1197,13 +1284,17 @@ button, input, select { font-family: inherit; }
       toast('أدخل رقم غرفة مكوناً من 6 أرقام');
       return;
     }
-    const snap = await db.ref(`zexflix_rooms/${code}`).once('value');
-    if (!snap.exists()) {
-      toast(`لا توجد غرفة بهذا الرقم (${code})`);
-      return;
+    try {
+      const snap = await db.ref(`zexflix_rooms/${code}`).once('value');
+      if (!snap.exists()) {
+        toast(`لا توجد غرفة بهذا الرقم (${code})`);
+        return;
+      }
+      try { window.history.replaceState({}, '', `?room=${code}`); } catch (_) {}
+      enterRoom(code);
+    } catch (err) {
+      toast('تعذّر البحث عن الغرفة: ' + (err.message || 'خطأ في الاتصال'));
     }
-    try { window.history.replaceState({}, '', `?room=${code}`); } catch (_) {}
-    enterRoom(code);
   }
 
   function detachRoomListeners() {
@@ -1219,8 +1310,10 @@ button, input, select { font-family: inherit; }
     lastPlayerSig = '';
     const iframe = $('#room-iframe');
     const vid = $('#room-video');
+    const danmaku = $('#video-danmaku');
     if (iframe) iframe.src = 'about:blank';
     if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
+    if (danmaku) danmaku.innerHTML = '';
   }
 
   function applyRoomPlayer(room) {
@@ -1229,12 +1322,13 @@ button, input, select { font-family: inherit; }
     const srv = room.server || 'bingeapi';
     const s = Math.max(1, parseInt(room.season, 10) || 1);
     const ep = Math.max(1, parseInt(room.episode, 10) || 1);
-    const sig = `${m.tmdbId || m.embedUrl || m.videoUrl}|${m.mediaType}|${srv}|${s}|${ep}`;
+    const hasTmdb = Boolean(m.tmdbId || m.id);
+    const sig = `${m.tmdbId || m.id || m.embedUrl || m.videoUrl}|${m.mediaType}|${srv}|${s}|${ep}`;
 
     $('#room-movie-title').textContent = m.mediaType === 'tv' ? `${m.title} — م${s} ح${ep}` : m.title;
     document.querySelectorAll('#room-server-bar .srv-btn').forEach(b => b.classList.toggle('active', b.dataset.server === srv));
 
-    if (m.mediaType === 'tv' && m.tmdbId) {
+    if (m.mediaType === 'tv' && hasTmdb) {
       show($('#room-tv-controls'));
       $('#room-season').value = s;
       $('#room-episode').value = ep;
@@ -1247,6 +1341,8 @@ button, input, select { font-family: inherit; }
 
     const iframe = $('#room-iframe');
     const vid = $('#room-video');
+    const extBtn = $('#btn-open-external');
+
     if (m.playType === 'mp4' && m.videoUrl) {
       hide(iframe);
       hide($('#room-server-bar'));
@@ -1254,18 +1350,30 @@ button, input, select { font-family: inherit; }
       show(vid);
       vid.src = m.videoUrl;
       vid.load();
+      extBtn.href = m.videoUrl;
+      show(extBtn);
     } else {
       hide(vid);
       vid.pause();
       show(iframe);
-      if (m.tmdbId) show($('#room-server-bar')); else hide($('#room-server-bar'));
-      iframe.src = getEmbedUrl(m, srv, s, ep);
+      if (hasTmdb) show($('#room-server-bar')); else hide($('#room-server-bar'));
+      const url = getEmbedServerUrl(m, s, ep, srv);
+      if (url) {
+        iframe.src = url;
+        extBtn.href = url;
+        show(extBtn);
+      } else {
+        iframe.src = 'about:blank';
+        hide(extBtn);
+        toast('رابط تشغيل هذا الفيلم غير متوفر — اختر فيلماً آخر من الرئيسية');
+      }
     }
   }
 
   function enterRoom(roomId) {
     detachRoomListeners();
     currentRoomId = roomId;
+    roomJoinedAt = serverNow() - 1500;
 
     hide($('#lobby-view'));
     show($('#room-view'));
@@ -1312,7 +1420,7 @@ button, input, select { font-family: inherit; }
       `).join('');
     });
 
-    // Messages listener
+    // Messages listener + Live video overlay
     msgsRef = db.ref(`zexflix_rooms/${roomId}/messages`).limitToLast(80);
     msgsRef.on('child_added', (snap) => {
       const msg = snap.val();
@@ -1339,6 +1447,11 @@ button, input, select { font-family: inherit; }
           </div>
         `;
         host.appendChild(div);
+
+        // Flow new chat messages smoothly at the bottom of the video player
+        if (!msg.createdAt || Number(msg.createdAt) >= roomJoinedAt) {
+          spawnVideoDanmaku(msg);
+        }
       }
       host.scrollTop = host.scrollHeight;
     });
@@ -1372,59 +1485,6 @@ button, input, select { font-family: inherit; }
     }).catch(() => toast('تعذّر إرسال الرسالة'));
   }
 
-  /* ---------- Movie Grids (Lobby & In-Room Picker) ---------- */
-  async function loadMoviesIntoGrid(gridEl, query = '', src = 'trending', onPick) {
-    gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--muted);">جاري تحميل الأعمال...</div>`;
-    try {
-      let data;
-      let forced = null;
-      if (query.trim()) {
-        data = await tmdbFetch('/search/multi', { query: query.trim(), language: TMDB_LANG, include_adult: 'false', page: 1 });
-      } else if (src === 'movies') {
-        forced = 'movie';
-        data = await tmdbFetch('/movie/now_playing', { language: TMDB_LANG, page: 1 });
-      } else if (src === 'tv') {
-        forced = 'tv';
-        data = await tmdbFetch('/tv/popular', { language: TMDB_LANG, page: 1 });
-      } else if (src === 'top') {
-        forced = 'movie';
-        data = await tmdbFetch('/movie/top_rated', { language: TMDB_LANG, page: 1 });
-      } else {
-        data = await tmdbFetch('/trending/all/week', { language: TMDB_LANG, page: 1 });
-      }
-      const list = (data.results || []).map(r => normalizeTmdb(r, forced)).filter(Boolean);
-      if (!list.length) {
-        gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--muted);">لا توجد نتائج مطابقة.</div>`;
-        return;
-      }
-      gridEl.innerHTML = list.map((m, idx) => `
-        <div class="m-card">
-          <div class="m-poster">
-            ${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy">` : ''}
-            <span class="m-badge">★ ${esc(m.rating)}</span>
-          </div>
-          <div class="m-body">
-            <h3 class="m-title">${esc(m.title)}</h3>
-            <div class="m-meta">
-              <span>${m.mediaType === 'tv' ? 'مسلسل' : 'فيلم'}</span>
-              <span>${esc(m.year)}</span>
-            </div>
-            <button type="button" class="btn primary pick-btn" data-idx="${idx}" style="width:100%;padding:7px 10px;font-size:0.78rem;margin-top:auto;">
-              <i data-lucide="users" style="width:13px;height:13px;"></i>
-              ${currentRoomId ? 'تشغيل بالغرفة' : 'إنشاء غرفة'}
-            </button>
-          </div>
-        </div>
-      `).join('');
-      gridEl.querySelectorAll('.pick-btn').forEach(btn => {
-        btn.addEventListener('click', () => onPick(list[Number(btn.dataset.idx)]));
-      });
-      refreshIcons();
-    } catch {
-      gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2rem;color:#fca5a5;">تعذّر جلب الأفلام حالياً.</div>`;
-    }
-  }
-
   /* ---------- UI Events ---------- */
   $('#btn-google-login').addEventListener('click', async () => {
     hide($('#auth-err'));
@@ -1456,25 +1516,17 @@ button, input, select { font-family: inherit; }
     joinRoomByCode($('#join-code-input').value);
   });
 
-  $('#lobby-search-btn').addEventListener('click', () => {
-    loadMoviesIntoGrid($('#lobby-movie-grid'), $('#lobby-search-input').value, currentSrc, createRoomWithMovie);
-  });
-  $('#lobby-search-input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') loadMoviesIntoGrid($('#lobby-movie-grid'), $('#lobby-search-input').value, currentSrc, createRoomWithMovie);
-  });
-  document.querySelectorAll('#lobby-tabs .tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#lobby-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentSrc = btn.dataset.src;
-      $('#lobby-search-input').value = '';
-      loadMoviesIntoGrid($('#lobby-movie-grid'), '', currentSrc, createRoomWithMovie);
-    });
-  });
-
   $('#btn-copy-code').addEventListener('click', () => currentRoomId && copyText(currentRoomId, 'رقم الغرفة'));
   $('#btn-copy-link').addEventListener('click', () => copyText($('#invite-link-input').value, 'رابط الدعوة'));
   $('#btn-leave-room').addEventListener('click', leaveRoom);
+
+  $('#btn-toggle-danmaku').addEventListener('click', () => {
+    danmakuEnabled = !danmakuEnabled;
+    $('#btn-toggle-danmaku').classList.toggle('active-toggle', danmakuEnabled);
+    if (!danmakuEnabled) $('#video-danmaku').innerHTML = '';
+    toast(danmakuEnabled ? 'تم إظهار الرسائل على الفيديو' : 'تم إخفاء الرسائل عن الفيديو');
+  });
+
   $('#btn-reload-player').addEventListener('click', () => {
     lastPlayerSig = '';
     if (currentRoomData) applyRoomPlayer(currentRoomData);
@@ -1512,39 +1564,6 @@ button, input, select { font-family: inherit; }
     b.addEventListener('click', () => sendChatMessage(b.dataset.e));
   });
 
-  // Change Movie Modal
-  const changeMoviePick = async (movie) => {
-    if (!currentRoomId || !movie) return;
-    await db.ref(`zexflix_rooms/${currentRoomId}`).update({
-      movie: {
-        tmdbId: movie.tmdbId || null,
-        mediaType: movie.mediaType || 'movie',
-        playType: movie.playType || 'tmdb',
-        title: movie.title,
-        year: movie.year || '',
-        poster: movie.poster || ''
-      },
-      season: 1,
-      episode: 1,
-      updatedAt: firebase.database.ServerValue.TIMESTAMP
-    }).catch(() => {});
-    db.ref(`zexflix_rooms/${currentRoomId}/messages`).push({
-      type: 'system',
-      text: `غيّر ${currentUser.displayName || 'مستخدم'} الفيلم إلى «${movie.title}»`,
-      createdAt: firebase.database.ServerValue.TIMESTAMP
-    }).catch(() => {});
-    hide($('#picker-modal'));
-  };
-  $('#btn-change-movie').addEventListener('click', () => {
-    show($('#picker-modal'));
-    loadMoviesIntoGrid($('#picker-grid'), '', 'trending', changeMoviePick);
-  });
-  $('#picker-close').addEventListener('click', () => hide($('#picker-modal')));
-  $('#picker-search-btn').addEventListener('click', () => loadMoviesIntoGrid($('#picker-grid'), $('#picker-search-input').value, 'trending', changeMoviePick));
-  $('#picker-search-input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') loadMoviesIntoGrid($('#picker-grid'), $('#picker-search-input').value, 'trending', changeMoviePick);
-  });
-
   /* ---------- Strict Auth & Subscription Verification Gate ---------- */
   function isSubActive() {
     return Boolean(currentUser && currentSub && currentSub.status === 'active' && Number(currentSub.expiresAt) > serverNow());
@@ -1563,8 +1582,6 @@ button, input, select { font-family: inherit; }
     if (bootHandled) return;
     bootHandled = true;
 
-    loadMoviesIntoGrid($('#lobby-movie-grid'), '', 'trending', createRoomWithMovie);
-
     const roomParam = urlParams.get('room');
     const createFlag = urlParams.get('create');
 
@@ -1574,7 +1591,7 @@ button, input, select { font-family: inherit; }
       const movieFromUrl = {
         tmdbId: urlParams.get('tmdbId') ? Number(urlParams.get('tmdbId')) : null,
         mediaType: urlParams.get('mediaType') || 'movie',
-        playType: urlParams.get('playType') || (urlParams.get('tmdbId') ? 'tmdb' : 'embed'),
+        playType: urlParams.get('playType') || (urlParams.get('tmdbId') ? 'tmdb' : (urlParams.get('videoUrl') ? 'mp4' : 'embed')),
         title: urlParams.get('title') || 'فيلم',
         year: urlParams.get('year') || '',
         poster: urlParams.get('poster') || '',
