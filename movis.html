@@ -2442,7 +2442,14 @@ body { font-size: 16px; }
 }
 #z-loader {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  min-width: 1320px;
+  height: 100vh;
+  min-height: 100dvh;
   z-index: 9999999;
   direction: ltr;
   background: radial-gradient(
@@ -3849,10 +3856,6 @@ function renderMoviesGrid(list) {
           <span>${escapeHtml(m.sourceLabel)}</span>
           <span>${escapeHtml(m.year)}</span>
         </div>
-        <button type="button" class="card-party-btn" title="إنشاء غرفة مشاهدة مع صديقك">
-          <i data-lucide="users" style="width:13px;height:13px;"></i>
-          <span>إنشاء غرفة مع صديقك</span>
-        </button>
       </div>
     `;
 
@@ -3860,13 +3863,6 @@ function renderMoviesGrid(list) {
       e.stopPropagation();
       toggleWatchlist(m);
     });
-    const partyBtn = card.querySelector('.card-party-btn');
-    if (partyBtn) {
-      partyBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        window.location.href = buildWatchPartyUrl(m);
-      });
-    }
     card.style.animationDelay = Math.min(grid.children.length * 0.035, 0.45) + 's';
     card.addEventListener('click', () => openDetail(m));
     grid.appendChild(card);
@@ -5837,6 +5833,8 @@ document.addEventListener('DOMContentLoaded', () => {
 (function () {
   const loader = document.getElementById('z-loader');
   if (!loader) return;
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
 
   const startTime = Date.now();
   const MIN_SHOW_MS = 600;
@@ -5848,6 +5846,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function dismissLoader() {
     if (hidden) return;
     hidden = true;
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     loader.classList.add('hide');
     setTimeout(() => {
       if (loader && loader.parentNode) loader.remove();
