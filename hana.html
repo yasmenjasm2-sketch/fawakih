@@ -711,7 +711,7 @@
     <div class="form-row">
       <label for="iframeSnippet">الصق كود المشغّل الكامل (<code>&lt;iframe ...&gt;&lt;/iframe&gt;</code>) لاستخراج البيانات تلقائياً:</label>
       <textarea id="iframeSnippet" class="ltr-input" placeholder='<iframe src="https://vidcore.org/embed/movie/533535" width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="origin"></iframe>'></textarea>
-      <div class="hint">سيستبدل المحلّل رقم الفيلم تلقائياً بالمتغيّر <code>{id}</code>، ويولّد قالب المسلسل <code>tvTemplate</code> إن أمكن.</div>
+      <div class="hint">يدعم كود <code>&lt;iframe&gt;</code> مباشرةً أو ملفوفاً داخل <code>&lt;div&gt;</code> ومعه <code>&lt;style&gt;</code>. يستبدل المحلّل رقم الفيلم بـ <code>{id}</code> ويحتفظ بمعاملات الرابط (مثل <code>?download=0&amp;color=ff6600</code>).</div>
     </div>
     <div class="btn-group">
       <button type="button" class="btn-accent" id="parseBtn">
@@ -909,6 +909,17 @@
       referrerPolicy: 'origin',
       sandbox: '',
       note: 'سيرفر VidNest',
+      enabled: true
+    },
+    {
+      id: 'bingeapi_default',
+      name: 'BingeAPI',
+      movieTemplate: 'https://bingeapi.st/embed/movie/{id}?download=0&color=ff6600',
+      tvTemplate: 'https://bingeapi.st/embed/tv/{id}/{s}/{ep}?download=0&color=ff6600',
+      allow: 'autoplay; fullscreen; picture-in-picture; encrypted-media',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر BingeAPI',
       enabled: true
     },
     {
@@ -1386,8 +1397,9 @@
       showToast('الرجاء لصق كود iframe أولاً', true);
       return;
     }
+    const cleaned = raw.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '');
     const parser = new DOMParser();
-    const doc = parser.parseFromString(raw, 'text/html');
+    const doc = parser.parseFromString(cleaned, 'text/html');
     const iframe = doc.querySelector('iframe');
     if (!iframe) {
       showToast('لم يتم العثور على وسم <iframe> صالح داخل النص', true);
@@ -1415,6 +1427,10 @@
     } else if (/\/tv\/\d+[\/-]\d+[\/-]\d+/i.test(src)) {
       tvTpl = src.replace(/(\/tv\/)\d+([\/-])\d+([\/-])\d+/i, '$1{id}$2{s}$3{ep}');
       movieTpl = tvTpl.replace(/\/tv\/\{id\}[\/-]\{s\}[\/-]\{ep\}/i, '/movie/{id}');
+    } else if (/([?&](?:id|tmdb|tmdbId)=)\d+/i.test(src)) {
+      movieTpl = src.replace(/([?&](?:id|tmdb|tmdbId)=)\d+/i, '$1{id}');
+    } else if (/(\/(?:embed|watch|play)\/)\d+/i.test(src)) {
+      movieTpl = src.replace(/(\/(?:embed|watch|play)\/)\d+/i, '$1{id}');
     } else if (/\d{4,}/.test(src)) {
       movieTpl = src.replace(/\d{4,}/, '{id}');
     }
