@@ -3165,8 +3165,8 @@ function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null, 
 
   if (srv === 'zexflix2') {
     return isTv
-      ? `https://vaplayer.ru/embed/tv/${tmdbId}/${s}/${ep}`
-      : `https://vaplayer.ru/embed/movie/${tmdbId}`;
+      ? `https://autoembed.me/tv/tmdb/${tmdbId}-${s}-${ep}`
+      : `https://autoembed.me/movie/tmdb/${tmdbId}`;
   }
   const apiNum = Math.min(4, Math.max(1, parseInt(apiOverride || currentVidukiApi, 10) || 1));
   return isTv
