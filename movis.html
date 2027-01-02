@@ -1042,7 +1042,8 @@ body.dark .player-container {
   transform: translateZ(0);
 }
 #movie-player,
-#embed-frame {
+#embed-frame,
+#embed-frame-2 {
   width: 100%;
   height: 100%;
   min-height: 480px;
@@ -3040,7 +3041,8 @@ body.dark .sd-legal-sub {
 
         <div class="video-frame" id="video-frame-box">
           <video id="movie-player" controls playsinline webkit-playsinline preload="metadata"></video>
-          <iframe id="embed-frame" class="hidden" title="Zexflix Player" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="embed-frame" class="hidden" title="Zexflix1 Player" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="embed-frame-2" class="hidden" title="Zexflix2 Player" width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="origin"></iframe>
         </div>
 
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
@@ -3165,8 +3167,8 @@ function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null, 
 
   if (srv === 'zexflix2') {
     return isTv
-      ? `https://autoembed.me/tv/tmdb/${tmdbId}-${s}-${ep}`
-      : `https://autoembed.me/movie/tmdb/${tmdbId}`;
+      ? `https://vidcore.org/embed/tv/${tmdbId}/${s}/${ep}`
+      : `https://vidcore.org/embed/movie/${tmdbId}`;
   }
   const apiNum = Math.min(4, Math.max(1, parseInt(apiOverride || currentVidukiApi, 10) || 1));
   return isTv
@@ -4387,9 +4389,11 @@ function openTrailerPlayer(item, ytKey) {
   hide($('#tv-episode-bar'));
   hide($('#server-switcher-bar'));
   hidePlayerEpisodesPanel();
+  const iframe2 = $('#embed-frame-2');
+  if (iframe2) { iframe2.src = 'about:blank'; hide(iframe2); }
   const iframe = $('#embed-frame');
   show(iframe);
-  setEmbedIframeSrc(`https://www.youtube.com/embed/${ytKey}?autoplay=1&rel=0`);
+  setEmbedIframeSrc(`https://www.youtube.com/embed/${ytKey}?autoplay=1&rel=0`, 'zexflix1');
 }
 
 function updatePlayerTitle(item, season, episode) {
@@ -4409,15 +4413,32 @@ function syncPlayPauseIcon(isPlaying) {
   refreshIcons();
 }
 
-function setEmbedIframeSrc(url) {
-  const iframe = $('#embed-frame');
-  if (!iframe) return;
+function setEmbedIframeSrc(url, forceServer = null) {
+  const frame1 = $('#embed-frame');
+  const frame2 = $('#embed-frame-2');
+  if (!frame1) return;
+  const useFrame2 = Boolean(
+    frame2 &&
+    url &&
+    (forceServer === 'zexflix2' || String(url).startsWith('https://vidcore.org/'))
+  );
+  const activeFrame = useFrame2 ? frame2 : frame1;
+  const inactiveFrame = useFrame2 ? frame1 : frame2;
+
+  if (inactiveFrame) {
+    inactiveFrame.src = 'about:blank';
+    hide(inactiveFrame);
+  }
   activeEmbedUrl = url || '';
-  iframe.src = 'about:blank';
-  if (!url) return;
+  activeFrame.src = 'about:blank';
+  if (!url) {
+    hide(activeFrame);
+    return;
+  }
+  show(activeFrame);
   requestAnimationFrame(() => {
     if (activeEmbedUrl === url) {
-      iframe.src = url;
+      activeFrame.src = url;
     }
   });
 }
@@ -4690,7 +4711,6 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
   if (overrideEmbedUrl || item.playType === 'embed') {
     hide(video);
     hide(bar);
-    show(iframe);
     setEmbedIframeSrc(overrideEmbedUrl || item.embedUrl);
 
     const srvBar = $('#server-switcher-bar');
@@ -4726,6 +4746,8 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
     }
   } else {
     hide(iframe);
+    const iframe2 = $('#embed-frame-2');
+    if (iframe2) hide(iframe2);
     hide(tvBar);
     hide($('#server-switcher-bar'));
     show(video);
@@ -4754,7 +4776,9 @@ function stopPlayer() {
     video.load();
   }
   activeEmbedUrl = '';
-  if (iframe) iframe.src = 'about:blank';
+  if (iframe) { iframe.src = 'about:blank'; hide(iframe); }
+  const iframe2 = $('#embed-frame-2');
+  if (iframe2) { iframe2.src = 'about:blank'; hide(iframe2); }
   activePlayerItem = null;
 }
 
@@ -5162,8 +5186,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (reloadBtn) {
     reloadBtn.addEventListener('click', () => {
       const iframe = $('#embed-frame');
+      const iframe2 = $('#embed-frame-2');
       const video = $('#movie-player');
-      if (!iframe.classList.contains('hidden') && activeEmbedUrl) {
+      const anyEmbedVisible = (!iframe.classList.contains('hidden')) || (iframe2 && !iframe2.classList.contains('hidden'));
+      if (anyEmbedVisible && activeEmbedUrl) {
         const url = activeEmbedUrl;
         setEmbedIframeSrc(url);
         toast(IS_ARABIC_DEVICE ? 'تمت إعادة تحميل المشغّل' : 'Player reloaded');
