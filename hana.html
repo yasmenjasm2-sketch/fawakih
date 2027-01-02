@@ -1,0 +1,1542 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم مشغّل Zexflix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1120;
+    --card: #16192e;
+    --card-2: #1c203a;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f3f5ff;
+    --muted: #9aa3c7;
+    --primary: #ff6b6b;
+    --primary-hover: #ff5252;
+    --accent: #4ecdc4;
+    --accent-hover: #3db8af;
+    --warn: #ffb84d;
+    --danger: #e74c3c;
+    --radius: 14px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #1b2042 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 16px 60px;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 22px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), #ff8e53);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .conn-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: rgba(78, 205, 196, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(78, 205, 196, 0.3);
+  }
+
+  .conn-badge.offline {
+    background: rgba(255, 107, 107, 0.12);
+    color: var(--primary);
+    border-color: rgba(255, 107, 107, 0.3);
+  }
+
+  .conn-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .login-gate {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top right, #1b2042 0%, var(--bg) 60%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9998;
+  }
+
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .login-card .btn-accent {
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 0.95rem;
+  }
+
+  .login-error {
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: none;
+  }
+
+  .auth-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .auth-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+  }
+
+  .auth-email {
+    color: var(--accent);
+    font-weight: 700;
+    direction: ltr;
+  }
+
+  .auth-warn {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 900px) {
+    .grid-2 {
+      grid-template-columns: 1.12fr 0.88fr;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .card-title h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title svg {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+  }
+
+  .status-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .status-item {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    overflow: hidden;
+  }
+
+  .status-label {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .status-value {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-all;
+    direction: ltr;
+    text-align: right;
+  }
+
+  .status-value.rtl {
+    direction: rtl;
+  }
+
+  label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.16);
+  }
+
+  .ltr-input {
+    direction: ltr;
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+  }
+
+  textarea {
+    min-height: 104px;
+    resize: vertical;
+  }
+
+  .form-row {
+    margin-bottom: 14px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: 1.2fr 0.7fr 0.7fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 600px) {
+    .form-row-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  button {
+    appearance: none;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.12s, background 0.2s, opacity 0.2s;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #0b1918;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .btn-warn {
+    background: rgba(255, 184, 77, 0.16);
+    color: var(--warn);
+    border: 1px solid rgba(255, 184, 77, 0.35);
+  }
+
+  .btn-warn:hover:not(:disabled) {
+    background: rgba(255, 184, 77, 0.28);
+  }
+
+  .btn-secondary {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: #252a4b;
+  }
+
+  .btn-danger {
+    background: rgba(231, 76, 60, 0.16);
+    color: #ff867c;
+    border: 1px solid rgba(231, 76, 60, 0.35);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(231, 76, 60, 0.28);
+  }
+
+  /* Saved players library */
+  .library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .player-card {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s, opacity 0.2s;
+  }
+
+  .player-card.active-remote {
+    border-color: rgba(78, 205, 196, 0.65);
+    box-shadow: 0 0 0 1px rgba(78, 205, 196, 0.25);
+  }
+
+  .player-card.disabled-card {
+    opacity: 0.6;
+  }
+
+  .player-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .player-name {
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: var(--text);
+  }
+
+  .player-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--muted);
+  }
+
+  .badge-on {
+    background: rgba(78, 205, 196, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(78, 205, 196, 0.35);
+  }
+
+  .badge-off {
+    background: rgba(255, 107, 107, 0.12);
+    color: var(--primary);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+  }
+
+  .badge-live {
+    background: rgba(255, 184, 77, 0.16);
+    color: var(--warn);
+    border: 1px solid rgba(255, 184, 77, 0.35);
+  }
+
+  .player-url {
+    font-size: 0.75rem;
+    direction: ltr;
+    text-align: left;
+    color: #b7c2ef;
+    background: rgba(0, 0, 0, 0.22);
+    padding: 6px 8px;
+    border-radius: 8px;
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .player-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .preview-urls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .preview-url-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    direction: ltr;
+    text-align: left;
+    color: #b7c2ef;
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .preview-frame-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #070812;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .preview-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .preview-placeholder {
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-align: center;
+    padding: 16px;
+  }
+
+  .preview-active-name {
+    font-size: 0.82rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: #1d2340;
+    color: #fff;
+    border: 1px solid rgba(78, 205, 196, 0.45);
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 9999;
+    max-width: calc(100% - 32px);
+    text-align: center;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error {
+    border-color: rgba(255, 107, 107, 0.65);
+  }
+</style>
+</head>
+<body>
+<div class="login-gate" id="loginScreen">
+  <div class="login-card">
+    <div class="brand-icon" style="width:54px;height:54px;"><i data-lucide="lock" style="width:24px;height:24px;"></i></div>
+    <button type="button" class="btn-accent" id="gateSignInBtn">
+      <i data-lucide="log-in"></i> تسجيل الدخول بحساب Google
+    </button>
+    <div class="login-error" id="gateError"></div>
+    <button type="button" class="btn-secondary btn-sm" id="gateSignOutBtn" style="display:none;width:100%;">
+      <i data-lucide="log-out"></i> تسجيل الخروج وتبديل الحساب
+    </button>
+  </div>
+</div>
+
+<div class="container" id="appContent" style="display:none;">
+  <header>
+    <div class="brand">
+      <div class="brand-icon"><i data-lucide="tv"></i></div>
+      <div>
+        <h1>لوحة تحكم مشغّل Zexflix</h1>
+        <p>مكتبة مشغّلات محفوظة + معاينة قبل الإرسال إلى <code>zexflix_player_config</code></p>
+      </div>
+    </div>
+    <div class="conn-badge" id="connBadge">
+      <span class="conn-dot"></span>
+      <span id="connText">جاري الاتصال...</span>
+    </div>
+  </header>
+
+  <section class="auth-bar">
+    <div class="auth-info">
+      <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--accent);"></i>
+      <span id="authStatusText">يرجى تسجيل الدخول بحساب الإدارة لحفظ أو حذف الإعدادات في الموقع.</span>
+    </div>
+    <div class="btn-group" style="margin-top:0;">
+      <button type="button" class="btn-accent btn-sm" id="signInBtn">
+        <i data-lucide="log-in"></i> تسجيل الدخول بـ Google
+      </button>
+      <button type="button" class="btn-secondary btn-sm" id="signOutBtn" style="display:none;">
+        <i data-lucide="log-out"></i> تسجيل الخروج
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <h2><i data-lucide="radio"></i> المشغّل النشط حالياً في الموقع (Firebase)</h2>
+      <button type="button" class="btn-danger btn-sm" id="deleteRemoteBtn">
+        <i data-lucide="trash-2"></i> حذف الإعداد من الموقع
+      </button>
+    </div>
+    <div id="currentStatus" class="status-list">
+      <div class="status-item">
+        <div class="status-label">اسم المشغّل</div>
+        <div class="status-value rtl" id="curName">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">آخر تحديث</div>
+        <div class="status-value rtl" id="curUpdated">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">قالب رابط الفيلم</div>
+        <div class="status-value" id="curMovie">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">قالب رابط المسلسل</div>
+        <div class="status-value" id="curTv">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">صلاحيات (allow)</div>
+        <div class="status-value" id="curAllow">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">Referrer Policy</div>
+        <div class="status-value" id="curRef">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">Sandbox</div>
+        <div class="status-value" id="curSandbox">—</div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">ملاحظة للمستخدمين</div>
+        <div class="status-value rtl" id="curNote">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <h2><i data-lucide="library"></i> مكتبة المشغّلات المحفوظة (بما فيها روابط zexflix1)</h2>
+      <button type="button" class="btn-secondary btn-sm" id="restoreDefaultsBtn">
+        <i data-lucide="rotate-ccw"></i> استعادة الروابط الافتراضية
+      </button>
+    </div>
+    <div class="hint" style="margin-bottom:14px;">
+      يحتفظ هذا الملف بجميع المشغّلات محلياً. يمكنك <strong>تشغيل أو إيقاف</strong> أي مشغّل، أو <strong>تجربته</strong> للتأكد أنه يعمل، ثم <strong>إرساله للموقع</strong> متى أردت.
+    </div>
+    <div class="library-grid" id="libraryGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <h2><i data-lucide="code-2"></i> محلّل كود iframe الذكي</h2>
+    </div>
+    <div class="form-row">
+      <label for="iframeSnippet">الصق كود المشغّل الكامل (<code>&lt;iframe ...&gt;&lt;/iframe&gt;</code>) لاستخراج البيانات تلقائياً:</label>
+      <textarea id="iframeSnippet" class="ltr-input" placeholder='<iframe src="https://vidcore.org/embed/movie/533535" width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="origin"></iframe>'></textarea>
+      <div class="hint">سيستبدل المحلّل رقم الفيلم تلقائياً بالمتغيّر <code>{id}</code>، ويولّد قالب المسلسل <code>tvTemplate</code> إن أمكن.</div>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-accent" id="parseBtn">
+        <i data-lucide="wand-2"></i> تحليل الكود وتعبئة الحقول
+      </button>
+      <button type="button" class="btn-secondary" id="clearSnippetBtn">
+        <i data-lucide="eraser"></i> مسح النص
+      </button>
+    </div>
+  </section>
+
+  <div class="grid grid-2">
+    <section class="card">
+      <div class="card-title">
+        <h2><i data-lucide="settings-2"></i> إضافة / تعديل مشغّل</h2>
+        <button type="button" class="btn-secondary btn-sm" id="resetFormBtn">
+          <i data-lucide="plus"></i> نموذج جديد
+        </button>
+      </div>
+
+      <form id="playerForm">
+        <input type="hidden" id="fEditId" value="">
+        <div class="form-row">
+          <label for="fName">اسم المشغّل (يظهر في الموقع)</label>
+          <input type="text" id="fName" placeholder="مثال: Viduki API 1 (zexflix1)" required>
+        </div>
+
+        <div class="form-row">
+          <label for="fMovie">قالب رابط الفيلم (movieTemplate)</label>
+          <input type="text" id="fMovie" class="ltr-input" placeholder="https://www.viduki.net/1/movie/{id}" required>
+          <div class="hint">استخدم <code>{id}</code> مكان رقم TMDB للفيلم.</div>
+        </div>
+
+        <div class="form-row" id="tvTemplateRow">
+          <label for="fTv">قالب رابط المسلسل (tvTemplate)</label>
+          <input type="text" id="fTv" class="ltr-input" placeholder="https://vidnest.fun/tv/{id}/{s}/{ep}" required>
+          <div class="hint">يظهر هذا الحقل تلقائياً لأن الرابط يحتوي على <code>movie</code>. استخدم <code>{id}</code> للرقم، و<code>{s}</code> للموسم، و<code>{ep}</code> للحلقة.</div>
+        </div>
+
+        <div class="form-row">
+          <label for="fAllow">الصلاحيات (allow)</label>
+          <input type="text" id="fAllow" class="ltr-input" value="autoplay; fullscreen; encrypted-media; picture-in-picture">
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-row">
+            <label for="fRef">سياسة المُحيل (referrerPolicy)</label>
+            <select id="fRef" class="ltr-input">
+              <option value="origin">origin</option>
+              <option value="no-referrer">no-referrer</option>
+              <option value="no-referrer-when-downgrade">no-referrer-when-downgrade</option>
+              <option value="strict-origin-when-cross-origin">strict-origin-when-cross-origin</option>
+              <option value="origin-when-cross-origin">origin-when-cross-origin</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="fSandbox">سمة الحماية (sandbox - اختياري)</label>
+            <input type="text" id="fSandbox" class="ltr-input" placeholder="اتركه فارغاً لتجنّب تعطيل المشغّل">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="fNote">ملاحظة للمستخدمين (اختياري)</label>
+          <input type="text" id="fNote" placeholder="مثال: يعمل بسلاسة على جميع الأجهزة">
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn-accent" id="saveLocalBtn">
+            <i data-lucide="bookmark-plus"></i> حفظ في المكتبة فقط
+          </button>
+          <button type="submit" class="btn-primary" id="sendNowBtn">
+            <i data-lucide="send"></i> حفظ وإرسال للموقع الآن
+          </button>
+          <button type="button" class="btn-secondary" id="loadCurrentBtn">
+            <i data-lucide="download"></i> جلب النشط حالياً
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <h2><i data-lucide="play-circle"></i> معاينة واختبار المشغّل قبل الإرسال</h2>
+      </div>
+      <div class="form-row">
+        <div class="form-row-3">
+          <div>
+            <label for="testMovieId">TMDB الفيلم</label>
+            <input type="text" id="testMovieId" class="ltr-input" value="533535">
+          </div>
+          <div id="testTvIdWrap">
+            <label for="testTvId">TMDB المسلسل</label>
+            <input type="text" id="testTvId" class="ltr-input" value="1399">
+          </div>
+          <div id="testTvEpWrap">
+            <label for="testEp">موسم / حلقة</label>
+            <div style="display:flex;gap:4px;">
+              <input type="number" id="testSeason" class="ltr-input" value="1" min="1" title="موسم">
+              <input type="number" id="testEpisode" class="ltr-input" value="1" min="1" title="حلقة">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="preview-urls">
+        <div class="preview-url-box" id="previewMovieUrl">فيلم: —</div>
+        <div class="preview-url-box" id="previewTvUrl">مسلسل: —</div>
+      </div>
+      <div class="btn-group" style="margin-bottom:12px;">
+        <button type="button" class="btn-accent btn-sm" id="testMovieBtn">
+          <i data-lucide="film"></i> تجربة الفيلم
+        </button>
+        <button type="button" class="btn-secondary btn-sm" id="testTvBtn">
+          <i data-lucide="clapperboard"></i> تجربة المسلسل
+        </button>
+        <button type="button" class="btn-secondary btn-sm" id="stopPreviewBtn">
+          <i data-lucide="square"></i> إيقاف
+        </button>
+      </div>
+      <div class="preview-active-name" id="previewActiveName">لم يتم تشغيل معاينة بعد</div>
+      <div class="preview-frame-wrap" id="previewWrap">
+        <div class="preview-placeholder">اضغط «تجربة الفيلم» أو «تجربة المسلسل» لاختبار المشغّل والتأكد أنه شغال قبل إرساله للموقع.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAKYeoRhJRBuJUM_4xXT9Iz301vbY6taz8",
+    authDomain: "wasl-live.firebaseapp.com",
+    databaseURL: "https://wasl-live-default-rtdb.firebaseio.com",
+    projectId: "wasl-live",
+    storageBucket: "wasl-live.firebasestorage.app",
+    messagingSenderId: "1086452010878",
+    appId: "1:1086452010878:android:0f9f2aa42cf0f0695a2d2f"
+  };
+
+  const ADMIN_EMAIL = 'hamzaelhumada@gmail.com';
+  const DB_PATH = 'zexflix_player_config';
+  const LIBRARY_KEY = 'zexflix_saved_players_v2';
+
+  const DEFAULT_LIBRARY = [
+    {
+      id: 'zexflix1_api1',
+      name: 'zexflix1 — Viduki API 1',
+      movieTemplate: 'https://www.viduki.net/1/movie/{id}',
+      tvTemplate: 'https://www.viduki.net/1/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر Viduki API 1 (zexflix1)',
+      enabled: true
+    },
+    {
+      id: 'zexflix1_api2',
+      name: 'zexflix1 — Viduki API 2',
+      movieTemplate: 'https://www.viduki.net/2/movie/{id}',
+      tvTemplate: 'https://www.viduki.net/2/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر Viduki API 2 (zexflix1)',
+      enabled: true
+    },
+    {
+      id: 'zexflix1_api3',
+      name: 'zexflix1 — Viduki API 3',
+      movieTemplate: 'https://www.viduki.net/3/movie/{id}',
+      tvTemplate: 'https://www.viduki.net/3/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر Viduki API 3 (zexflix1)',
+      enabled: true
+    },
+    {
+      id: 'zexflix1_api4',
+      name: 'zexflix1 — Viduki API 4',
+      movieTemplate: 'https://www.viduki.net/4/movie/{id}',
+      tvTemplate: 'https://www.viduki.net/4/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر Viduki API 4 (zexflix1)',
+      enabled: true
+    },
+    {
+      id: 'vidnest_default',
+      name: 'VidNest',
+      movieTemplate: 'https://vidnest.fun/movie/{id}',
+      tvTemplate: 'https://vidnest.fun/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر VidNest',
+      enabled: true
+    },
+    {
+      id: 'vidcore_default',
+      name: 'VidCore',
+      movieTemplate: 'https://vidcore.org/embed/movie/{id}',
+      tvTemplate: 'https://vidcore.org/embed/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر VidCore السريع',
+      enabled: true
+    },
+    {
+      id: 'autoembed_default',
+      name: 'AutoEmbed',
+      movieTemplate: 'https://autoembed.me/movie/tmdb/{id}',
+      tvTemplate: 'https://autoembed.me/tv/tmdb/{id}-{s}-{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر AutoEmbed البديل',
+      enabled: true
+    },
+    {
+      id: 'vidlink_default',
+      name: 'VidLink',
+      movieTemplate: 'https://vidlink.pro/movie/{id}',
+      tvTemplate: 'https://vidlink.pro/tv/{id}/{s}/{ep}',
+      allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: 'origin',
+      sandbox: '',
+      note: 'سيرفر VidLink عالي الجودة',
+      enabled: true
+    }
+  ];
+
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const cfgRef = db.ref(DB_PATH);
+
+  let currentRemoteConfig = null;
+  let isAdmin = false;
+  let savedPlayers = loadLibrary();
+  let toastTimer = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function loadLibrary() {
+    try {
+      const raw = localStorage.getItem(LIBRARY_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return DEFAULT_LIBRARY.map(item => ({ ...item }));
+  }
+
+  function saveLibrary() {
+    try {
+      localStorage.setItem(LIBRARY_KEY, JSON.stringify(savedPlayers));
+    } catch (e) {
+      showToast('تعذّر الحفظ محلياً: ' + e.message, true);
+    }
+  }
+
+  function showToast(msg, isError = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('error', isError);
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  let remoteListenerAttached = false;
+
+  function attachRemoteListener() {
+    if (remoteListenerAttached) return;
+    remoteListenerAttached = true;
+    cfgRef.on('value', (snap) => {
+      renderCurrentStatus(snap.val());
+    }, (err) => {
+      showToast('تعذّر قراءة البيانات: ' + err.message, true);
+    });
+  }
+
+  function detachRemoteListener() {
+    if (!remoteListenerAttached) return;
+    remoteListenerAttached = false;
+    cfgRef.off('value');
+  }
+
+  function updateAuthUI(user) {
+    isAdmin = Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+    $('sendNowBtn').disabled = !isAdmin;
+    $('deleteRemoteBtn').disabled = !isAdmin;
+
+    const gate = $('loginScreen');
+    const app = $('appContent');
+    const gateErr = $('gateError');
+    const gateIn = $('gateSignInBtn');
+    const gateOut = $('gateSignOutBtn');
+
+    if (isAdmin) {
+      gate.style.display = 'none';
+      app.style.display = 'flex';
+      gateErr.style.display = 'none';
+      $('authStatusText').innerHTML = 'مسجّل الدخول كمدير: <span class="auth-email">' + user.email + '</span>';
+      $('signInBtn').style.display = 'none';
+      $('signOutBtn').style.display = 'inline-flex';
+      attachRemoteListener();
+      renderLibrary();
+      syncTvFieldVisibility();
+      updatePreviewUrls();
+    } else {
+      detachRemoteListener();
+      app.style.display = 'none';
+      gate.style.display = 'flex';
+      if (user) {
+        gateErr.textContent = 'هذا الحساب غير مصرح له بالدخول.';
+        gateErr.style.display = 'block';
+        gateIn.style.display = 'none';
+        gateOut.style.display = 'inline-flex';
+      } else {
+        gateErr.style.display = 'none';
+        gateIn.style.display = 'inline-flex';
+        gateOut.style.display = 'none';
+      }
+    }
+  }
+
+  auth.onAuthStateChanged(updateAuthUI);
+
+  async function doGoogleSignIn() {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await auth.signInWithPopup(provider);
+    } catch (err) {
+      const gateErr = $('gateError');
+      gateErr.textContent = 'فشل تسجيل الدخول: ' + err.message;
+      gateErr.style.display = 'block';
+    }
+  }
+
+  async function doSignOut() {
+    try {
+      await auth.signOut();
+      showToast('تم تسجيل الخروج');
+    } catch (err) {
+      showToast('فشل تسجيل الخروج: ' + err.message, true);
+    }
+  }
+
+  $('gateSignInBtn').addEventListener('click', doGoogleSignIn);
+  $('gateSignOutBtn').addEventListener('click', doSignOut);
+  $('signInBtn').addEventListener('click', doGoogleSignIn);
+  $('signOutBtn').addEventListener('click', doSignOut);
+
+  function formatTimestamp(ts) {
+    if (!ts) return '—';
+    try {
+      return new Intl.DateTimeFormat('ar-EG', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(new Date(ts));
+    } catch {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildUrl(template, id, s = 1, ep = 1) {
+    if (!template) return '';
+    return template
+      .replace(/\{tmdbId\}|\{id\}|\$\{tmdbId\}/g, id)
+      .replace(/\{season\}|\{s\}|\$\{s\}/g, s)
+      .replace(/\{episode\}|\{ep\}|\{e\}|\$\{ep\}/g, ep);
+  }
+
+  function getTestIds() {
+    return {
+      movieId: ($('testMovieId').value || '533535').trim(),
+      tvId: ($('testTvId').value || '1399').trim(),
+      season: ($('testSeason').value || '1').trim(),
+      episode: ($('testEpisode').value || '1').trim()
+    };
+  }
+
+  function isMovieUrl(url) {
+    return /\bmovie\b/i.test((url || '').trim());
+  }
+
+  function suggestTvTemplate(movieTpl) {
+    if (!movieTpl) return '';
+    if (/\/movie\/tmdb\/\{id\}/i.test(movieTpl)) {
+      return movieTpl.replace(/\/movie\/tmdb\/\{id\}/i, '/tv/tmdb/{id}-{s}-{ep}');
+    }
+    if (/\/movie\/\{id\}/i.test(movieTpl)) {
+      return movieTpl.replace(/\/movie\/\{id\}/i, '/tv/{id}/{s}/{ep}');
+    }
+    return '';
+  }
+
+  function syncTvFieldVisibility() {
+    const mTpl = $('fMovie').value.trim();
+    const showTv = isMovieUrl(mTpl);
+    $('tvTemplateRow').style.display = showTv ? 'block' : 'none';
+    $('fTv').required = showTv;
+    $('previewTvUrl').style.display = showTv ? 'block' : 'none';
+    $('testTvBtn').style.display = showTv ? 'inline-flex' : 'none';
+    $('testTvIdWrap').style.display = showTv ? 'block' : 'none';
+    $('testTvEpWrap').style.display = showTv ? 'block' : 'none';
+    if (showTv && !$('fTv').value.trim()) {
+      const autoTv = suggestTvTemplate(mTpl);
+      if (autoTv) $('fTv').value = autoTv;
+    }
+  }
+
+  function updatePreviewUrls() {
+    const { movieId, tvId, season, episode } = getTestIds();
+    const mTpl = $('fMovie').value.trim();
+    const tTpl = $('fTv').value.trim();
+    $('previewMovieUrl').textContent = `فيلم (${movieId}): ` + (mTpl ? buildUrl(mTpl, movieId) : '—');
+    $('previewTvUrl').textContent = `مسلسل (${tvId} - S${season}E${episode}): ` + (tTpl ? buildUrl(tTpl, tvId, season, episode) : '—');
+  }
+
+  function fillForm(cfg, editId = '') {
+    if (!cfg) return;
+    $('fEditId').value = editId;
+    $('fName').value = cfg.name || '';
+    $('fMovie').value = cfg.movieTemplate || '';
+    $('fTv').value = cfg.tvTemplate || '';
+    $('fAllow').value = cfg.allow || 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    const refVal = cfg.referrerPolicy || 'origin';
+    if ([...$('fRef').options].some(o => o.value === refVal)) {
+      $('fRef').value = refVal;
+    } else {
+      $('fRef').value = 'origin';
+    }
+    $('fSandbox').value = cfg.sandbox || '';
+    $('fNote').value = cfg.note || '';
+    syncTvFieldVisibility();
+    updatePreviewUrls();
+  }
+
+  function readFormPayload() {
+    const movieTemplate = $('fMovie').value.trim();
+    const needsTv = isMovieUrl(movieTemplate);
+    const tvTemplate = needsTv ? $('fTv').value.trim() : '';
+    if (!movieTemplate) {
+      showToast('يرجى إدخال قالب رابط المشغّل', true);
+      return null;
+    }
+    if (needsTv && !tvTemplate) {
+      showToast('يرجى إدخال قالب رابط المسلسل لأن الرابط من نوع movie', true);
+      return null;
+    }
+    return {
+      name: $('fName').value.trim() || 'Zexflix Player',
+      movieTemplate,
+      tvTemplate,
+      allow: $('fAllow').value.trim() || 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: $('fRef').value || 'origin',
+      sandbox: $('fSandbox').value.trim(),
+      note: $('fNote').value.trim()
+    };
+  }
+
+  function upsertLibraryItem(payload, editId) {
+    if (editId) {
+      const idx = savedPlayers.findIndex(p => p.id === editId);
+      if (idx !== -1) {
+        savedPlayers[idx] = { ...savedPlayers[idx], ...payload };
+        saveLibrary();
+        renderLibrary();
+        return savedPlayers[idx];
+      }
+    }
+    const newItem = {
+      id: 'plr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      ...payload,
+      enabled: true
+    };
+    savedPlayers.unshift(newItem);
+    saveLibrary();
+    renderLibrary();
+    return newItem;
+  }
+
+  async function sendPlayerToFirebase(playerObj) {
+    if (!isAdmin) {
+      showToast('يرجى تسجيل الدخول بحساب الإدارة أولاً للإرسال إلى الموقع', true);
+      return;
+    }
+    const payload = {
+      name: playerObj.name || 'Zexflix Player',
+      movieTemplate: playerObj.movieTemplate,
+      tvTemplate: playerObj.tvTemplate,
+      allow: playerObj.allow || 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+      referrerPolicy: playerObj.referrerPolicy || 'origin',
+      sandbox: playerObj.sandbox || '',
+      note: playerObj.note || '',
+      updatedAt: Date.now()
+    };
+    try {
+      await cfgRef.set(payload);
+      showToast(`تم إرسال «${payload.name}» للموقع بنجاح ✓`);
+    } catch (err) {
+      showToast('فشل الإرسال لقاعدة البيانات: ' + err.message, true);
+    }
+  }
+
+  function runPreview(url, label, cfg) {
+    if (!url) {
+      showToast('القالب فارغ ولا يمكن معاينته', true);
+      return;
+    }
+    const wrap = $('previewWrap');
+    wrap.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.title = label || 'Preview Player';
+    iframe.allowFullscreen = true;
+    const allow = (cfg && cfg.allow) || $('fAllow').value.trim();
+    if (allow) iframe.setAttribute('allow', allow);
+    const refPolicy = (cfg && cfg.referrerPolicy) || $('fRef').value;
+    if (refPolicy) iframe.setAttribute('referrerpolicy', refPolicy);
+    const sandbox = (cfg && typeof cfg.sandbox === 'string') ? cfg.sandbox.trim() : $('fSandbox').value.trim();
+    if (sandbox) iframe.setAttribute('sandbox', sandbox);
+    wrap.appendChild(iframe);
+    $('previewActiveName').textContent = 'يتم الآن اختبار: ' + (label || 'مشغّل مخصّص');
+  }
+
+  function renderCurrentStatus(cfg) {
+    currentRemoteConfig = cfg || null;
+    if (!cfg) {
+      ['curName', 'curUpdated', 'curMovie', 'curTv', 'curAllow', 'curRef', 'curSandbox', 'curNote'].forEach(id => {
+        $(id).textContent = 'غير مضبوط';
+      });
+    } else {
+      $('curName').textContent = cfg.name || '—';
+      $('curUpdated').textContent = formatTimestamp(cfg.updatedAt);
+      $('curMovie').textContent = cfg.movieTemplate || '—';
+      $('curTv').textContent = cfg.tvTemplate || '—';
+      $('curAllow').textContent = cfg.allow || '—';
+      $('curRef').textContent = cfg.referrerPolicy || 'origin';
+      $('curSandbox').textContent = cfg.sandbox || 'غير مفعّل';
+      $('curNote').textContent = cfg.note || '—';
+    }
+    renderLibrary();
+  }
+
+  function renderLibrary() {
+    const grid = $('libraryGrid');
+    if (!savedPlayers.length) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">لا توجد مشغّلات محفوظة حالياً. أضف مشغّلاً من النموذج بالأسفل أو اضغط «استعادة الروابط الافتراضية».</div>';
+      return;
+    }
+
+    grid.innerHTML = savedPlayers.map(p => {
+      const isLive = currentRemoteConfig &&
+        currentRemoteConfig.movieTemplate === p.movieTemplate &&
+        currentRemoteConfig.tvTemplate === p.tvTemplate;
+      const isOn = p.enabled !== false;
+
+      return `
+        <div class="player-card ${isLive ? 'active-remote' : ''} ${!isOn ? 'disabled-card' : ''}">
+          <div class="player-head">
+            <div class="player-name">${escapeHtml(p.name)}</div>
+            <div class="player-badges">
+              ${isLive ? '<span class="badge badge-live">نشط بالموقع</span>' : ''}
+              <span class="badge ${isOn ? 'badge-on' : 'badge-off'}">${isOn ? 'مُشغّل' : 'مُوقف'}</span>
+            </div>
+          </div>
+          <div class="player-url">${escapeHtml(p.movieTemplate)}</div>
+          <div class="player-actions">
+            <button type="button" class="btn-accent btn-sm" data-act="test-movie" data-id="${escapeHtml(p.id)}">
+              <i data-lucide="play"></i> تجربة فيلم
+            </button>
+            ${p.tvTemplate ? `<button type="button" class="btn-secondary btn-sm" data-act="test-tv" data-id="${escapeHtml(p.id)}">
+              <i data-lucide="clapperboard"></i> مسلسل
+            </button>` : ''}
+            <button type="button" class="btn-primary btn-sm" data-act="send" data-id="${escapeHtml(p.id)}" ${(!isOn || !isAdmin) ? `disabled title="${!isAdmin ? 'سجّل الدخول بحساب الإدارة أولاً' : 'قم بتشغيل المشغّل أولاً لإرساله'}"` : ''}>
+              <i data-lucide="send"></i> إرسال
+            </button>
+            <button type="button" class="btn-warn btn-sm" data-act="toggle" data-id="${escapeHtml(p.id)}">
+              <i data-lucide="power"></i> ${isOn ? 'إيقاف' : 'تشغيل'}
+            </button>
+            <button type="button" class="btn-secondary btn-sm" data-act="edit" data-id="${escapeHtml(p.id)}">
+              <i data-lucide="pencil"></i> تعديل
+            </button>
+            <button type="button" class="btn-danger btn-sm" data-act="delete" data-id="${escapeHtml(p.id)}">
+              <i data-lucide="trash-2"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    lucide.createIcons();
+  }
+
+  // Library button delegation
+  $('libraryGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const act = btn.getAttribute('data-act');
+    const id = btn.getAttribute('data-id');
+    const item = savedPlayers.find(p => p.id === id);
+    if (!item) return;
+
+    const { movieId, tvId, season, episode } = getTestIds();
+
+    if (act === 'test-movie') {
+      runPreview(buildUrl(item.movieTemplate, movieId), item.name + ' (فيلم ' + movieId + ')', item);
+      $('previewWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'test-tv') {
+      runPreview(buildUrl(item.tvTemplate, tvId, season, episode), `${item.name} (مسلسل ${tvId} S${season}E${episode})`, item);
+      $('previewWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'send') {
+      if (item.enabled === false) {
+        showToast('هذا المشغّل مُوقف حالياً — شغّله أولاً قبل إرساله', true);
+        return;
+      }
+      sendPlayerToFirebase(item);
+    } else if (act === 'toggle') {
+      item.enabled = (item.enabled === false);
+      saveLibrary();
+      renderLibrary();
+      showToast(item.enabled ? `تم تشغيل «${item.name}»` : `تم إيقاف «${item.name}»`);
+    } else if (act === 'edit') {
+      fillForm(item, item.id);
+      $('fName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('تم تحميل البيانات للتعديل');
+    } else if (act === 'delete') {
+      if (!confirm(`هل تريد حذف «${item.name}» من المكتبة المحفوظة؟`)) return;
+      savedPlayers = savedPlayers.filter(p => p.id !== id);
+      saveLibrary();
+      renderLibrary();
+      showToast('تم الحذف من المكتبة');
+    }
+  });
+
+  $('restoreDefaultsBtn').addEventListener('click', () => {
+    if (!confirm('هل تريد استعادة جميع الروابط الافتراضية (بما فيها روابط zexflix1 الأربعة و VidCore و AutoEmbed و VidLink)؟')) return;
+    savedPlayers = DEFAULT_LIBRARY.map(item => ({ ...item }));
+    saveLibrary();
+    renderLibrary();
+    showToast('تمت استعادة الروابط الافتراضية ✓');
+  });
+
+  // Firebase connection monitor
+  db.ref('.info/connected').on('value', (snap) => {
+    const connected = Boolean(snap.val());
+    $('connBadge').classList.toggle('offline', !connected);
+    $('connText').textContent = connected ? 'متصل بـ Firebase' : 'غير متصل';
+  });
+
+  // Remote listener is attached only after admin sign-in
+
+  // Smart iframe snippet parser
+  $('parseBtn').addEventListener('click', () => {
+    const raw = $('iframeSnippet').value.trim();
+    if (!raw) {
+      showToast('الرجاء لصق كود iframe أولاً', true);
+      return;
+    }
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(raw, 'text/html');
+    const iframe = doc.querySelector('iframe');
+    if (!iframe) {
+      showToast('لم يتم العثور على وسم <iframe> صالح داخل النص', true);
+      return;
+    }
+
+    const src = (iframe.getAttribute('src') || '').trim();
+    if (!src) {
+      showToast('الوسم لا يحتوي على رابط src', true);
+      return;
+    }
+
+    let movieTpl = src;
+    let tvTpl = '';
+
+    if (/\/movie\/tmdb\/\d+/i.test(src)) {
+      movieTpl = src.replace(/(\/movie\/tmdb\/)\d+/i, '$1{id}');
+      tvTpl = movieTpl.replace(/\/movie\/tmdb\/\{id\}/i, '/tv/tmdb/{id}-{s}-{ep}');
+    } else if (/\/movie\/\d+/i.test(src)) {
+      movieTpl = src.replace(/(\/movie\/)\d+/i, '$1{id}');
+      tvTpl = movieTpl.replace(/\/movie\/\{id\}/i, '/tv/{id}/{s}/{ep}');
+    } else if (/\/movie\/\{[^}]+\}/i.test(src)) {
+      movieTpl = src.replace(/\/movie\/\{[^}]+\}/i, '/movie/{id}');
+      tvTpl = movieTpl.replace(/\/movie\/\{id\}/i, '/tv/{id}/{s}/{ep}');
+    } else if (/\/tv\/\d+[\/-]\d+[\/-]\d+/i.test(src)) {
+      tvTpl = src.replace(/(\/tv\/)\d+([\/-])\d+([\/-])\d+/i, '$1{id}$2{s}$3{ep}');
+      movieTpl = tvTpl.replace(/\/tv\/\{id\}[\/-]\{s\}[\/-]\{ep\}/i, '/movie/{id}');
+    } else if (/\d{4,}/.test(src)) {
+      movieTpl = src.replace(/\d{4,}/, '{id}');
+    }
+
+    let hostName = 'مشغّل جديد';
+    try {
+      const u = new URL(src);
+      hostName = u.hostname.replace(/^www\./, '');
+    } catch {}
+
+    $('fEditId').value = '';
+    $('fName').value = hostName;
+    $('fMovie').value = movieTpl;
+    $('fTv').value = isMovieUrl(movieTpl) ? (tvTpl || '') : '';
+
+    const allowAttr = iframe.getAttribute('allow');
+    if (allowAttr) $('fAllow').value = allowAttr.trim();
+
+    const refAttr = iframe.getAttribute('referrerpolicy');
+    if (refAttr) {
+      const val = refAttr.trim();
+      if ([...$('fRef').options].some(o => o.value === val)) {
+        $('fRef').value = val;
+      }
+    }
+
+    const sandboxAttr = iframe.getAttribute('sandbox');
+    $('fSandbox').value = sandboxAttr ? sandboxAttr.trim() : '';
+
+    syncTvFieldVisibility();
+    updatePreviewUrls();
+    showToast('تم تحليل الكود وتعبئة الحقول — يمكنك تجربته أو حفظه الآن ✓');
+  });
+
+  $('clearSnippetBtn').addEventListener('click', () => {
+    $('iframeSnippet').value = '';
+  });
+
+  $('resetFormBtn').addEventListener('click', () => {
+    $('playerForm').reset();
+    $('fEditId').value = '';
+    $('fAllow').value = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    $('fRef').value = 'origin';
+    syncTvFieldVisibility();
+    updatePreviewUrls();
+  });
+
+  $('loadCurrentBtn').addEventListener('click', () => {
+    if (!currentRemoteConfig) {
+      showToast('لا توجد إعدادات محفوظة حالياً في قاعدة البيانات', true);
+      return;
+    }
+    fillForm(currentRemoteConfig, '');
+    showToast('تم جلب الإعداد النشط إلى الحقول');
+  });
+
+  $('fMovie').addEventListener('input', syncTvFieldVisibility);
+  ['fMovie', 'fTv', 'testMovieId', 'testTvId', 'testSeason', 'testEpisode'].forEach(id => {
+    $(id).addEventListener('input', updatePreviewUrls);
+  });
+
+  // Save to local library only
+  $('saveLocalBtn').addEventListener('click', () => {
+    const payload = readFormPayload();
+    if (!payload) return;
+    const saved = upsertLibraryItem(payload, $('fEditId').value);
+    $('fEditId').value = saved.id;
+    showToast(`تم حفظ «${saved.name}» في المكتبة بنجاح ✓`);
+  });
+
+  // Save to library AND send immediately to Firebase
+  $('playerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!isAdmin) {
+      showToast('يرجى تسجيل الدخول بحساب الإدارة أولاً', true);
+      return;
+    }
+    const payload = readFormPayload();
+    if (!payload) return;
+    const saved = upsertLibraryItem(payload, $('fEditId').value);
+    saved.enabled = true;
+    saveLibrary();
+    renderLibrary();
+    $('fEditId').value = saved.id;
+    await sendPlayerToFirebase(saved);
+  });
+
+  // Delete config from Firebase
+  $('deleteRemoteBtn').addEventListener('click', async () => {
+    if (!isAdmin) {
+      showToast('يرجى تسجيل الدخول بحساب الإدارة أولاً', true);
+      return;
+    }
+    if (!confirm('هل أنت متأكد من حذف إعدادات المشغّل من Firebase؟')) return;
+    try {
+      await cfgRef.remove();
+      showToast('تم حذف الإعداد من قاعدة البيانات');
+    } catch (err) {
+      showToast('فشل الحذف: ' + err.message, true);
+    }
+  });
+
+  // Preview buttons for form inputs
+  $('testMovieBtn').addEventListener('click', () => {
+    const { movieId } = getTestIds();
+    runPreview(buildUrl($('fMovie').value.trim(), movieId), ($('fName').value.trim() || 'مشغّل') + ` (فيلم ${movieId})`);
+  });
+
+  $('testTvBtn').addEventListener('click', () => {
+    const { tvId, season, episode } = getTestIds();
+    runPreview(buildUrl($('fTv').value.trim(), tvId, season, episode), ($('fName').value.trim() || 'مشغّل') + ` (مسلسل ${tvId} S${season}E${episode})`);
+  });
+
+  $('stopPreviewBtn').addEventListener('click', () => {
+    $('previewWrap').innerHTML = '<div class="preview-placeholder">تم إيقاف المعاينة.</div>';
+    $('previewActiveName').textContent = 'لم يتم تشغيل معاينة بعد';
+  });
+
+  lucide.createIcons();
+  renderLibrary();
+  syncTvFieldVisibility();
+  updatePreviewUrls();
+</script>
+</body>
+</html>
