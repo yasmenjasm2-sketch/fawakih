@@ -1,27 +1,9 @@
 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="z-preloading">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280, user-scalable=no">
-<script>
-(function enforceDesktopMode() {
-  var desktopWidth = 1280;
-  var vp = document.querySelector('meta[name="viewport"]');
-  if (!vp) {
-    vp = document.createElement('meta');
-    vp.name = 'viewport';
-    document.head.appendChild(vp);
-  }
-  var screenW = (window.screen && window.screen.width) ? window.screen.width : desktopWidth;
-  if (screenW < desktopWidth) {
-    var scale = Math.max(0.25, Math.min(1, Number((screenW / desktopWidth).toFixed(4))));
-    vp.setAttribute('content', 'width=' + desktopWidth + ', initial-scale=' + scale + ', minimum-scale=' + scale + ', maximum-scale=' + scale + ', user-scalable=no');
-  } else {
-    vp.setAttribute('content', 'width=' + desktopWidth + ', initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no');
-  }
-})();
-</script>
 <meta name="mobile-web-app-capable" content="yes">
 <title>Zexflix - مشاهدة أحدث الأفلام والمسلسلات مترجمة | موقع أفلام ومسلسلات</title>
 <meta name="google-site-verification" content="google655585b368c174a5">
@@ -95,21 +77,18 @@
 * { box-sizing: border-box; }
 
 html {
-  width: 100%;
-  min-width: 1280px;
-  overflow-x: hidden;
+  min-width: 1200px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  width: 100%;
   font-family: var(--font);
   background: var(--clr-bg);
   color: var(--clr-text);
-  overflow-x: hidden;
-  min-width: 1280px;
+  overflow-x: auto;
+  min-width: 1200px;
   min-height: 100vh;
   transition: background 0.3s ease, color 0.3s ease;
 }
@@ -141,7 +120,8 @@ body.dark {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1280px;
+  min-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 1rem 1.25rem 3rem;
 }
@@ -651,37 +631,6 @@ body.dark .card {
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
-/* Watch Party Button (frend.html) */
-.card-party-btn {
-  margin-top: 0.5rem;
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.42rem 0.55rem;
-  border-radius: 10px;
-  border: 1px solid rgba(176, 38, 255, 0.35);
-  background: linear-gradient(135deg, rgba(176, 38, 255, 0.16), rgba(255, 107, 107, 0.16));
-  color: inherit;
-  font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
-}
-.card-party-btn:hover {
-  transform: translateY(-1px);
-  border-color: rgba(176, 38, 255, 0.65);
-  background: linear-gradient(135deg, rgba(176, 38, 255, 0.28), rgba(255, 107, 107, 0.26));
-}
-.btn.party-btn {
-  background: linear-gradient(135deg, #b026ff, #ff6b6b);
-  color: #fff;
-  border: none;
-  box-shadow: 0 6px 18px rgba(176, 38, 255, 0.28);
-}
-.btn.party-btn:hover { filter: brightness(1.08); }
 .card-fav.saved {
   background: var(--clr-primary);
   color: #fff;
@@ -1474,12 +1423,7 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
 
 .settings-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: rgba(8, 10, 22, 0.58);
   backdrop-filter: blur(4px);
   z-index: 9000;
@@ -1496,10 +1440,9 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
   position: fixed;
   top: 0;
   left: 0;
-  bottom: 0;
   width: 410px;
-  max-width: 92%;
-  height: 100%;
+  max-width: 92vw;
+  height: 100vh;
   background: var(--clr-surface);
   color: var(--clr-text);
   border-right: 1px solid var(--clr-border);
@@ -2466,28 +2409,9 @@ body { font-size: 16px; }
   padding: 0;
   box-sizing: border-box;
 }
-html.z-preloading,
-html.z-preloading body {
-  background: #0b0d19 !important;
-  overflow: hidden !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  height: 100% !important;
-}
-html.z-preloading #app,
-html.z-preloading .orb {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
 #z-loader {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 9999999;
   direction: ltr;
   background: radial-gradient(
@@ -3131,7 +3055,23 @@ html.z-preloading .orb {
 </div>
 
 <script>
-/* Desktop viewport mode is locked early in <head> */
+/* ---------- Force Fixed Desktop Viewport Mode on All Devices ---------- */
+(function enforceDesktopMode() {
+  const desktopWidth = 1280;
+  let vp = document.querySelector('meta[name="viewport"]');
+  if (!vp) {
+    vp = document.createElement('meta');
+    vp.name = 'viewport';
+    document.head.appendChild(vp);
+  }
+  const screenW = window.screen && window.screen.width ? window.screen.width : desktopWidth;
+  if (screenW < desktopWidth) {
+    const scale = Math.max(0.25, Math.min(1, Number((screenW / desktopWidth).toFixed(3))));
+    vp.setAttribute('content', `width=${desktopWidth}, initial-scale=${scale}, minimum-scale=${scale}, maximum-scale=${scale}, user-scalable=no`);
+  } else {
+    vp.setAttribute('content', `width=${desktopWidth}, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no`);
+  }
+})();
 
 /* ---------- Device Language Detection (Arabic / English Movie Names) ---------- */
 const DEVICE_LANGUAGES = (navigator.languages && navigator.languages.length > 0)
@@ -3810,22 +3750,6 @@ function renderDirectory() {
   refreshIcons();
 }
 
-function buildWatchPartyUrl(item, season, episode) {
-  const params = new URLSearchParams();
-  params.set('create', '1');
-  if (item.tmdbId) params.set('tmdbId', String(item.tmdbId));
-  params.set('mediaType', item.mediaType === 'tv' ? 'tv' : 'movie');
-  params.set('playType', item.playType || (item.tmdbId ? 'tmdb' : 'embed'));
-  params.set('title', item.title || 'فيلم');
-  if (item.year) params.set('year', String(item.year));
-  if (item.poster) params.set('poster', item.poster);
-  if (item.embedUrl) params.set('embedUrl', item.embedUrl);
-  if (item.videoUrl) params.set('videoUrl', item.videoUrl);
-  params.set('season', String(Math.max(1, parseInt(season ?? item.season, 10) || 1)));
-  params.set('episode', String(Math.max(1, parseInt(episode ?? item.episode, 10) || 1)));
-  return 'frend.html?' + params.toString();
-}
-
 function renderMoviesGrid(list) {
   const grid = $('#movie-grid');
   grid.innerHTML = '';
@@ -4113,7 +4037,6 @@ async function openDetail(item) {
                 : `<button id="play-action-btn" class="btn primary" disabled><i data-lucide="play" style="width:16px;height:16px;"></i> غير متوفر</button>`
             }
             ${trailerKey ? `<button id="trailer-action-btn" class="btn secondary"><i data-lucide="film" style="width:16px;height:16px;"></i> تشغيل التريلر</button>` : ''}
-            ${(hasTmdbPlay || isDirectFree) ? `<button id="detail-party-btn" type="button" class="btn party-btn"><i data-lucide="users" style="width:16px;height:16px;"></i> إنشاء غرفة مع صديقك</button>` : ''}
             <button id="detail-wl-btn" class="btn">
               <i data-lucide="bookmark" style="width:16px;height:16px;"></i>
               ${isSaved(item.id) ? 'إزالة من قائمتي' : 'حفظ في قائمتي'}
@@ -4226,14 +4149,6 @@ async function openDetail(item) {
       trailerBtn.addEventListener('click', () => openTrailerPlayer(item, trailerKey));
     }
 
-    const detailPartyBtn = $('#detail-party-btn');
-    if (detailPartyBtn) {
-      detailPartyBtn.addEventListener('click', () => {
-        const sVal = isTv ? parseInt($('#season-input')?.value, 10) || 1 : 1;
-        const eVal = isTv ? parseInt($('#episode-input')?.value, 10) || 1 : 1;
-        window.location.href = buildWatchPartyUrl(item, sVal, eVal);
-      });
-    }
     $('#detail-wl-btn').addEventListener('click', () => {
       toggleWatchlist(item);
       $('#detail-wl-btn').innerHTML = `<i data-lucide="bookmark" style="width:16px;height:16px;"></i> ${isSaved(item.id) ? 'إزالة من قائمتي' : 'حفظ في قائمتي'}`;
@@ -5854,10 +5769,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 (function () {
   const loader = document.getElementById('z-loader');
-  if (!loader) {
-    document.documentElement.classList.remove('z-preloading');
-    return;
-  }
+  if (!loader) return;
 
   const startTime = Date.now();
   const MIN_SHOW_MS = 600;
@@ -5869,9 +5781,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function dismissLoader() {
     if (hidden) return;
     hidden = true;
-    document.documentElement.classList.remove('z-preloading');
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
     loader.classList.add('hide');
     setTimeout(() => {
       if (loader && loader.parentNode) loader.remove();
