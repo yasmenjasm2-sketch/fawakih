@@ -1191,7 +1191,7 @@ button, input, select { font-family: inherit; }
               <span id="time-readout" class="time-readout">00:00</span>
             </div>
             <div class="ctrl-group">
-              <button type="button" id="btn-sync-now-all" class="btn violet" style="padding:6px 12px;font-size:0.78rem;" title="نقل الجميع إلى توقيتك الحالي">
+              <button type="button" id="btn-sync-now-all" class="btn violet hidden" style="padding:6px 12px;font-size:0.78rem;" title="نقل الجميع إلى توقيتك الحالي">
                 <i data-lucide="refresh-ccw" style="width:13px;height:13px;"></i>
                 <span>مزامنة الجميع</span>
               </button>
@@ -1210,10 +1210,11 @@ button, input, select { font-family: inherit; }
           <div id="guest-sync-bar" class="guest-sync-bar hidden">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="dot-active" id="guest-sync-dot"></span>
-              <span id="guest-sync-status">متزامن مع المضيف</span>
+              <span id="guest-sync-status">مزامنة تلقائية مع المضيف</span>
               <span class="time-readout" id="guest-time-readout">00:00</span>
             </div>
-            <button type="button" id="btn-guest-resync" class="btn accent" style="padding:5px 13px;font-size:0.76rem;">
+            <span class="badge pub" style="padding:4px 10px;font-size:0.73rem;">🔒 تلقائي • التحكم للمضيف فقط</span>
+            <button type="button" id="btn-guest-resync" class="btn accent hidden" style="padding:5px 13px;font-size:0.76rem;">
               <i data-lucide="refresh-ccw" style="width:13px;height:13px;"></i>
               <span>مزامنة مع توقيت المضيف</span>
             </button>
@@ -1413,7 +1414,12 @@ button, input, select { font-family: inherit; }
         ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true${startParam}`
         : `https://vidlink.pro/movie/${tmdbId}?autoplay=true${startParam}`;
     }
-    if (srv === 'vidsrc') return isTv ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}&autoplay=1` : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}&autoplay=1`;
+    if (srv === 'vidsrc') {
+      const startParam = st > 3 ? `&t=${st}` : '';
+      return isTv
+        ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}&autoplay=1${startParam}`
+        : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}&autoplay=1${startParam}`;
+    }
     if (srv === 'multiembed') return isTv ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}` : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
     return isTv
       ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1&autoplay=1`
@@ -1482,6 +1488,7 @@ button, input, select { font-family: inherit; }
   let lastRelatedSig = '';
   let localSyncTimer = null;
   let lastHostMsgPush = 0;
+  let lastGuestAutoSnap = 0;
   let guestHasTappedIframe = false;
 
   function computeExpectedTime(pb) {
@@ -1507,12 +1514,13 @@ button, input, select { font-family: inherit; }
       if ($('#time-readout')) $('#time-readout').textContent = txt;
       if ($('#guest-time-readout')) $('#guest-time-readout').textContent = fmtTime(t);
       if ($('#guest-sync-status')) {
-        $('#guest-sync-status').textContent = pb.state === 'paused' ? 'أوقف المضيف العرض مؤقتاً' : 'المضيف يشاهد الآن';
+        $('#guest-sync-status').textContent = pb.state === 'paused' ? 'متوقف مؤقتاً عند المضيف' : 'متزامن تلقائياً مع المضيف';
       }
       if ($('#guest-sync-dot')) {
         $('#guest-sync-dot').className = pb.state === 'paused' ? 'dot-away' : 'dot-active';
       }
 
+      if (!isHost && isMp4) enforceGuestVideoSync();
       const hint = $('#sync-hint-banner');
       if (hint && !isHost && !isMp4 && currentRoomData.movie) {
         if (pb.state === 'playing' && t > 2) {
@@ -2197,15 +2205,43 @@ button, input, select { font-family: inherit; }
     }
   });
 
-  /* ---------- Direct <video> time slider readout (local UI only) ---------- */
+  /* ---------- Direct <video> time slider readout + Strict Guest Auto-Lock ---------- */
   const vidEl = $('#room-video');
+  function enforceGuestVideoSync() {
+    if (isHost || !currentRoomData || !currentRoomData.playback) return;
+    const isMp4 = Boolean(currentRoomData.movie && currentRoomData.movie.playType === 'mp4' && currentRoomData.movie.videoUrl);
+    if (!isMp4) return;
+    const pb = currentRoomData.playback;
+    const targetT = computeExpectedTime(pb);
+    if (vidEl.playbackRate !== 1) vidEl.playbackRate = 1;
+    if (Math.abs((vidEl.currentTime || 0) - targetT) > 1.5) {
+      try { vidEl.currentTime = targetT; } catch (_) {}
+    }
+    if (pb.state === 'paused' && !vidEl.paused) {
+      vidEl.pause();
+    } else if (pb.state !== 'paused' && vidEl.paused) {
+      vidEl.play().catch(() => {
+        vidEl.muted = true;
+        vidEl.play().then(() => show($('#btn-unmute-float'))).catch(() => {});
+      });
+    }
+  }
   vidEl.addEventListener('timeupdate', () => {
+    if (!isHost) {
+      enforceGuestVideoSync();
+      return;
+    }
     if (!vidEl.duration) return;
     $('#time-readout').textContent = `${fmtTime(vidEl.currentTime)} / ${fmtTime(vidEl.duration)}`;
     if (!$('#seek-slider').matches(':active')) {
       $('#seek-slider').value = String((vidEl.currentTime / vidEl.duration) * 100);
     }
   });
+  vidEl.addEventListener('seeking', () => { if (!isHost) enforceGuestVideoSync(); });
+  vidEl.addEventListener('seeked', () => { if (!isHost) enforceGuestVideoSync(); });
+  vidEl.addEventListener('ratechange', () => { if (!isHost) enforceGuestVideoSync(); });
+  vidEl.addEventListener('play', () => { if (!isHost) enforceGuestVideoSync(); });
+  vidEl.addEventListener('pause', () => { if (!isHost) enforceGuestVideoSync(); });
 
   /* ---------- Host Control Events ---------- */
   function getCurrentHostTime() {
@@ -2286,7 +2322,7 @@ button, input, select { font-family: inherit; }
 
   /* Listen to postMessage events emitted by embed players (e.g. VidLink PLAYER_EVENT) */
   window.addEventListener('message', (event) => {
-    if (!isHost || !currentRoomId || !currentRoomData || !event || !event.data) return;
+    if (!currentRoomId || !currentRoomData || !event || !event.data) return;
     let payload = event.data;
     if (typeof payload === 'string') {
       try { payload = JSON.parse(payload); } catch (_) { return; }
@@ -2297,24 +2333,45 @@ button, input, select { font-family: inherit; }
     const curT = Number(d.currentTime ?? d.time);
     const now = Date.now();
 
-    if (evType === 'pause' || evType === 'play' || evType === 'seeked') {
-      if (now - lastHostMsgPush < 600) return;
-      lastHostMsgPush = now;
-      const updateObj = {
-        updatedAt: firebase.database.ServerValue.TIMESTAMP,
-        syncNonce: now
-      };
-      if (evType === 'pause') updateObj.state = 'paused';
-      if (evType === 'play') updateObj.state = 'playing';
-      if (!Number.isNaN(curT) && curT >= 0) updateObj.time = curT;
-      db.ref(`zexflix_rooms/${currentRoomId}/playback`).update(updateObj).catch(() => {});
-    } else if (evType === 'timeupdate' && !Number.isNaN(curT) && curT > 0 && now - lastHostMsgPush > 5000) {
-      lastHostMsgPush = now;
-      db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({
-        state: 'playing',
-        time: curT,
-        updatedAt: firebase.database.ServerValue.TIMESTAMP
-      }).catch(() => {});
+    if (isHost) {
+      if (evType === 'pause' || evType === 'play' || evType === 'seeked') {
+        if (now - lastHostMsgPush < 600) return;
+        lastHostMsgPush = now;
+        const updateObj = {
+          updatedAt: firebase.database.ServerValue.TIMESTAMP,
+          syncNonce: now
+        };
+        if (evType === 'pause') updateObj.state = 'paused';
+        if (evType === 'play') updateObj.state = 'playing';
+        if (!Number.isNaN(curT) && curT >= 0) updateObj.time = curT;
+        db.ref(`zexflix_rooms/${currentRoomId}/playback`).update(updateObj).catch(() => {});
+      } else if (evType === 'timeupdate' && !Number.isNaN(curT) && curT > 0 && now - lastHostMsgPush > 3000) {
+        lastHostMsgPush = now;
+        db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({
+          state: 'playing',
+          time: curT,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    // Guest auto-lock: if guest starts/seeks/drifts > 4s away from Host time, snap back automatically!
+    if (!isHost && currentRoomData.movie && !Number.isNaN(curT) && curT >= 0) {
+      const pb = currentRoomData.playback || { state: 'playing', time: 0 };
+      const targetT = computeExpectedTime(pb);
+      const drift = Math.abs(curT - targetT);
+      const srv = currentRoomData.server || 'bingeapi';
+      if ((evType === 'seeked' || evType === 'play' || evType === 'timeupdate') && drift > 4 && (now - lastGuestAutoSnap > 5000)) {
+        lastGuestAutoSnap = now;
+        const m = currentRoomData.movie;
+        const s = Math.max(1, parseInt(currentRoomData.season, 10) || 1);
+        const ep = Math.max(1, parseInt(currentRoomData.episode, 10) || 1);
+        const snapUrl = getEmbedServerUrl(m, s, ep, srv, targetT);
+        if (snapUrl && (srv === 'vidlink' || srv === 'vidsrc')) {
+          setEmbedIframeSrc(snapUrl);
+        }
+      }
     }
   });
 
@@ -2322,7 +2379,7 @@ button, input, select { font-family: inherit; }
     if (!isHost || !currentRoomId || !vidEl.duration) return;
     const nextT = (Number(e.target.value) / 100) * vidEl.duration;
     vidEl.currentTime = nextT;
-    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({ time: nextT, updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+    db.ref(`zexflix_rooms/${currentRoomId}/playback`).update({ time: nextT, syncNonce: Date.now(), updatedAt: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
   });
 
   $('#btn-reload-all').addEventListener('click', () => {
