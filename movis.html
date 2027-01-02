@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1431,6 +1432,90 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
 }
 @keyframes zexSpin { to { transform: rotate(360deg); } }
 
+/* Fullscreen Minimal Loading Overlay */
+#zex-loading-overlay.zex-overlay {
+  background: var(--clr-bg);
+  z-index: 99999;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+body.dark #zex-loading-overlay.zex-overlay {
+  background: var(--clr-bg-dark);
+}
+#zex-loading-overlay.zex-fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.zex-boot-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.zex-boot-ring-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zex-boot-ring-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.24) 0%, rgba(78, 205, 196, 0.14) 45%, transparent 72%);
+  animation: zexBootGlow 2s ease-in-out infinite;
+  pointer-events: none;
+}
+.zex-boot-svg {
+  width: 96px;
+  height: 96px;
+  animation: zexSpin 1.15s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(255, 107, 107, 0.38));
+}
+.zex-boot-arc-outer {
+  stroke-dasharray: 210 75;
+  stroke-linecap: round;
+  animation: zexBootDash 1.8s ease-in-out infinite;
+}
+.zex-boot-svg-inner {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  animation: zexSpinReverse 1.5s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(78, 205, 196, 0.4));
+}
+.zex-boot-text {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #ff6b6b, #ff9a5a, #4ecdc4, #ff6b6b);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: zexBootTextShift 2.6s linear infinite;
+}
+@keyframes zexSpinReverse { to { transform: rotate(-360deg); } }
+@keyframes zexBootDash {
+  0% { stroke-dasharray: 45 240; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 185 100; stroke-dashoffset: -75; }
+  100% { stroke-dasharray: 45 240; stroke-dashoffset: -285; }
+}
+@keyframes zexBootGlow {
+  0%, 100% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+@keyframes zexBootTextShift {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
 .settings-backdrop {
   position: fixed;
   top: 0;
@@ -2634,15 +2719,31 @@ body.dark .zex-help-steps li {
 <body>
 
 <!-- Zexflix Loading Overlay -->
-<div id="zex-loading-overlay" class="zex-overlay hidden">
-  <div class="zex-gate-card">
-    <div class="zex-gate-logo">
-      <img src="zex.jpg" alt="Zexflix" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-      <i data-lucide="clapperboard" style="width:32px;height:32px;display:none;"></i>
+<div id="zex-loading-overlay" class="zex-overlay" role="status" aria-live="polite" aria-label="جاري تحميل">
+  <div class="zex-boot-loader">
+    <div class="zex-boot-ring-wrap" aria-hidden="true">
+      <svg class="zex-boot-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="zexBootGradOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff6b6b"/>
+            <stop offset="55%" stop-color="#ff9a5a"/>
+            <stop offset="100%" stop-color="#4ecdc4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="42" stroke="rgba(128,136,160,0.16)" stroke-width="5"/>
+        <circle class="zex-boot-arc-outer" cx="50" cy="50" r="42" stroke="url(#zexBootGradOuter)" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>
+      <svg class="zex-boot-svg-inner" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="zexBootGradInner" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4ecdc4"/>
+            <stop offset="100%" stop-color="#ff6b6b"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="38" stroke="url(#zexBootGradInner)" stroke-width="4" stroke-linecap="round" stroke-dasharray="95 145"/>
+      </svg>
     </div>
-    <div class="zex-spinner"></div>
-    <h2 class="zex-gate-title">Zexflix</h2>
-    <p class="zex-gate-sub" style="margin-bottom:0;">جاري التحقق من حسابك وحالة الاشتراك...</p>
+    <p class="zex-boot-text">جاري تحميل ...</p>
   </div>
 </div>
 
@@ -5565,9 +5666,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const loadingOverlay = document.getElementById('zex-loading-overlay');
   const authOverlay = document.getElementById('zex-auth-overlay');
   const subLockOverlay = document.getElementById('zex-sub-lock-overlay');
-  if (loadingOverlay) loadingOverlay.classList.add('hidden');
   if (authOverlay) authOverlay.classList.add('hidden');
   if (subLockOverlay) subLockOverlay.classList.add('hidden');
+
+  let authCheckResolved = false;
+  let subCheckResolved = false;
+
+  function hideLoadingOverlayIfReady() {
+    if (!loadingOverlay || !authCheckResolved || !subCheckResolved) return;
+    loadingOverlay.classList.add('zex-fade-out');
+    setTimeout(() => {
+      loadingOverlay.classList.add('hidden');
+    }, 360);
+  }
 
   const settingsToggleBtn = document.getElementById('settings-toggle-btn');
   const settingsDrawer = document.getElementById('settings-drawer');
@@ -5822,6 +5933,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
 
     currentUser = user || null;
+    authCheckResolved = true;
     currentSub = null;
     currentReceipt = null;
     document.body.classList.remove('zex-locked');
@@ -5840,6 +5952,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (sdHeroSubBtnText) sdHeroSubBtnText.textContent = 'اشترك الآن ($4.00 / شهر)';
       const heroBtn = document.getElementById('sd-hero-sub-btn'); if (heroBtn) heroBtn.classList.remove('is-renew');
       refreshLucide();
+      subCheckResolved = true;
+      hideLoadingOverlayIfReady();
       return;
     }
 
@@ -5884,6 +5998,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       updateCountdownUI();
       refreshLucide();
+      subCheckResolved = true;
+      hideLoadingOverlayIfReady();
+    }, () => {
+      subCheckResolved = true;
+      hideLoadingOverlayIfReady();
     });
 
     rcRef = db.ref('zexflix_receipts').orderByChild('uid').equalTo(user.uid);
