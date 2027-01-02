@@ -642,6 +642,42 @@ button, input, select { font-family: inherit; }
   pointer-events: none;
   backdrop-filter: blur(8px);
 }
+.guest-unmute-btn {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(78, 205, 196, 0.55);
+  background: rgba(7, 9, 19, 0.86);
+  color: #7ae5dd;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.guest-tap-hint {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.24);
+  border: 1px solid rgba(168, 85, 247, 0.55);
+  color: #f3e8ff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
 
 .server-bar {
   display: flex;
@@ -1135,6 +1171,8 @@ button, input, select { font-family: inherit; }
 
             <!-- Live Host Timestamp Hint (for cross-origin embeds) -->
             <div id="sync-hint-banner" class="sync-hint-banner hidden"></div>
+            <div id="guest-tap-hint" class="guest-tap-hint hidden">اضغط على زر التشغيل مرة واحدة للبدء • التحكم للمضيف فقط</div>
+            <button type="button" id="btn-unmute-float" class="guest-unmute-btn hidden">🔊 اضغط لتفعيل الصوت</button>
 
             <!-- Floating translucent messages at bottom of video -->
             <div id="video-danmaku" class="video-danmaku" aria-hidden="true"></div>
@@ -1375,11 +1413,11 @@ button, input, select { font-family: inherit; }
         ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true${startParam}`
         : `https://vidlink.pro/movie/${tmdbId}?autoplay=true${startParam}`;
     }
-    if (srv === 'vidsrc') return isTv ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}` : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}`;
+    if (srv === 'vidsrc') return isTv ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}&autoplay=1` : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}&autoplay=1`;
     if (srv === 'multiembed') return isTv ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}` : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
     return isTv
-      ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1`
-      : `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1`;
+      ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1&autoplay=1`
+      : `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1&autoplay=1`;
   }
 
   let activeEmbedUrl = '';
@@ -1444,6 +1482,7 @@ button, input, select { font-family: inherit; }
   let lastRelatedSig = '';
   let localSyncTimer = null;
   let lastHostMsgPush = 0;
+  let guestHasTappedIframe = false;
 
   function computeExpectedTime(pb) {
     if (!pb) return 0;
@@ -1770,6 +1809,9 @@ button, input, select { font-family: inherit; }
     if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
     if ($('#video-danmaku')) $('#video-danmaku').innerHTML = '';
     hide($('#sync-pause-overlay'));
+    hide($('#guest-tap-hint'));
+    hide($('#btn-unmute-float'));
+    guestHasTappedIframe = false;
   }
 
   /* ---------- Related Episodes / Collection Parts (TMDB for selected item ONLY) ---------- */
@@ -1876,6 +1918,7 @@ button, input, select { font-family: inherit; }
   /* ---------- Apply Room State & Host-Only Sync Controls ---------- */
   function applyHostPermissions() {
     if (isHost) {
+      hide($('#guest-tap-hint'));
       show($('#host-badge')); hide($('#guest-badge'));
       show($('#btn-open-search')); show($('#btn-privacy-settings')); show($('#btn-close-room'));
       show($('#host-controls-bar'));
@@ -1956,15 +1999,32 @@ button, input, select { font-family: inherit; }
         lastSyncNonce = pb.syncNonce;
         try { vid.currentTime = pb.time; } catch (_) {}
       }
-      if (isPaused) vid.pause();
-      else vid.play().catch(() => {});
+      if (isPaused) {
+        vid.pause();
+        hide($('#btn-unmute-float'));
+      } else {
+        const playPromise = vid.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.then(() => {
+            if (!vid.muted) hide($('#btn-unmute-float'));
+          }).catch(() => {
+            // Browser blocked unmuted autoplay -> start muted automatically so guest watches instantly
+            vid.muted = true;
+            vid.play().then(() => {
+              show($('#btn-unmute-float'));
+            }).catch(() => {});
+          });
+        }
+      }
     } else {
       const syncChanged = Boolean(pb.syncNonce && pb.syncNonce !== lastSyncNonce);
       if (sig !== lastPlayerSig || reloadNonce !== lastReloadNonce || (!isHost && syncChanged && srv === 'vidlink')) {
         lastPlayerSig = sig;
         lastReloadNonce = reloadNonce;
         if (pb.syncNonce) lastSyncNonce = pb.syncNonce;
-        hide(vid); vid.pause(); hide($('#guest-lock-shield'));
+        hide(vid); vid.pause(); hide($('#guest-lock-shield')); hide($('#btn-unmute-float'));
+        if (!isHost && !guestHasTappedIframe) show($('#guest-tap-hint'));
+        else hide($('#guest-tap-hint'));
         show(iframe);
         if (hasTmdb) show($('#room-server-bar')); else hide($('#room-server-bar'));
         const startT = computeExpectedTime(pb);
@@ -2385,6 +2445,25 @@ button, input, select { font-family: inherit; }
     hide($('#pw-prompt-modal'));
     try { window.history.replaceState({}, '', `?room=${targetId}`); } catch (_) {}
     enterRoom(targetId);
+  });
+
+  const unmuteFloatBtn = $('#btn-unmute-float');
+  if (unmuteFloatBtn) {
+    unmuteFloatBtn.addEventListener('click', () => {
+      vidEl.muted = false;
+      vidEl.play().catch(() => {});
+      hide(unmuteFloatBtn);
+    });
+  }
+
+  // Detect guest's single tap inside cross-origin iframe to dismiss the hint
+  window.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (!isHost && document.activeElement === $('#room-iframe')) {
+        guestHasTappedIframe = true;
+        hide($('#guest-tap-hint'));
+      }
+    }, 80);
   });
 
   /* ---------- General UI Events ---------- */
