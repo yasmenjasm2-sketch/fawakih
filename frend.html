@@ -1930,7 +1930,9 @@ button, input, select { font-family: inherit; }
       hide($('#btn-open-search')); hide($('#btn-privacy-settings')); hide($('#btn-close-room'));
       hide($('#host-controls-bar'));
       show($('#guest-sync-bar'));
-      show($('#guest-lock-shield'));
+      const curIsMp4 = Boolean(currentRoomData && currentRoomData.movie && currentRoomData.movie.playType === 'mp4' && currentRoomData.movie.videoUrl);
+      if (curIsMp4) show($('#guest-lock-shield'));
+      else hide($('#guest-lock-shield'));
       document.querySelectorAll('#room-server-bar .srv-btn').forEach(b => b.disabled = true);
     }
   }
@@ -1982,6 +1984,8 @@ button, input, select { font-family: inherit; }
 
     // Sync MP4 playback state/time for guests & host
     if (isMp4) {
+      if (!isHost) show($('#guest-lock-shield'));
+      else hide($('#guest-lock-shield'));
       if (sig !== lastPlayerSig) {
         lastPlayerSig = sig;
         hide(iframe); hide($('#room-server-bar')); hide(pLoad);
@@ -2017,6 +2021,7 @@ button, input, select { font-family: inherit; }
         }
       }
     } else {
+      hide($('#guest-lock-shield'));
       const syncChanged = Boolean(pb.syncNonce && pb.syncNonce !== lastSyncNonce);
       if (sig !== lastPlayerSig || reloadNonce !== lastReloadNonce || (!isHost && syncChanged && srv === 'vidlink')) {
         lastPlayerSig = sig;
