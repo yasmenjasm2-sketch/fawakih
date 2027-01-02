@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -77,21 +76,18 @@
 * { box-sizing: border-box; }
 
 html {
-  width: 100%;
-  min-width: 1280px;
-  overflow-x: hidden;
+  min-width: 1200px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  width: 100%;
   font-family: var(--font);
   background: var(--clr-bg);
   color: var(--clr-text);
-  overflow-x: hidden;
-  min-width: 1280px;
+  overflow-x: auto;
+  min-width: 1200px;
   min-height: 100vh;
   transition: background 0.3s ease, color 0.3s ease;
 }
@@ -123,7 +119,8 @@ body.dark {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1280px;
+  min-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 1rem 1.25rem 3rem;
 }
@@ -633,6 +630,37 @@ body.dark .card {
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
+/* Watch Party Button (frend.html) */
+.card-party-btn {
+  margin-top: 0.5rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid rgba(176, 38, 255, 0.35);
+  background: linear-gradient(135deg, rgba(176, 38, 255, 0.16), rgba(255, 107, 107, 0.16));
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.card-party-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(176, 38, 255, 0.65);
+  background: linear-gradient(135deg, rgba(176, 38, 255, 0.28), rgba(255, 107, 107, 0.26));
+}
+.btn.party-btn {
+  background: linear-gradient(135deg, #b026ff, #ff6b6b);
+  color: #fff;
+  border: none;
+  box-shadow: 0 6px 18px rgba(176, 38, 255, 0.28);
+}
+.btn.party-btn:hover { filter: brightness(1.08); }
 .card-fav.saved {
   background: var(--clr-primary);
   color: #fff;
@@ -808,15 +836,6 @@ body.dark .detail-info p { color: var(--clr-text-muted-dark); }
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-}
-.btn.party-btn {
-  background: linear-gradient(135deg, #b026ff, #ff6b6b);
-  color: #fff;
-  border: none;
-  box-shadow: 0 6px 18px rgba(176, 38, 255, 0.28);
-}
-.btn.party-btn:hover {
-  filter: brightness(1.08);
 }
 
 .detail-extra {
@@ -1434,12 +1453,7 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
 
 .settings-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: rgba(8, 10, 22, 0.58);
   backdrop-filter: blur(4px);
   z-index: 9000;
@@ -1456,10 +1470,9 @@ body.dark .zex-status-banner.info { color: #7ae5dd; }
   position: fixed;
   top: 0;
   left: 0;
-  bottom: 0;
   width: 410px;
-  max-width: 92%;
-  height: 100%;
+  max-width: 92vw;
+  height: 100vh;
   background: var(--clr-surface);
   color: var(--clr-text);
   border-right: 1px solid var(--clr-border);
@@ -2419,9 +2432,172 @@ body { font-size: 16px; }
 .detail-info h2 { font-size: 1.85rem; }
 .tag { font-size: 0.86rem; padding: 0.3rem 0.82rem; }
 
+/* ZEXFLIX Full-Page Preloader (#z-loader) — strictly scoped so nothing else changes */
+#z-loader,
+#z-loader * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+#z-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  min-width: 1320px;
+  height: 100vh;
+  min-height: 100dvh;
+  z-index: 9999999;
+  direction: ltr;
+  background: radial-gradient(
+    circle at center,
+    #21130f 0%,
+    #10101b 45%,
+    #0b0d19 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+#z-loader.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#z-loader .logo-area {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#z-loader .glow-bg {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  background: #ff6a00;
+  filter: blur(75px);
+  opacity: .32;
+  border-radius: 50%;
+  animation: zLoaderGlow 2s infinite alternate;
+}
+#z-loader .z-letter {
+  position: relative;
+  font-family: Arial, sans-serif;
+  font-size: 135px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  background: linear-gradient(
+    135deg,
+    #fff4d6 5%,
+    #ffb347 35%,
+    #ff7518 65%,
+    #a83208 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 0 10px #ff761b)
+    drop-shadow(0 0 25px rgba(255,100,15,.6));
+  animation: zLoaderLetterPulse 2s infinite alternate;
+}
+#z-loader .orbit {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border: 1px solid rgba(255,126,38,.3);
+  border-radius: 50%;
+  animation: zLoaderRotate 5s linear infinite;
+}
+#z-loader .orbit::before,
+#z-loader .orbit::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffb15c;
+  border-radius: 50%;
+  box-shadow: 0 0 12px 4px #ff6a00;
+}
+#z-loader .orbit::before { top: 20px; left: 15px; }
+#z-loader .orbit::after { bottom: 15px; right: 20px; }
+#z-loader .dots {
+  display: flex;
+  gap: 11px;
+  margin-top: 25px;
+}
+#z-loader .dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #58301c;
+  animation: zLoaderDotGlow 1.2s infinite ease-in-out;
+}
+#z-loader .dots span:nth-child(1) { animation-delay: 0s; }
+#z-loader .dots span:nth-child(2) { animation-delay: .2s; }
+#z-loader .dots span:nth-child(3) { animation-delay: .4s; }
+#z-loader .dots span:nth-child(4) { animation-delay: .6s; }
+#z-loader .dots span:nth-child(5) { animation-delay: .8s; }
+#z-loader .loading-text {
+  margin-top: 22px;
+  font: 10px Arial, sans-serif;
+  letter-spacing: 5px;
+  color: #a88a78;
+}
+@keyframes zLoaderDotGlow {
+  0%, 100% {
+    background: #58301c;
+    box-shadow: none;
+    transform: scale(.8);
+  }
+  50% {
+    background: #ffb15c;
+    box-shadow:
+      0 0 10px 3px #ff7518,
+      0 0 20px #ff6a00;
+    transform: scale(1.4);
+  }
+}
+@keyframes zLoaderGlow {
+  from { opacity: .2; transform: scale(.8); }
+  to { opacity: .5; transform: scale(1.3); }
+}
+@keyframes zLoaderLetterPulse {
+  from { transform: scale(.96); }
+  to { transform: scale(1.05); }
+}
+@keyframes zLoaderRotate {
+  to { transform: rotate(360deg); }
+}
 </style>
 </head>
 <body>
+
+<!-- ZEXFLIX Preloader Screen -->
+<div id="z-loader">
+  <div class="logo-area">
+    <div class="glow-bg"></div>
+    <div class="orbit"></div>
+    <div class="z-letter">Z</div>
+  </div>
+  <div class="dots">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="loading-text">
+    LOADING EXPERIENCE
+  </div>
+</div>
 
 <!-- Zexflix Loading Overlay -->
 <div id="zex-loading-overlay" class="zex-overlay hidden">
@@ -2553,54 +2729,6 @@ body { font-size: 16px; }
         </svg>
         <span id="sd-hero-sub-btn-text">اشترك الآن ($4.00 / شهر)</span>
       </a>
-    </div>
-
-    <!-- 1-Day Free Trial Card (Exact same design & colors as $4.00 card; hidden silently unless verified eligible & unused) -->
-    <div id="sd-free-trial-card" class="sd-zex-hero hidden">
-      <div class="sd-zex-svg-wrap" aria-hidden="true">
-        <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="zexGradTrial" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ff6b6b"/>
-              <stop offset="50%" stop-color="#ff9a5a"/>
-              <stop offset="100%" stop-color="#4ecdc4"/>
-            </linearGradient>
-            <linearGradient id="zexFilmTrial" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.25"/>
-              <stop offset="100%" stop-color="#4ecdc4" stop-opacity="0.25"/>
-            </linearGradient>
-          </defs>
-          <rect x="8" y="12" width="204" height="96" rx="22" fill="url(#zexFilmTrial)" stroke="url(#zexGradTrial)" stroke-width="2.5"/>
-          <circle cx="24" cy="30" r="3" fill="#ff9a9a" opacity="0.8"/>
-          <circle cx="24" cy="90" r="3" fill="#4ecdc4" opacity="0.8"/>
-          <circle cx="196" cy="30" r="3" fill="#4ecdc4" opacity="0.8"/>
-          <circle cx="196" cy="90" r="3" fill="#ff9a9a" opacity="0.8"/>
-          <path class="sd-zex-stroke" d="M40 38 H86 L40 82 H88" fill="none" stroke="url(#zexGradTrial)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="sd-zex-stroke" d="M104 38 H134 M104 60 H128 M104 82 H134 M104 38 V82" fill="none" stroke="url(#zexGradTrial)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-          <path class="sd-zex-stroke" d="M148 38 L182 82 M182 38 L148 82" fill="none" stroke="url(#zexGradTrial)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="sd-play-lock-note">
-        <i data-lucide="gift" style="width:13px;height:13px;color:#fcd34d;"></i>
-        <span>Zexflix Free Trial</span>
-      </div>
-      <h3>تجربة مجانية لمدة يوم واحد</h3>
-      <div class="sd-zex-price-pill">
-        <strong>$0.00</strong>
-        <span>مجاناً / 24 ساعة</span>
-      </div>
-      <div class="sd-zex-perks">
-        <span class="sd-perk-chip"><i data-lucide="check" style="width:11px;height:11px;color:#34d399;"></i> جميع الأفلام والمسلسلات</span>
-        <span class="sd-perk-chip"><i data-lucide="zap" style="width:11px;height:11px;color:#fcd34d;"></i> سيرفرات متعددة</span>
-        <span class="sd-perk-chip"><i data-lucide="shield-check" style="width:11px;height:11px;color:#7ae5dd;"></i> 24 ساعة كاملة</span>
-      </div>
-      <p>فعّل اشتراكك المجاني لمدة يوم واحد الآن واستمتع بكل الأفلام والمسلسلات بدون دفع.</p>
-      <button type="button" id="sd-start-trial-btn" class="sd-sub-cta">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-        </svg>
-        <span>تفعيل الاشتراك المجاني (يوم واحد)</span>
-      </button>
     </div>
 
     <!-- Guest Login Section -->
@@ -2902,13 +3030,13 @@ body { font-size: 16px; }
 
         <div class="video-frame" id="video-frame-box">
           <video id="movie-player" controls playsinline webkit-playsinline preload="metadata"></video>
-          <iframe id="embed-frame" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="embed-frame" title="VidCore player" class="hidden" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
 
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
           <div class="controls-group" style="flex-wrap:wrap;">
             <span style="font-size:0.86rem;font-weight:700;margin-inline-end:0.2rem;">السيرفرات:</span>
-            <button type="button" class="server-btn active" data-server="bingeapi">سيرفر 1 (BingeAPI)</button>
+            <button type="button" class="server-btn active" data-server="vidcore">سيرفر 1 (VidCore)</button>
             <button type="button" class="server-btn" data-server="vidlink">سيرفر 2 (VidLink)</button>
             <button type="button" class="server-btn" data-server="vidsrc">سيرفر 3 (VidSrc)</button>
             <button type="button" class="server-btn" data-server="multiembed">سيرفر 4 (MultiEmbed)</button>
@@ -2964,8 +3092,6 @@ body { font-size: 16px; }
 </div>
 
 <script>
-/* Desktop viewport mode is locked early in <head> */
-
 /* ---------- Force Fixed Desktop Viewport Mode on All Devices ---------- */
 (function enforceDesktopMode() {
   const desktopWidth = 1280;
@@ -3011,14 +3137,13 @@ const GENRE_NAMES = {
   10765: 'خيال وفانتازيا'
 };
 
-let currentStreamServer = 'bingeapi';
+let currentStreamServer = 'vidcore';
 
 function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null) {
-  const srv = serverOverride || currentStreamServer || 'bingeapi';
+  const srv = serverOverride || currentStreamServer || 'vidcore';
   const tmdbId = item.tmdbId || item.id;
   const s = Math.max(1, parseInt(season, 10) || 1);
   const ep = Math.max(1, parseInt(episode, 10) || 1);
-  const subLang = IS_ARABIC_DEVICE ? 'ara' : 'eng';
   const isTv = item.mediaType === 'tv';
 
   if (srv === 'vidlink') {
@@ -3037,8 +3162,8 @@ function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null) 
       : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
   }
   return isTv
-    ? `https://bingeapi.st/embed/tv/${tmdbId}/${s}/${ep}?sub_lang=${subLang}&sub_os=1`
-    : `https://bingeapi.st/embed/movie/${tmdbId}?sub_lang=${subLang}&sub_os=1`;
+    ? `https://vidcore.to/tv/${tmdbId}/${s}/${ep}?theme=3399ff`
+    : `https://vidcore.to/movie/${tmdbId}?theme=3399ff`;
 }
 
 function syncServerButtons() {
@@ -3493,7 +3618,12 @@ async function loadTmdb({ reset = true } = {}) {
     }
     toast('حدث خطأ أثناء الاتصال بخدمة TMDB');
   } finally {
-    if (reqId === tmdbRequestSeq) loadBtn.disabled = false;
+    if (reqId === tmdbRequestSeq) {
+      loadBtn.disabled = false;
+      if (typeof window.__zLoaderMarkDataReady === 'function') {
+        window.__zLoaderMarkDataReady();
+      }
+    }
   }
 }
 
@@ -3655,7 +3785,6 @@ function renderDirectory() {
   });
   refreshIcons();
 }
-
 
 function buildWatchPartyUrl(item, season, episode) {
   const params = new URLSearchParams();
@@ -3960,7 +4089,7 @@ async function openDetail(item) {
                 : `<button id="play-action-btn" class="btn primary" disabled><i data-lucide="play" style="width:16px;height:16px;"></i> غير متوفر</button>`
             }
             ${trailerKey ? `<button id="trailer-action-btn" class="btn secondary"><i data-lucide="film" style="width:16px;height:16px;"></i> تشغيل التريلر</button>` : ''}
-            ${(hasTmdbPlay || isDirectFree) ? `<button id="detail-party-btn" type="button" class="btn party-btn"><i data-lucide="users" style="width:16px;height:16px;"></i> مشاهدة الفيلم أنت وصديقك</button>` : ''}
+            ${(hasTmdbPlay || isDirectFree) ? `<button id="detail-party-btn" type="button" class="btn party-btn"><i data-lucide="users" style="width:16px;height:16px;"></i> إنشاء غرفة مع صديقك</button>` : ''}
             <button id="detail-wl-btn" class="btn">
               <i data-lucide="bookmark" style="width:16px;height:16px;"></i>
               ${isSaved(item.id) ? 'إزالة من قائمتي' : 'حفظ في قائمتي'}
@@ -4081,7 +4210,6 @@ async function openDetail(item) {
         window.location.href = buildWatchPartyUrl(item, sVal, eVal);
       });
     }
-
     $('#detail-wl-btn').addEventListener('click', () => {
       toggleWatchlist(item);
       $('#detail-wl-btn').innerHTML = `<i data-lucide="bookmark" style="width:16px;height:16px;"></i> ${isSaved(item.id) ? 'إزالة من قائمتي' : 'حفظ في قائمتي'}`;
@@ -5187,8 +5315,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sdReceiptBox = document.getElementById('sd-receipt-status-box');
   const sdZexHeroCard = document.getElementById('sd-zex-hero-card');
   const sdSubStatusCard = document.getElementById('sd-sub-status-card');
-  const sdFreeTrialCard = document.getElementById('sd-free-trial-card');
-  const sdStartTrialBtn = document.getElementById('sd-start-trial-btn');
   const sdHeroHeading = document.getElementById('sd-hero-heading');
   const sdHeroDesc = document.getElementById('sd-hero-desc');
   const sdHeroSubBtnText = document.getElementById('sd-hero-sub-btn-text');
@@ -5352,7 +5478,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (sdSubStatusCard) sdSubStatusCard.classList.remove('hidden');
-    if (sdFreeTrialCard) sdFreeTrialCard.classList.add('hidden');
 
     const diff = Math.max(0, expiresAt - serverNow());
     const days = Math.floor(diff / 86400000);
@@ -5431,8 +5556,6 @@ document.addEventListener('DOMContentLoaded', () => {
     currentReceipt = null;
     document.body.classList.remove('zex-locked');
     if (sdSubStatusCard) sdSubStatusCard.classList.add('hidden');
-    if (sdFreeTrialCard) sdFreeTrialCard.classList.add('hidden');
-    verifiedTrialPayload = null;
 
     if (!user) {
       sdGuestSection.classList.remove('hidden');
@@ -5480,12 +5603,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (sub && sub.status === 'active' && Number(sub.expiresAt) > serverNow()) {
         showDrawerAlert('');
-        if (sdFreeTrialCard) sdFreeTrialCard.classList.add('hidden');
         if (!countdownTimer) {
           countdownTimer = setInterval(updateCountdownUI, 1000);
         }
-      } else {
-        silentCheckTrialEligibility(user);
       }
       updateCountdownUI();
       refreshLucide();
@@ -5677,341 +5797,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (prevAdBtn) prevAdBtn.addEventListener('click', () => { showAdAt(adIdx - 1); startAdRotation(); });
   if (nextAdBtn) nextAdBtn.addEventListener('click', () => { showAdAt(adIdx + 1); startAdRotation(); });
 
-  /* ============================================
-     Fair Silent Anti-Abuse 1-Day Free Trial System
-     - Hidden by default with ZERO error/warning messages.
-     - Catches:
-       * Same account UID already used
-       * Same device switching browsers (cross-browser HW fingerprint + SHA-256)
-       * Same network / Wi-Fi IP or IPv6 /64 prefix
-       * Local/Cookie/IndexedDB tamper stamp
-       * VPN / Proxy / Tor / Hosting / Datacenter IPs
-       * Distant timezone mismatch (> 120 min UTC offset diff)
-       * Automated browser (navigator.webdriver)
-     - Fair to honest users:
-       * Uses UTC offset diff (so Türkiye / neighboring UTC+3 regions are never flagged)
-       * Multi-endpoint fallback (ipwho.is -> ipapi.co -> api.ipify.org) so one slow API never punishes a real new user
-     ============================================ */
-  const TRIAL_FLAG_KEY = 'zex_ft_stamp_v2';
-  const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
-  const VPN_KEYWORDS = [
-    'nordvpn', 'expressvpn', 'protonvpn', 'proton ag', 'surfshark', 'cyberghost',
-    'mullvad', 'private internet', 'windscribe', 'tunnelbear', 'ipvanish', 'hidemyass',
-    'tor exit', 'tor relay', 'datacenter', 'data center', 'colocation',
-    'digitalocean', 'linode', 'vultr', 'ovh', 'hetzner', 'contabo',
-    'amazon aws', 'amazon technologies', 'google cloud', 'alibaba cloud', 'tencent cloud',
-    'm247', 'choopa', 'leaseweb', 'scaleway', 'upcloud', 'kamatera', 'hostinger'
-  ];
-  let verifiedTrialPayload = null;
-  let trialCheckInFlight = false;
-
-  async function sha256Short(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
-  }
-
-  function normalizeNetworkKey(ip) {
-    const raw = String(ip || '').trim().toLowerCase();
-    if (!raw) return '';
-    if (raw.includes(':')) {
-      return raw.split(':').slice(0, 4).join(':') + '::/64';
-    }
-    return raw;
-  }
-
-  function getHardwareSignature() {
-    let canvasFp = '0';
-    try {
-      const c = document.createElement('canvas');
-      c.width = 240; c.height = 48;
-      const ctx = c.getContext('2d');
-      ctx.textBaseline = 'top';
-      ctx.font = '14px Arial';
-      ctx.fillStyle = '#f60';
-      ctx.fillRect(10, 6, 80, 22);
-      ctx.fillStyle = '#069';
-      ctx.fillText('ZF_HW_FP_2', 4, 14);
-      ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
-      ctx.fillText('ZF_HW_FP_2', 6, 16);
-      canvasFp = c.toDataURL();
-    } catch (_) {}
-
-    let webglFp = '0';
-    try {
-      const c = document.createElement('canvas');
-      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
-      if (gl) {
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        webglFp = ext
-          ? `${gl.getParameter(ext.UNMASKED_VENDOR_WEBGL)}|${gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)}`
-          : 'gl';
-      }
-    } catch (_) {}
-
-    const tz = (() => {
-      try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) { return ''; }
-    })();
-
-    return [
-      Math.min(screen.width, screen.height),
-      Math.max(screen.width, screen.height),
-      screen.colorDepth,
-      window.devicePixelRatio || 1,
-      navigator.hardwareConcurrency || 0,
-      navigator.deviceMemory || 0,
-      navigator.maxTouchPoints || 0,
-      tz,
-      webglFp,
-      canvasFp
-    ].join('||');
-  }
-
-  function readLocalStamp() {
-    let ls = false, ck = false;
-    try { ls = Boolean(localStorage.getItem(TRIAL_FLAG_KEY)); } catch (_) {}
-    try { ck = document.cookie.includes(TRIAL_FLAG_KEY + '=1'); } catch (_) {}
-    return ls || ck;
-  }
-
-  function writeLocalStamp(val) {
-    try { localStorage.setItem(TRIAL_FLAG_KEY, val); } catch (_) {}
-    try {
-      document.cookie = `${TRIAL_FLAG_KEY}=1; max-age=${60 * 60 * 24 * 365 * 5}; path=/; SameSite=Lax`;
-    } catch (_) {}
-  }
-
-  function readIdbStamp() {
-    return new Promise((resolve) => {
-      try {
-        const req = indexedDB.open('zf_sec_store', 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s');
-        };
-        req.onerror = () => resolve(false);
-        req.onsuccess = () => {
-          try {
-            const tx = req.result.transaction('s', 'readonly');
-            const g = tx.objectStore('s').get('t');
-            g.onsuccess = () => resolve(Boolean(g.result));
-            g.onerror = () => resolve(false);
-          } catch (_) { resolve(false); }
-        };
-      } catch (_) { resolve(false); }
-    });
-  }
-
-  function writeIdbStamp(val) {
-    return new Promise((resolve) => {
-      try {
-        const req = indexedDB.open('zf_sec_store', 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains('s')) req.result.createObjectStore('s');
-        };
-        req.onerror = () => resolve();
-        req.onsuccess = () => {
-          try {
-            const tx = req.result.transaction('s', 'readwrite');
-            tx.objectStore('s').put(val, 't');
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => resolve();
-          } catch (_) { resolve(); }
-        };
-      } catch (_) { resolve(); }
-    });
-  }
-
-  function hasVpnOrgSignature(text) {
-    const lower = String(text || '').toLowerCase();
-    if (!lower) return false;
-    return VPN_KEYWORDS.some(k => lower.includes(k));
-  }
-
-  function getTzOffsetMinutesForZone(tz) {
-    try {
-      const now = new Date();
-      const tzDate = new Date(now.toLocaleString('en-US', { timeZone: tz }));
-      const utcDate = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
-      return Math.round((tzDate - utcDate) / 60000);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function fetchWithTimeout(url, ms = 6000) {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
-    try {
-      const res = await fetch(url, {
-        cache: 'no-store',
-        signal: controller ? controller.signal : undefined
-      });
-      if (!res.ok) return null;
-      return await res.json();
-    } catch (_) {
-      return null;
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-  }
-
-  async function fetchNetworkSecurityInfo() {
-    const w = await fetchWithTimeout('https://ipwho.is/', 6000);
-    if (w && w.success !== false && w.ip) {
-      return {
-        ip: String(w.ip).trim(),
-        org: [w.connection && w.connection.org, w.connection && w.connection.isp].filter(Boolean).join(' '),
-        tz: (w.timezone && w.timezone.id) || '',
-        tzOffset: w.timezone && typeof w.timezone.offset === 'number' ? Math.round(w.timezone.offset / 60) : null,
-        suspicious: Boolean(
-          (w.security && (w.security.vpn || w.security.proxy || w.security.tor || w.security.hosting))
-          || (w.connection && w.connection.type && /hosting|datacenter/i.test(w.connection.type))
-        )
-      };
-    }
-
-    const a = await fetchWithTimeout('https://ipapi.co/json/', 6000);
-    if (a && a.ip) {
-      return {
-        ip: String(a.ip).trim(),
-        org: String(a.org || ''),
-        tz: String(a.timezone || ''),
-        tzOffset: null,
-        suspicious: false
-      };
-    }
-
-    const i = await fetchWithTimeout('https://api.ipify.org?format=json', 5000);
-    if (i && i.ip) {
-      return {
-        ip: String(i.ip).trim(),
-        org: '',
-        tz: '',
-        tzOffset: null,
-        suspicious: false
-      };
-    }
-
-    return null;
-  }
-
-  async function silentCheckTrialEligibility(user) {
-    if (!sdFreeTrialCard) return null;
-    sdFreeTrialCard.classList.add('hidden');
-    verifiedTrialPayload = null;
-    if (!user || isSubActive()) return null;
-    if (navigator.webdriver === true) return null;
-    if (readLocalStamp()) return null;
-    if (trialCheckInFlight) return null;
-    trialCheckInFlight = true;
-
-    try {
-      const [idbUsed, netInfo, deviceHash] = await Promise.all([
-        readIdbStamp(),
-        fetchNetworkSecurityInfo(),
-        sha256Short('zf_dev_' + getHardwareSignature())
-      ]);
-
-      if (idbUsed || !netInfo || !netInfo.ip) return null;
-      if (netInfo.suspicious || hasVpnOrgSignature(netInfo.org)) return null;
-
-      const browserOffset = -new Date().getTimezoneOffset();
-      let ipOffset = typeof netInfo.tzOffset === 'number' ? netInfo.tzOffset : null;
-      if (ipOffset === null && netInfo.tz) {
-        ipOffset = getTzOffsetMinutesForZone(netInfo.tz);
-      }
-      if (ipOffset !== null && Math.abs(browserOffset - ipOffset) > 120) {
-        return null;
-      }
-
-      const netKey = normalizeNetworkKey(netInfo.ip);
-      const networkHash = await sha256Short('zf_net_' + netKey);
-
-      const [userSnap, devSnap, netSnap] = await Promise.all([
-        db.ref(`zexflix_users/${user.uid}/freeTrialUsed`).once('value'),
-        db.ref(`zexflix_trials/devices/${deviceHash}`).once('value'),
-        db.ref(`zexflix_trials/networks/${networkHash}`).once('value')
-      ]);
-
-      if (userSnap.exists() && userSnap.val()) return null;
-
-      if (devSnap.exists() || netSnap.exists()) {
-        writeLocalStamp(deviceHash);
-        writeIdbStamp(deviceHash);
-        return null;
-      }
-
-      verifiedTrialPayload = { deviceHash, networkHash };
-      if (!isSubActive() && currentUser && currentUser.uid === user.uid) {
-        sdFreeTrialCard.classList.remove('hidden');
-        refreshLucide();
-      }
-      return verifiedTrialPayload;
-    } catch (_) {
-      return null;
-    } finally {
-      trialCheckInFlight = false;
-    }
-  }
-
-  async function activateFreeTrialInDrawer() {
-    if (!currentUser || !verifiedTrialPayload || !sdFreeTrialCard || !sdStartTrialBtn) {
-      if (sdFreeTrialCard) sdFreeTrialCard.classList.add('hidden');
-      return;
-    }
-    sdStartTrialBtn.disabled = true;
-    const freshCheck = await silentCheckTrialEligibility(currentUser);
-    if (!freshCheck) {
-      sdFreeTrialCard.classList.add('hidden');
-      sdStartTrialBtn.disabled = false;
-      return;
-    }
-
-    const now = serverNow();
-    const expiresAt = now + TRIAL_DURATION_MS;
-    const { deviceHash, networkHash } = freshCheck;
-    const stamp = {
-      uid: currentUser.uid,
-      email: currentUser.email || '',
-      startedAt: now,
-      expiresAt,
-      deviceHash,
-      networkHash
-    };
-
-    try {
-      const updates = {};
-      updates[`zexflix_trials/devices/${deviceHash}`] = stamp;
-      updates[`zexflix_trials/networks/${networkHash}`] = stamp;
-      updates[`zexflix_users/${currentUser.uid}/freeTrialUsed`] = true;
-      updates[`zexflix_users/${currentUser.uid}/freeTrialAt`] = now;
-      updates[`zexflix_users/${currentUser.uid}/subscription`] = {
-        status: 'active',
-        plan: 'Zexflix - تجربة مجانية (24 ساعة)',
-        amount: 'مجاناً (يوم واحد)',
-        isTrial: true,
-        startedAt: now,
-        expiresAt,
-        deviceHash,
-        networkHash
-      };
-
-      await db.ref().update(updates);
-      writeLocalStamp(deviceHash);
-      await writeIdbStamp(deviceHash);
-      verifiedTrialPayload = null;
-      sdFreeTrialCard.classList.add('hidden');
-      if (typeof toast === 'function') toast('تم تفعيل التجربة المجانية لمدة يوم واحد بنجاح');
-    } catch (_) {
-      sdFreeTrialCard.classList.add('hidden');
-    } finally {
-      sdStartTrialBtn.disabled = false;
-    }
-  }
-
-  if (sdStartTrialBtn) {
-    sdStartTrialBtn.addEventListener('click', activateFreeTrialInDrawer);
-  }
-
   try {
     db.ref('zexflix_ads').on('value', (snap) => {
       const raw = snap.val() || {};
@@ -6040,6 +5825,79 @@ document.addEventListener('DOMContentLoaded', () => {
   </button>
   <div id="zex-float-caption" class="zex-float-caption"></div>
 </div>
+
+<!-- ZEXFLIX Preloader Controller: waits for page load, fonts, initial TMDB data, and rendered poster images -->
+<script>
+(function () {
+  const loader = document.getElementById('z-loader');
+  if (!loader) return;
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+
+  const startTime = Date.now();
+  const MIN_SHOW_MS = 600;
+  const MAX_WAIT_MS = 12000;
+  let hidden = false;
+  let windowReady = document.readyState === 'complete';
+  let dataReady = false;
+
+  function dismissLoader() {
+    if (hidden) return;
+    hidden = true;
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    loader.classList.add('hide');
+    setTimeout(() => {
+      if (loader && loader.parentNode) loader.remove();
+    }, 900);
+  }
+
+  function waitForVisibleImages() {
+    const imgs = Array.from(document.querySelectorAll('#movie-grid img, #hero-banner img'));
+    if (imgs.length === 0) return Promise.resolve();
+    const pending = imgs.map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise(res => {
+        const done = () => res();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      });
+    });
+    return Promise.race([
+      Promise.all(pending),
+      new Promise(res => setTimeout(res, 4000))
+    ]);
+  }
+
+  function tryFinish() {
+    if (hidden || !windowReady || !dataReady) return;
+    const fontsPromise = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready.catch(() => {})
+      : Promise.resolve();
+    Promise.all([fontsPromise, waitForVisibleImages()]).then(() => {
+      const elapsed = Date.now() - startTime;
+      const waitMore = Math.max(0, MIN_SHOW_MS - elapsed);
+      setTimeout(dismissLoader, waitMore);
+    });
+  }
+
+  window.__zLoaderMarkDataReady = function () {
+    if (dataReady) return;
+    dataReady = true;
+    tryFinish();
+  };
+
+  if (!windowReady) {
+    window.addEventListener('load', () => {
+      windowReady = true;
+      tryFinish();
+    }, { once: true });
+  }
+
+  // Failsafe so the user is never stuck if an external API/image is unreachable
+  setTimeout(dismissLoader, MAX_WAIT_MS);
+})();
+</script>
 
 </body>
 </html>
