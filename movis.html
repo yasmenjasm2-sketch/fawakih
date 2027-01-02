@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1042,8 +1043,7 @@ body.dark .player-container {
   transform: translateZ(0);
 }
 #movie-player,
-#embed-frame,
-#embed-frame-2 {
+#embed-frame {
   width: 100%;
   height: 100%;
   min-height: 480px;
@@ -3041,23 +3041,15 @@ body.dark .sd-legal-sub {
 
         <div class="video-frame" id="video-frame-box">
           <video id="movie-player" controls playsinline webkit-playsinline preload="metadata"></video>
-          <iframe id="embed-frame" class="hidden" title="Zexflix1 Player" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          <iframe id="embed-frame-2" class="hidden" title="Zexflix2 Player" width="100%" height="100%" frameborder="0" allowfullscreen allow="autoplay; fullscreen; encrypted-media" referrerpolicy="origin"></iframe>
+          <iframe id="embed-frame" class="hidden" title="Zexflix Player" width="100%" height="100%" frameborder="0" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin"></iframe>
         </div>
 
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
           <div class="controls-group" style="flex-wrap:wrap;">
-            <span style="font-size:0.86rem;font-weight:700;margin-inline-end:0.2rem;">المشغّل:</span>
-            <button type="button" class="server-btn active" data-server="zexflix1">zexflix1</button>
-            <button type="button" class="server-btn" data-server="zexflix2">zexflix2</button>
-            <span id="zexflix1-api-group" style="display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;margin-inline-start:0.35rem;">
-              <button type="button" class="server-btn active" data-viduki-api="1">API 1</button>
-              <button type="button" class="server-btn" data-viduki-api="2">API 2</button>
-              <button type="button" class="server-btn" data-viduki-api="3">API 3</button>
-              <button type="button" class="server-btn" data-viduki-api="4">API 4</button>
-            </span>
+            <span style="font-size:0.86rem;font-weight:700;">المشغّل الحالي:</span>
+            <span id="active-player-label" class="server-btn active" style="cursor:default;">Zexflix Player</span>
           </div>
-          <small style="font-size:0.78rem;opacity:0.75;">إذا لم يعمل الفيلم، بدّل بين zexflix1 و zexflix2 أو جرّب API آخر</small>
+          <small id="active-player-note" style="font-size:0.78rem;opacity:0.75;">يتم تحديث المشغّل تلقائياً من لوحة التحكم</small>
         </div>
 
         <div id="player-episodes-panel" class="ep-panel hidden"></div>
@@ -3155,39 +3147,109 @@ const GENRE_NAMES = {
   10765: 'خيال وفانتازيا'
 };
 
-let currentStreamServer = 'zexflix1';
-let currentVidukiApi = 1;
+const PLAYER_CFG_CACHE_KEY = 'zex_player_cfg_v1';
+const DEFAULT_PLAYER_CONFIG = {
+  name: 'VidCore',
+  movieTemplate: 'https://vidcore.org/embed/movie/{id}',
+  tvTemplate: 'https://vidcore.org/embed/tv/{id}/{s}/{ep}',
+  allow: 'autoplay; fullscreen; encrypted-media; picture-in-picture',
+  referrerPolicy: 'origin',
+  sandbox: '',
+  note: '',
+  updatedAt: 0
+};
 
-function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null, apiOverride = null) {
-  const srv = serverOverride || currentStreamServer || 'zexflix1';
-  const tmdbId = item.tmdbId || item.id;
+let dynamicPlayerConfig = (() => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(PLAYER_CFG_CACHE_KEY) || 'null');
+    if (cached && typeof cached === 'object' && cached.movieTemplate) {
+      return { ...DEFAULT_PLAYER_CONFIG, ...cached };
+    }
+  } catch {}
+  return { ...DEFAULT_PLAYER_CONFIG };
+})();
+
+function applyDynamicPlayerAttributes(iframe, cfg) {
+  if (!iframe || !cfg) return;
+  iframe.setAttribute('title', cfg.name || 'Zexflix Player');
+  iframe.setAttribute('allow', (cfg.allow || DEFAULT_PLAYER_CONFIG.allow).trim());
+  iframe.setAttribute('referrerpolicy', (cfg.referrerPolicy || 'origin').trim());
+  if (cfg.sandbox && String(cfg.sandbox).trim()) {
+    iframe.setAttribute('sandbox', String(cfg.sandbox).trim());
+  } else {
+    iframe.removeAttribute('sandbox');
+  }
+}
+
+function getBingeEmbedUrl(item, season = 1, episode = 1) {
+  const tmdbId = encodeURIComponent(String(item.tmdbId || item.id || ''));
   const s = Math.max(1, parseInt(season, 10) || 1);
   const ep = Math.max(1, parseInt(episode, 10) || 1);
   const isTv = item.mediaType === 'tv';
+  const cfg = dynamicPlayerConfig || DEFAULT_PLAYER_CONFIG;
+  const tpl = isTv
+    ? (cfg.tvTemplate || DEFAULT_PLAYER_CONFIG.tvTemplate)
+    : (cfg.movieTemplate || DEFAULT_PLAYER_CONFIG.movieTemplate);
 
-  if (srv === 'zexflix2') {
-    return isTv
-      ? `https://vidcore.org/embed/tv/${tmdbId}/${s}/${ep}`
-      : `https://vidcore.org/embed/movie/${tmdbId}`;
-  }
-  const apiNum = Math.min(4, Math.max(1, parseInt(apiOverride || currentVidukiApi, 10) || 1));
-  return isTv
-    ? `https://www.viduki.net/${apiNum}/tv/${tmdbId}/${s}/${ep}`
-    : `https://www.viduki.net/${apiNum}/movie/${tmdbId}`;
+  return String(tpl)
+    .replace(/\{id\}|\{tmdbId\}|\$\{tmdbId\}/gi, tmdbId)
+    .replace(/\{s\}|\{season\}|\$\{s\}/gi, String(s))
+    .replace(/\{e\}|\{ep\}|\{episode\}|\$\{ep\}/gi, String(ep));
 }
 
 function syncServerButtons() {
-  $$('#server-switcher-bar .server-btn[data-server]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.server === currentStreamServer);
-  });
-  const apiGroup = $('#zexflix1-api-group');
-  if (apiGroup) {
-    apiGroup.style.display = currentStreamServer === 'zexflix1' ? 'inline-flex' : 'none';
-    $$('#zexflix1-api-group .server-btn[data-viduki-api]').forEach(btn => {
-      btn.classList.toggle('active', parseInt(btn.dataset.vidukiApi, 10) === currentVidukiApi);
-    });
+  const lbl = $('#active-player-label');
+  const note = $('#active-player-note');
+  if (lbl) lbl.textContent = (dynamicPlayerConfig && dynamicPlayerConfig.name) ? dynamicPlayerConfig.name : 'Zexflix Player';
+  if (note) {
+    note.textContent = (dynamicPlayerConfig && dynamicPlayerConfig.note)
+      ? dynamicPlayerConfig.note
+      : 'يتم تحديث المشغّل تلقائياً من لوحة التحكم';
   }
 }
+
+window.zexApplyRemotePlayerConfig = function (remoteCfg) {
+  if (!remoteCfg || typeof remoteCfg !== 'object' || !remoteCfg.movieTemplate) return;
+  const nextCfg = {
+    name: String(remoteCfg.name || 'Zexflix Player').trim(),
+    movieTemplate: String(remoteCfg.movieTemplate || '').trim(),
+    tvTemplate: String(remoteCfg.tvTemplate || '').trim(),
+    allow: String(remoteCfg.allow || DEFAULT_PLAYER_CONFIG.allow).trim(),
+    referrerPolicy: String(remoteCfg.referrerPolicy || 'origin').trim(),
+    sandbox: String(remoteCfg.sandbox || '').trim(),
+    note: String(remoteCfg.note || '').trim(),
+    updatedAt: Number(remoteCfg.updatedAt || Date.now())
+  };
+
+  const prevUpdated = Number(dynamicPlayerConfig.updatedAt || 0);
+  const changed = nextCfg.movieTemplate !== dynamicPlayerConfig.movieTemplate
+    || nextCfg.tvTemplate !== dynamicPlayerConfig.tvTemplate
+    || nextCfg.allow !== dynamicPlayerConfig.allow
+    || nextCfg.referrerPolicy !== dynamicPlayerConfig.referrerPolicy
+    || nextCfg.sandbox !== dynamicPlayerConfig.sandbox
+    || nextCfg.name !== dynamicPlayerConfig.name
+    || nextCfg.updatedAt !== prevUpdated;
+
+  dynamicPlayerConfig = nextCfg;
+  try { localStorage.setItem(PLAYER_CFG_CACHE_KEY, JSON.stringify(nextCfg)); } catch {}
+  syncServerButtons();
+
+  const iframe = $('#embed-frame');
+  if (iframe && !activeEmbedUrl.includes('youtube.com/embed') && !activeEmbedUrl.includes('archive.org/embed')) {
+    applyDynamicPlayerAttributes(iframe, nextCfg);
+  }
+
+  if (changed && activePlayerItem && activePlayerItem.tmdbId) {
+    const playerScreen = $('#player-screen');
+    if (playerScreen && !playerScreen.classList.contains('hidden')) {
+      const s = activePlayerItem.season || 1;
+      const ep = activePlayerItem.episode || 1;
+      const nextUrl = getBingeEmbedUrl(activePlayerItem, s, ep);
+      setEmbedIframeSrc(nextUrl);
+      toast(IS_ARABIC_DEVICE ? `تم تحديث المشغّل إلى ${nextCfg.name}` : `Player updated to ${nextCfg.name}`);
+    }
+  }
+};
 
 const FREE_CURATED = [
   {
@@ -4389,11 +4451,9 @@ function openTrailerPlayer(item, ytKey) {
   hide($('#tv-episode-bar'));
   hide($('#server-switcher-bar'));
   hidePlayerEpisodesPanel();
-  const iframe2 = $('#embed-frame-2');
-  if (iframe2) { iframe2.src = 'about:blank'; hide(iframe2); }
   const iframe = $('#embed-frame');
   show(iframe);
-  setEmbedIframeSrc(`https://www.youtube.com/embed/${ytKey}?autoplay=1&rel=0`, 'zexflix1');
+  setEmbedIframeSrc(`https://www.youtube.com/embed/${ytKey}?autoplay=1&rel=0`, true);
 }
 
 function updatePlayerTitle(item, season, episode) {
@@ -4413,32 +4473,26 @@ function syncPlayPauseIcon(isPlaying) {
   refreshIcons();
 }
 
-function setEmbedIframeSrc(url, forceServer = null) {
-  const frame1 = $('#embed-frame');
-  const frame2 = $('#embed-frame-2');
-  if (!frame1) return;
-  const useFrame2 = Boolean(
-    frame2 &&
-    url &&
-    (forceServer === 'zexflix2' || String(url).startsWith('https://vidcore.org/'))
-  );
-  const activeFrame = useFrame2 ? frame2 : frame1;
-  const inactiveFrame = useFrame2 ? frame1 : frame2;
-
-  if (inactiveFrame) {
-    inactiveFrame.src = 'about:blank';
-    hide(inactiveFrame);
-  }
+function setEmbedIframeSrc(url, isExternalStatic = false) {
+  const iframe = $('#embed-frame');
+  if (!iframe) return;
   activeEmbedUrl = url || '';
-  activeFrame.src = 'about:blank';
+  iframe.src = 'about:blank';
   if (!url) {
-    hide(activeFrame);
+    hide(iframe);
     return;
   }
-  show(activeFrame);
+  if (isExternalStatic || String(url).includes('youtube.com/embed') || String(url).includes('archive.org/embed')) {
+    iframe.removeAttribute('sandbox');
+    iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write');
+    iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+  } else {
+    applyDynamicPlayerAttributes(iframe, dynamicPlayerConfig);
+  }
+  show(iframe);
   requestAnimationFrame(() => {
     if (activeEmbedUrl === url) {
-      activeFrame.src = url;
+      iframe.src = url;
     }
   });
 }
@@ -4746,8 +4800,6 @@ function openPlayer(item, overrideEmbedUrl = null, tvMeta = null) {
     }
   } else {
     hide(iframe);
-    const iframe2 = $('#embed-frame-2');
-    if (iframe2) hide(iframe2);
     hide(tvBar);
     hide($('#server-switcher-bar'));
     show(video);
@@ -4777,8 +4829,6 @@ function stopPlayer() {
   }
   activeEmbedUrl = '';
   if (iframe) { iframe.src = 'about:blank'; hide(iframe); }
-  const iframe2 = $('#embed-frame-2');
-  if (iframe2) { iframe2.src = 'about:blank'; hide(iframe2); }
   activePlayerItem = null;
 }
 
@@ -5157,39 +5207,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#detail-back').addEventListener('click', showHome);
   $('#player-back').addEventListener('click', backFromPlayer);
-  $$('#server-switcher-bar .server-btn[data-server]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const srv = btn.dataset.server;
-      if (!srv || !activePlayerItem || !activePlayerItem.tmdbId) return;
-      currentStreamServer = srv;
-      syncServerButtons();
-      const s = activePlayerItem.season || 1;
-      const ep = activePlayerItem.episode || 1;
-      setEmbedIframeSrc(getBingeEmbedUrl(activePlayerItem, s, ep, srv));
-      toast(IS_ARABIC_DEVICE ? `تم التبديل إلى ${btn.textContent.trim()}` : `Switched to ${btn.textContent.trim()}`);
-    });
-  });
-  $$('#zexflix1-api-group .server-btn[data-viduki-api]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const apiNum = parseInt(btn.dataset.vidukiApi, 10);
-      if (!apiNum || !activePlayerItem || !activePlayerItem.tmdbId) return;
-      currentStreamServer = 'zexflix1';
-      currentVidukiApi = apiNum;
-      syncServerButtons();
-      const s = activePlayerItem.season || 1;
-      const ep = activePlayerItem.episode || 1;
-      setEmbedIframeSrc(getBingeEmbedUrl(activePlayerItem, s, ep, 'zexflix1', apiNum));
-      toast(IS_ARABIC_DEVICE ? `تم التبديل إلى zexflix1 - API ${apiNum}` : `Switched to zexflix1 - API ${apiNum}`);
-    });
-  });
+
   const reloadBtn = $('#player-reload-btn');
   if (reloadBtn) {
     reloadBtn.addEventListener('click', () => {
       const iframe = $('#embed-frame');
-      const iframe2 = $('#embed-frame-2');
       const video = $('#movie-player');
-      const anyEmbedVisible = (!iframe.classList.contains('hidden')) || (iframe2 && !iframe2.classList.contains('hidden'));
-      if (anyEmbedVisible && activeEmbedUrl) {
+      if (!iframe.classList.contains('hidden') && activeEmbedUrl) {
         const url = activeEmbedUrl;
         setEmbedIframeSrc(url);
         toast(IS_ARABIC_DEVICE ? 'تمت إعادة تحميل المشغّل' : 'Player reloaded');
@@ -6190,6 +6214,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sdStartTrialBtn) {
     sdStartTrialBtn.addEventListener('click', activateFreeTrialInDrawer);
   }
+
+  try {
+    db.ref('zexflix_player_config').on('value', (snap) => {
+      const cfg = snap.val();
+      if (cfg && typeof window.zexApplyRemotePlayerConfig === 'function') {
+        window.zexApplyRemotePlayerConfig(cfg);
+      }
+    }, () => {});
+  } catch (_) {}
 
   try {
     db.ref('zexflix_ads').on('value', (snap) => {
