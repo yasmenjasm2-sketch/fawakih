@@ -3040,18 +3040,22 @@ body.dark .sd-legal-sub {
 
         <div class="video-frame" id="video-frame-box">
           <video id="movie-player" controls playsinline webkit-playsinline preload="metadata"></video>
-          <iframe id="embed-frame" class="hidden" title="VidCore Player" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="embed-frame" class="hidden" title="Zexflix Player" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen; accelerometer; gyroscope; clipboard-write" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
 
         <div id="server-switcher-bar" class="server-switcher-bar hidden">
           <div class="controls-group" style="flex-wrap:wrap;">
-            <span style="font-size:0.86rem;font-weight:700;margin-inline-end:0.2rem;">السيرفرات:</span>
-            <button type="button" class="server-btn active" data-server="vidcore">سيرفر 1 (VidCore)</button>
-            <button type="button" class="server-btn" data-server="vidlink">سيرفر 2 (VidLink)</button>
-            <button type="button" class="server-btn" data-server="vidsrc">سيرفر 3 (VidSrc)</button>
-            <button type="button" class="server-btn" data-server="multiembed">سيرفر 4 (MultiEmbed)</button>
+            <span style="font-size:0.86rem;font-weight:700;margin-inline-end:0.2rem;">المشغّل:</span>
+            <button type="button" class="server-btn active" data-server="zexflix1">zexflix1</button>
+            <button type="button" class="server-btn" data-server="zexflix2">zexflix2</button>
+            <span id="zexflix1-api-group" style="display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;margin-inline-start:0.35rem;">
+              <button type="button" class="server-btn active" data-viduki-api="1">API 1</button>
+              <button type="button" class="server-btn" data-viduki-api="2">API 2</button>
+              <button type="button" class="server-btn" data-viduki-api="3">API 3</button>
+              <button type="button" class="server-btn" data-viduki-api="4">API 4</button>
+            </span>
           </div>
-          <small style="font-size:0.78rem;opacity:0.75;">إذا لم يعمل الفيلم، جرّب سيرفراً آخر</small>
+          <small style="font-size:0.78rem;opacity:0.75;">إذا لم يعمل الفيلم، بدّل بين zexflix1 و zexflix2 أو جرّب API آخر</small>
         </div>
 
         <div id="player-episodes-panel" class="ep-panel hidden"></div>
@@ -3149,39 +3153,38 @@ const GENRE_NAMES = {
   10765: 'خيال وفانتازيا'
 };
 
-let currentStreamServer = 'vidcore';
+let currentStreamServer = 'zexflix1';
+let currentVidukiApi = 1;
 
-function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null) {
-  const srv = serverOverride || currentStreamServer || 'vidcore';
+function getBingeEmbedUrl(item, season = 1, episode = 1, serverOverride = null, apiOverride = null) {
+  const srv = serverOverride || currentStreamServer || 'zexflix1';
   const tmdbId = item.tmdbId || item.id;
   const s = Math.max(1, parseInt(season, 10) || 1);
   const ep = Math.max(1, parseInt(episode, 10) || 1);
   const isTv = item.mediaType === 'tv';
 
-  if (srv === 'vidlink') {
+  if (srv === 'zexflix2') {
     return isTv
-      ? `https://vidlink.pro/tv/${tmdbId}/${s}/${ep}?autoplay=true`
-      : `https://vidlink.pro/movie/${tmdbId}?autoplay=true`;
+      ? `https://vaplayer.ru/embed/tv/${tmdbId}/${s}/${ep}`
+      : `https://vaplayer.ru/embed/movie/${tmdbId}`;
   }
-  if (srv === 'vidsrc') {
-    return isTv
-      ? `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${s}&episode=${ep}`
-      : `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}`;
-  }
-  if (srv === 'multiembed') {
-    return isTv
-      ? `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1&s=${s}&e=${ep}`
-      : `https://multiembed.mov/?video_id=${tmdbId}&tmdb=1`;
-  }
+  const apiNum = Math.min(4, Math.max(1, parseInt(apiOverride || currentVidukiApi, 10) || 1));
   return isTv
-    ? `https://vidcore.to/tv/${tmdbId}/${s}/${ep}?theme=3399ff`
-    : `https://vidcore.to/movie/${tmdbId}?theme=3399ff`;
+    ? `https://www.viduki.net/${apiNum}/tv/${tmdbId}/${s}/${ep}`
+    : `https://www.viduki.net/${apiNum}/movie/${tmdbId}`;
 }
 
 function syncServerButtons() {
-  $$('#server-switcher-bar .server-btn').forEach(btn => {
+  $$('#server-switcher-bar .server-btn[data-server]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.server === currentStreamServer);
   });
+  const apiGroup = $('#zexflix1-api-group');
+  if (apiGroup) {
+    apiGroup.style.display = currentStreamServer === 'zexflix1' ? 'inline-flex' : 'none';
+    $$('#zexflix1-api-group .server-btn[data-viduki-api]').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.vidukiApi, 10) === currentVidukiApi);
+    });
+  }
 }
 
 const FREE_CURATED = [
@@ -5130,7 +5133,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#detail-back').addEventListener('click', showHome);
   $('#player-back').addEventListener('click', backFromPlayer);
-  $$('#server-switcher-bar .server-btn').forEach(btn => {
+  $$('#server-switcher-bar .server-btn[data-server]').forEach(btn => {
     btn.addEventListener('click', () => {
       const srv = btn.dataset.server;
       if (!srv || !activePlayerItem || !activePlayerItem.tmdbId) return;
@@ -5140,6 +5143,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const ep = activePlayerItem.episode || 1;
       setEmbedIframeSrc(getBingeEmbedUrl(activePlayerItem, s, ep, srv));
       toast(IS_ARABIC_DEVICE ? `تم التبديل إلى ${btn.textContent.trim()}` : `Switched to ${btn.textContent.trim()}`);
+    });
+  });
+  $$('#zexflix1-api-group .server-btn[data-viduki-api]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const apiNum = parseInt(btn.dataset.vidukiApi, 10);
+      if (!apiNum || !activePlayerItem || !activePlayerItem.tmdbId) return;
+      currentStreamServer = 'zexflix1';
+      currentVidukiApi = apiNum;
+      syncServerButtons();
+      const s = activePlayerItem.season || 1;
+      const ep = activePlayerItem.episode || 1;
+      setEmbedIframeSrc(getBingeEmbedUrl(activePlayerItem, s, ep, 'zexflix1', apiNum));
+      toast(IS_ARABIC_DEVICE ? `تم التبديل إلى zexflix1 - API ${apiNum}` : `Switched to zexflix1 - API ${apiNum}`);
     });
   });
   const reloadBtn = $('#player-reload-btn');
